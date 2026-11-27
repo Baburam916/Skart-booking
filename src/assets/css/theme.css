@@ -1,0 +1,1030 @@
+/*
+ |--------------------------------------------------------------------------
+ | Central theme (Light / Night Mode)
+ |--------------------------------------------------------------------------
+ | Theme is switched by <html data-theme="light|dark"> + the `dark` class
+ | (the `dark` class keeps every existing Tailwind `dark:` utility working).
+ | It is set before first paint by the inline script in index.html and toggled
+ | by src/components/ThemeToggle, which persists the choice in localStorage
+ | under the existing "darkMode" key.
+ |
+ | RULES: this file only sets colour-related properties. Nothing here changes
+ | width/height/margin/padding/font/display/position, and every Night Mode
+ | rule is scoped under html.dark, so Light Mode is untouched.
+ */
+
+/* ---------- Light Mode tokens (match the existing look) ---------- */
+:root {
+  --bg-primary: #f1f5f9;
+  --bg-secondary: #777779;
+  --bg-card: #ffffff;
+  --input-bg: #ffffff;
+  --accent-color: #efb847;
+  --accent-hover: #e5a431;
+  --accent-text: #b88100;
+  --text-primary: #303030;
+  --text-secondary: #888e96;
+  --border-color: #e2e8f0;
+  --icon-color: #64748b;
+}
+
+/* ---------- Night Mode tokens ---------- */
+html.dark,
+html[data-theme="dark"] {
+  --bg-primary: #111820;
+  --bg-secondary: #1b232d;
+  --bg-card: #171f29;
+  --input-bg: #293646;
+  --accent-color: #a27201;
+  --accent-hover: #ab6e11;
+  --accent-text: #e0a93b;
+  --text-primary: #f5f6f8;
+  --text-secondary: #a7afba;
+  --border-color: #343e4b;
+  --icon-color: #c3cbd5;
+
+  /* Remap the template's dark palette (used by every existing `dark:*-darkmode-*`
+     utility, the .box card, the content area, tables, menus ...) */
+  --color-darkmode-50: 90 104 120;
+  --color-darkmode-100: 74 88 104;
+  --color-darkmode-200: 61 74 90;
+  --color-darkmode-300: 52 62 75; /* #343e4b  border */
+  --color-darkmode-400: 41 54 70; /* #293646  input  */
+  --color-darkmode-500: 31 41 53;
+  --color-darkmode-600: 23 31 41; /* #171f29  card   */
+  --color-darkmode-700: 17 24 32; /* #111820  page   */
+  --color-darkmode-800: 27 35 45; /* #1b232d  frame  */
+  --color-darkmode-900: 13 18 24;
+  --color-dark: 27 35 45;
+
+  color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
+html.dark body {
+  color: var(--text-primary);
+}
+/* Default border colour. :where() keeps specificity at 0 so any explicit
+   border-colour utility still wins over it. */
+:where(html.dark body *),
+:where(html.dark body *)::before,
+:where(html.dark body *)::after {
+  border-color: var(--border-color);
+}
+html.dark ::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.7;
+}
+html.dark ::selection {
+  background-color: rgb(162 114 1 / 0.55);
+  color: var(--text-primary);
+}
+/* plain text links get the accent colour; links inside buttons keep the button's own text colour */
+html.dark a:not([class*="bg-"]):not([class*="text-"]):not(button a) {
+  color: var(--accent-text);
+}
+html.dark hr {
+  border-color: var(--border-color);
+}
+
+/* ---------- Form controls ---------- */
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="image"]),
+html.dark select,
+html.dark textarea {
+  background-color: var(--input-bg);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="image"]):focus,
+html.dark select:focus,
+html.dark textarea:focus {
+  border-color: var(--accent-color);
+  --tw-ring-color: rgb(162 114 1 / 0.35);
+}
+html.dark input:disabled,
+html.dark select:disabled,
+html.dark textarea:disabled,
+html.dark input[readonly],
+html.dark textarea[readonly] {
+  background-color: var(--bg-secondary);
+  color: var(--text-secondary);
+}
+html.dark option,
+html.dark optgroup {
+  background-color: var(--input-bg);
+  color: var(--text-primary);
+}
+html.dark input[type="checkbox"],
+html.dark input[type="radio"] {
+  background-color: var(--input-bg);
+  border-color: var(--border-color);
+  color: var(--accent-color);
+}
+html.dark input[type="checkbox"]:checked,
+html.dark input[type="radio"]:checked {
+  background-color: var(--accent-color);
+  border-color: var(--accent-color);
+}
+html.dark input:-webkit-autofill,
+html.dark textarea:-webkit-autofill,
+html.dark select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px var(--input-bg) inset;
+  -webkit-text-fill-color: var(--text-primary);
+  caret-color: var(--text-primary);
+}
+/* Inner inputs of widgets that draw their own control keep it transparent */
+html.dark .ts-control input,
+html.dark .ts-wrapper input,
+html.dark [class*="css-"][class$="-Input"] input {
+  background-color: transparent;
+}
+
+/* ---------- Tables ---------- */
+html.dark table {
+  color: var(--text-primary);
+}
+html.dark thead th,
+html.dark thead td {
+  border-color: var(--border-color);
+}
+html.dark .tabulator,
+html.dark .tabulator .tabulator-header,
+html.dark .tabulator .tabulator-row {
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+html.dark .tabulator .tabulator-header .tabulator-col {
+  background-color: var(--bg-secondary);
+  border-color: var(--border-color);
+}
+
+/* ---------- Icons ---------- */
+html.dark svg.lucide:not([class*="text-"]),
+html.dark svg[class*="lucide"]:not([class*="text-"]) {
+  color: var(--icon-color);
+}
+
+/* ---------- Tooltips / popovers / toasts ---------- */
+html.dark .tippy-box[data-theme~="light"] {
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  box-shadow: 0 0 0 1px var(--border-color), 0 8px 24px rgb(0 0 0 / 0.5);
+}
+html.dark .tippy-box[data-theme~="light"] > .tippy-arrow::before {
+  color: var(--bg-card);
+}
+html.dark .toastify.bg-white,
+html.dark .toastify.on {
+  color: var(--text-primary);
+}
+
+/* ---------- react-select (emotion classes) ---------- */
+html.dark [class*="css-"][class$="-control"] {
+  background-color: var(--input-bg);
+  border-color: var(--border-color);
+}
+html.dark [class*="css-"][class$="-menu"] {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+}
+html.dark [class*="css-"][class$="-option"] {
+  background-color: transparent;
+  color: var(--text-primary);
+}
+html.dark [class*="css-"][class$="-option"]:hover,
+html.dark [class*="css-"][class$="-option"]:active {
+  background-color: var(--input-bg);
+}
+html.dark [class*="css-"][class$="-option"][aria-selected="true"] {
+  background-color: rgb(162 114 1 / 0.45);
+}
+html.dark [class*="css-"][class$="-singleValue"],
+html.dark [class*="css-"][class$="-Input"] {
+  color: var(--text-primary);
+}
+html.dark [class*="css-"][class$="-placeholder"] {
+  color: var(--text-secondary);
+}
+html.dark [class*="css-"][class$="-multiValue"] {
+  background-color: var(--border-color);
+}
+html.dark [class*="css-"][class$="-multiValue"] > div:first-child {
+  color: var(--text-primary);
+}
+
+/* ---------- Product CSS classes with hard-coded light colours ---------- */
+html.dark .bookshopmentLeft li {
+  background: var(--bg-card);
+}
+html.dark .bookshopmentLeft .bactive {
+  background: rgb(162 114 1 / 0.45) !important;
+  box-shadow: 0 0 8px rgb(162 114 1 / 0.35);
+}
+html.dark .bookshopmentLeft .bactive button,
+html.dark .bookshopmentLeft li:hover button {
+  background: rgb(162 114 1 / 0.3) !important;
+}
+html.dark .bookshopmentLeft .bactive button i,
+html.dark .bookshopmentLeft li:hover i {
+  background: rgb(162 114 1 / 0.2) !important;
+}
+html.dark .bookshopmentLeft li:hover {
+  background: rgb(162 114 1 / 0.4) !important;
+}
+html.dark .newSelected figure {
+  background: var(--input-bg);
+}
+html.dark .newSelected .active label figure,
+html.dark .newSelected li:hover label figure {
+  background: var(--bg-card);
+  border-color: rgb(162 114 1 / 0.6);
+}
+html.dark .newSelected .active label,
+html.dark .newSelected li:hover label {
+  border-color: rgb(162 114 1 / 0.6);
+  background: rgb(162 114 1 / 0.15);
+}
+html.dark .newSelected .active .newSelectedCheck,
+html.dark .newSelected li:hover .newSelectedCheck {
+  background: rgb(162 114 1 / 0.25);
+}
+html.dark .newSelected .active .newSelectedCheck i,
+html.dark .newSelected li:hover .newSelectedCheck i {
+  background: rgb(162 114 1 / 0.2);
+  border-color: var(--accent-color);
+}
+html.dark .loaderbgInner {
+  border-color: var(--border-color);
+  background: var(--bg-card);
+}
+
+/* ---------- Inline-style colours that are unreadable on dark surfaces ---------- */
+/* (React serialises inline colours as rgb(); only dark text / light borders) */
+html.dark [style*="color: rgb(62, 66, 72)"],
+html.dark [style*="color:rgb(62, 66, 72)"] {
+  color: var(--text-primary) !important;
+}
+html.dark [style*="border-color: rgb(226, 232, 240)"],
+html.dark [style*="border: 1px solid rgb(211, 211, 211)"],
+html.dark [style*="border: 1px solid rgb(229, 229, 229)"] {
+  border-color: var(--border-color) !important;
+}
+html.dark [style*="background: rgb(255, 255, 255)"],
+html.dark [style*="background-color: rgb(255, 255, 255)"] {
+  background: var(--bg-card) !important;
+}
+html.dark [style*="background: rgb(241, 245, 249)"],
+html.dark [style*="background: rgb(238, 242, 247)"] {
+  background: var(--bg-secondary) !important;
+}
+
+/* ---------- Theme toggle (new control; neutral in both themes) ---------- */
+.theme-toggle-inline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-left: 16px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  border: 1px solid #e2e8f0;
+  background-color: #ffffff;
+  color: #475569;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+  cursor: pointer;
+}
+html.dark .theme-toggle-inline {
+  border-color: var(--border-color);
+  background-color: var(--bg-card);
+  color: var(--accent-text);
+}
+.theme-toggle-floating {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  border: 1px solid #e2e8f0;
+  background-color: #ffffff;
+  color: #475569;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+  cursor: pointer;
+}
+html.dark .theme-toggle-floating {
+  border-color: var(--border-color);
+  background-color: var(--bg-card);
+  color: var(--accent-text);
+}
+
+/*
+ |--------------------------------------------------------------------------
+ | Login page (Night Mode only)
+ |--------------------------------------------------------------------------
+ | The building silhouettes (bgscooter.png) are low-alpha BLACK pixels, which
+ | vanish on a dark background. The same PNG is therefore drawn a second time
+ | as a mask filled with a light colour on two pseudo-elements. The original
+ | asset is not modified and no filter/opacity is applied to any image; the
+ | scooter, wheels and motion lines (children of .scooteranimate) are untouched.
+ */
+html.dark .scooteranimate {
+  background-image: none;
+}
+html.dark .scooteranimate::before,
+html.dark .scooteranimate::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: #9aa5b4;
+  -webkit-mask-image: url(../images/login/bgscooter.png);
+  mask-image: url(../images/login/bgscooter.png);
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  -webkit-mask-position: -100px -75px;
+  mask-position: -100px -75px;
+  animation: login-bg-scroll-dark 50s linear infinite;
+}
+@keyframes login-bg-scroll-dark {
+  from {
+    -webkit-mask-position-x: 500%;
+    mask-position-x: 500%;
+  }
+}
+@media (max-width: 1023px) {
+  html.dark .scooteranimate::before,
+  html.dark .scooteranimate::after {
+    -webkit-mask-position: 0 -9px;
+    mask-position: 0 -9px;
+    -webkit-mask-size: cover;
+    mask-size: cover;
+  }
+}
+
+/* Right-hand panel is the page background; the sign-in card (#171f29) sits on it */
+@media (min-width: 1024px) {
+  html.dark .login-page [class~="lg:bg-[#fff]" i] {
+    background-color: var(--bg-primary);
+  }
+}
+/* Company description */
+html.dark .login-page [class*="text-opacity-70"] {
+  color: var(--text-secondary);
+}
+/* Card heading band */
+html.dark .login-page [class~="bg-[#f7f8fb]" i] {
+  background-color: var(--bg-secondary);
+}
+/* Animated card ring: pale blue-grey -> theme border, keep the gold sweep */
+html.dark .login-page [class*="bg-[conic-gradient(#d8def0"] {
+  background-image: conic-gradient(
+    var(--border-color),
+    #f9cd73 4%,
+    var(--border-color) 20%,
+    var(--border-color) 95%
+  );
+}
+html.dark .login-page [class*="hover:bg-[conic-gradient(#303030"]:hover {
+  background-image: conic-gradient(
+    var(--accent-color),
+    var(--accent-color) 60%,
+    var(--border-color) 95%
+  );
+}
+/* Password-visibility toggle must not paint a card-coloured patch over the input */
+html.dark .login-page .roundedBox ~ #input-group-price {
+  background-color: transparent;
+}
+/* Gold buttons keep the brand gold; text switches to dark for contrast */
+html.dark .login-page .bg-mustard.text-white {
+  color: #111820;
+}
+/* Locked-account state */
+html.dark .login-page .bg-red-50 {
+  background-color: rgb(220 38 38 / 0.15);
+}
+html.dark .login-page .bg-amber-50 {
+  background-color: rgb(162 114 1 / 0.18);
+}
+html.dark .login-page .border-amber-200 {
+  border-color: rgb(162 114 1 / 0.45);
+}
+html.dark .login-page .text-amber-800,
+html.dark .login-page .text-amber-700 {
+  color: var(--accent-text);
+}
+html.dark .login-page [class~="bg-[#303030]" i] {
+  background-color: var(--input-bg);
+}
+html.dark .login-page [class~="text-[#c0392b]" i] {
+  color: #f0776a;
+}
+
+/*
+ | Login page - left branding section (Night Mode only)
+ | Source of the pale corners: the panel has `lg:bg-gradient-to-r
+ | lg:from-[#777779] lg:via-[#777779] lg:to-[#fff]` (grey -> white). It is only
+ | visible outside the two rotated ellipses (::before / ::after), i.e. in the
+ | corners and along the boundary with the right-hand panel. The outer wrapper
+ | is `bg-white`. Both are given the page background; the ellipses keep their
+ | existing dark-palette colours (#293646 accent curve, #111820 inner shape).
+ */
+@media (min-width: 1024px) {
+  html.dark .login-page [class~="lg:bg-gradient-to-r" i] {
+    background-image: none;
+    background-color: var(--bg-primary);
+  }
+}
+html.dark .login-page > .bg-white {
+  background-color: var(--bg-primary);
+}
+
+/*
+ |--------------------------------------------------------------------------
+ | Side menu - Night Mode style
+ |--------------------------------------------------------------------------
+ | Colours, inset box-shadows and border-radius only (plus the margin / padding
+ | requested for parent gaps and submenu groups). Scoped to the sidebar <nav>
+ | (nav.overflow-y-scroll) under html[data-theme="dark"]; Light Mode untouched.
+ | DOM map: parent = nav > ul > li > a, group = nav > ul > li > ul,
+ | row = nav > ul > li > ul a, active parent = a.z-10, expanded = a:has(.rotate-180),
+ | selected row = label div.font-medium, chevron = .ml-auto,
+ | icon = a > div:first-child, label = a > div:nth-child(2).
+ */
+html[data-theme="dark"] {
+  --sb-bg: #111820;
+  --sb-panel: #1b232d;
+  --sb-parent: #17212c;
+  --sb-hover: #293646;
+  --sb-focus: #37465a;
+  --sb-expanded: #1f2a37;
+  --sb-group: #1b232d;
+  --sb-nested: #17212c;
+  --sb-nested-open: #202a36;
+  --sb-label: #ffffff;
+  --sb-icon: #a7afba;
+  --sb-row: #a7afba;
+  --sb-arrow: #c3cbd5;
+  --sb-gold: #a27201;
+}
+
+/* Sidebar / page background is #111820 and the content panel is #1b232d (pages with the side menu only) */
+html[data-theme="dark"]:has(nav.overflow-y-scroll) {
+  background-color: var(--sb-bg);
+}
+html[data-theme="dark"] .boxinner {
+  background-color: var(--sb-panel);
+}
+html[data-theme="dark"] nav.overflow-y-scroll > div.sticky {
+  background-color: var(--sb-bg);
+}
+
+/* ---- Level 1: parent menus ---- */
+html[data-theme="dark"] nav.overflow-y-scroll > ul > li > a[href][class] {
+  background-color: var(--sb-parent);
+  border-radius: 0;
+  margin-bottom: 0;
+}
+html[data-theme="dark"] nav.overflow-y-scroll > ul > li > a[href][class] > div:nth-child(2) {
+  color: var(--sb-label);
+}
+html[data-theme="dark"] nav.overflow-y-scroll > ul > li > a[href][class] > div:first-child {
+  color: var(--sb-icon);
+}
+/* hover strip pseudo-element: square, no extra fill (the link itself carries the hover colour) */
+html[data-theme="dark"] nav.overflow-y-scroll > ul > li > a[href][class][class] > div:first-child::before {
+  border-radius: 0;
+  background-color: transparent;
+}
+/* expanded (not active) */
+html[data-theme="dark"] nav.overflow-y-scroll > ul > li > a[href][class]:not(.z-10):has(.rotate-180) {
+  background-color: var(--sb-expanded);
+  box-shadow: inset 3px 0 0 var(--sb-gold);
+}
+/* hover / keyboard focus (not the active tab) */
+html[data-theme="dark"] nav.overflow-y-scroll > ul > li > a[href][class]:not(.z-10):hover {
+  background-color: var(--sb-hover);
+}
+html[data-theme="dark"] nav.overflow-y-scroll > ul > li > a[href][class]:not(.z-10):focus-visible {
+  background-color: var(--sb-focus);
+  box-shadow: inset 3px 0 0 var(--sb-gold);
+  outline: none;
+}
+/* active parent: tab that merges with the content panel */
+html[data-theme="dark"] nav.overflow-y-scroll > ul > li > a[href][class].z-10 {
+  background-color: var(--sb-panel);
+  box-shadow: inset 3px 0 0 var(--sb-gold);
+  border-radius: 25px 0 0 25px;
+  margin-bottom: 8px;
+}
+html[data-theme="dark"] nav.overflow-y-scroll > ul > li:not(:first-child) > a[href][class].z-10 {
+  margin-top: 8px;
+}
+html[data-theme="dark"] nav.overflow-y-scroll > ul > li > a[href][class].z-10 > div:first-child,
+html[data-theme="dark"] nav.overflow-y-scroll > ul > li > a[href][class].z-10 > div:nth-child(2) {
+  color: var(--sb-gold);
+}
+html[data-theme="dark"] nav.overflow-y-scroll > ul > li > a[href][class].z-10 > div:first-child::before {
+  background-color: var(--sb-panel);
+}
+/* curved-corner artwork: same SVG as the template, fill = content panel colour */
+html[data-theme="dark"] nav.overflow-y-scroll > ul > li > a[href][class].z-10::before,
+html[data-theme="dark"] nav.overflow-y-scroll > ul > li > a[href][class].z-10::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='259.51' height='259.52' viewBox='0 0 259.51 259.52'%3E%3Cpath id='Path_143' data-name='Path 143' d='M8659.507,423.965c-.167-2.608.05-5.319-.19-8.211-.084-1.012-.031-2.15-.118-3.12-.113-1.25-.1-2.682-.236-4.061-.172-1.722-.179-3.757-.365-5.394-.328-2.889-.478-5.857-.854-8.61-.509-3.714-.825-7.252-1.38-10.543-.934-5.535-2.009-11.312-3.189-16.692-.855-3.9-1.772-7.416-2.752-11.2-1.1-4.256-2.394-8.149-3.687-12.381-1.1-3.615-2.366-6.893-3.623-10.493-1.3-3.739-2.917-7.26-4.284-10.7-1.708-4.295-3.674-8.078-5.485-12.023-1.145-2.493-2.5-4.932-3.727-7.387-1.318-2.646-2.9-5.214-4.152-7.518-1.716-3.16-3.517-5.946-5.274-8.873-1.692-2.818-3.589-5.645-5.355-8.334-2.326-3.542-4.637-6.581-7.039-9.848-2.064-2.809-4.017-5.255-6.088-7.828-2.394-2.974-4.937-5.936-7.292-8.589-3.027-3.411-6.049-6.744-9.055-9.763-2.4-2.412-4.776-4.822-7.108-6.975-3-2.767-5.836-5.471-8.692-7.854-3.332-2.779-6.657-5.663-9.815-8.028-2.958-2.216-5.784-4.613-8.7-6.6-3.161-2.159-6.251-4.414-9.219-6.254-3.814-2.365-7.533-4.882-11.168-6.89-4.213-2.327-8.513-4.909-12.478-6.834-4.61-2.239-9.234-4.619-13.51-6.416-4.1-1.725-8.11-3.505-11.874-4.888-4.5-1.652-8.506-3.191-12.584-4.47-6.045-1.9-12.071-3.678-17.431-5-9.228-2.284-17.608-3.757-24.951-4.9-7.123-1.112-13.437-1.64-18.271-2.035l-2.405-.2c-1.638-.136-3.508-.237-4.633-.3a115.051,115.051,0,0,0-12.526-.227h259.51Z' transform='translate(-8399.997 -164.445)' fill='%231B232D'/%3E%3C/svg%3E%0A");
+}
+/* chevrons / arrows */
+html[data-theme="dark"] nav.overflow-y-scroll > ul > li > a[href][class] .ml-auto,
+html[data-theme="dark"] nav.overflow-y-scroll > ul > li > a[href][class] .ml-auto svg {
+  color: var(--sb-arrow);
+}
+
+/* ---- Level 2 / 3: submenu groups and page links ---- */
+html[data-theme="dark"] nav.overflow-y-scroll > ul > li > ul {
+  background-color: var(--sb-group);
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+html[data-theme="dark"] nav.overflow-y-scroll > ul > li > ul ul {
+  background-color: var(--sb-nested);
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+html[data-theme="dark"] nav.overflow-y-scroll > ul > li > ul a[href][class] {
+  margin-bottom: 0;
+  color: var(--sb-row);
+}
+html[data-theme="dark"] nav.overflow-y-scroll > ul > li > ul a[href][class] > div:first-child,
+html[data-theme="dark"] nav.overflow-y-scroll > ul > li > ul a[href][class] > div:nth-child(2) {
+  color: inherit;
+}
+html[data-theme="dark"] nav.overflow-y-scroll > ul > li > ul a[href][class]:has(.rotate-180) {
+  background-color: var(--sb-nested-open);
+}
+html[data-theme="dark"] nav.overflow-y-scroll > ul > li > ul a[href][class]:hover {
+  background-color: var(--sb-hover);
+  color: var(--sb-label);
+}
+html[data-theme="dark"] nav.overflow-y-scroll > ul > li > ul a[href][class]:focus-visible {
+  background-color: var(--sb-focus);
+  color: var(--sb-label);
+  box-shadow: inset 3px 0 0 var(--sb-gold);
+  outline: none;
+}
+/* selected row (active label has font-medium): gold text + icon, pill, no bar / highlight */
+html[data-theme="dark"] nav.overflow-y-scroll > ul > li > ul a[href][class]:has(> div:nth-child(2).font-medium) {
+  color: var(--sb-gold);
+  border-radius: 25px;
+}
+html[data-theme="dark"] nav.overflow-y-scroll > ul > li > ul a[href][class]:has(> div:nth-child(2).font-medium):not(:hover):not(:focus-visible) {
+  background-color: transparent;
+  box-shadow: none;
+}
+html[data-theme="dark"] nav.overflow-y-scroll > ul > li > ul a[href][class]:has(> div:nth-child(2).font-medium):hover,
+html[data-theme="dark"] nav.overflow-y-scroll > ul > li > ul a[href][class]:has(> div:nth-child(2).font-medium):focus-visible {
+  color: var(--sb-gold);
+}
+
+/*
+ | Import Email page - notification cards (Night Mode only)
+ | Selected card uses `bg-amber-50` (cream) while its label uses `text-gray-800`,
+ | which Night Mode turns light -> light text on a cream card. The selected card
+ | gets a dark gold tint instead; the label keeps the light primary text colour.
+ */
+html.dark label[for="send-shipper-mail"].bg-amber-50,
+html.dark label[for="send-consignee-mail"].bg-amber-50 {
+  background-color: rgb(162 114 1 / 0.18);
+}
+html.dark label[for="send-shipper-mail"] p.font-semibold,
+html.dark label[for="send-consignee-mail"] p.font-semibold {
+  color: var(--text-primary);
+}
+
+/*
+ | My Profile page (Night Mode only) - scoped to .profile-page
+ | The section cards use a light background IMAGE (bg-[linear-gradient(155deg,
+ | #FFFAF4,#fdfdfd,#fff)]) that no colour override reaches, so they stayed white.
+ | They get the secondary surface instead; the gold buttons use dark text
+ | (white on #efb847 is only 1.8:1) and validation text a lighter red.
+ */
+html.dark .profile-page [class*="bg-[linear-gradient(155deg,_#FF"],
+html.dark .profile-page [class*="bg-[linear-gradient(465deg,_#FF"] {
+  background-image: none;
+  background-color: var(--bg-secondary);
+}
+html.dark .profile-page .bg-mustard.text-white,
+html.dark .profile-page .bg-mustard.text-white .text-white {
+  color: #111820;
+}
+html.dark .profile-page .text-red-500 {
+  color: #f87171;
+}
+html.dark .profile-page input:disabled,
+html.dark .profile-page select:disabled,
+html.dark .profile-page textarea:disabled {
+  background-color: var(--bg-card);
+  color: #c3cbd5;
+  border-color: var(--border-color);
+}
+html.dark .profile-page input[type="checkbox"] {
+  border-color: var(--text-secondary);
+}
+
+/*
+ | Affiliate User Management - "USERS LIST" header strip (Night Mode only)
+ | Inline styles give the strip a pale-cream background and the title the
+ | mustard-600 colour (about 2.3:1 on that cream). In Night Mode the strip
+ | becomes a dark gold tint and the title the light gold accent (inline styles
+ | need !important). Scoped to these two classes; Light Mode is unchanged.
+ */
+html.dark .users-list-header {
+  background: rgb(162 114 1 / 0.18) !important;
+  border-color: var(--border-color);
+}
+html.dark .users-list-title {
+  color: var(--accent-text) !important;
+}
+
+/*
+ | Invoice Dashboard - invoice listing (Night Mode only), scoped to .invoice-dashboard-page
+ | Rows / legend chips keep their pale type colours (void red, credit-note yellow,
+ | additional blue, debit-note purple) but inherit the light page text colour, which
+ | made them unreadable (1.0 - 1.8:1). They get dark text (this also colours the
+ | document icon, which uses currentColor). Header and Download get a slightly
+ | deeper fill so their white text reaches 4.5:1.
+ */
+html.dark .invoice-dashboard-page .bg-red-300,
+html.dark .invoice-dashboard-page .bg-yellow-100,
+html.dark .invoice-dashboard-page .bg-blue-200,
+html.dark .invoice-dashboard-page .bg-purple-200,
+html.dark .invoice-dashboard-page .bg-red-300 > td,
+html.dark .invoice-dashboard-page .bg-yellow-100 > td,
+html.dark .invoice-dashboard-page .bg-blue-200 > td,
+html.dark .invoice-dashboard-page .bg-purple-200 > td {
+  color: #111820;
+}
+html.dark .invoice-dashboard-page thead th {
+  background-color: #8a6200;
+  color: #ffffff;
+}
+html.dark .invoice-dashboard-page button.bg-success {
+  background-color: #0f766e;
+  border-color: #0f766e;
+}
+
+/*
+ | Spot Pricing Enquiry - SERVICEABILITY header (Night Mode only)
+ | Root cause: the header div and an absolutely-positioned overlay inside it both
+ | use light gradient background IMAGES (#FFF4E7 -> #fff -> #fdfdfd), which colour
+ | overrides do not reach, so the header stayed white. Both gradients are removed
+ | in Night Mode and the header gets the card surface (#171f29). The building
+ | artwork (bgscooter.png, low-alpha black) is redrawn as a light mask - same PNG,
+ | same size and scroll animation - so it stays visible; plane/truck <img>s and
+ | the gold icon tile are untouched.
+ */
+html.dark .serviceability-header {
+  background-image: none;
+  background-color: #171f29;
+  border-color: var(--border-color);
+}
+html.dark .serviceability-header > div[class*="bg-[linear-gradient(465deg"] {
+  background-image: none;
+}
+html.dark .serviceability-header h2 {
+  color: var(--text-primary);
+}
+html.dark .sport_scooteranimate {
+  background-image: none;
+}
+html.dark .sport_scooteranimate::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+  background-color: #9aa5b4;
+  -webkit-mask-image: url(../images/bgscooter_booking.png);
+  mask-image: url(../images/bgscooter_booking.png);
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  -webkit-mask-position: 370px 0;
+  mask-position: 370px 0;
+  -webkit-mask-size: 472px 71px;
+  mask-size: 472px 71px;
+  animation: sport-bg-scroll-dark 30s linear infinite;
+}
+@keyframes sport-bg-scroll-dark {
+  from {
+    -webkit-mask-position-x: -100%;
+    mask-position-x: -100%;
+  }
+}
+
+/*
+ | Upload Bulk Booking - UPLOAD CSV / DOWNLOAD CSV tab buttons (Night Mode only)
+ | Active tab = bg-amber-100 (cream, no dark version) + text-gray-800, which Night
+ | Mode turns light -> light text on cream. The active tab becomes a dark gold tint
+ | with a gold border and primary text; the inactive tab already gets the card
+ | surface and secondary text. Scoped to the .csv-tabs switcher.
+ */
+html.dark .csv-tabs button.bg-amber-100 {
+  background-color: rgb(162 114 1 / 0.3);
+  border-color: var(--accent-color);
+  color: var(--text-primary);
+}
+html.dark .csv-tabs button:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+/*
+ | Login page - left-edge curve (Night Mode only)
+ | The panel's rotated `::before` ellipse (before:rounded-[100%] before:dark:bg-
+ | darkmode-400 = #293646) draws a lighter crescent on BOTH edges of the left
+ | section. Only the LEFT-hand crescent is unwanted, so the ellipse is clipped to
+ | its right half: the right-hand arc keeps its original colour and position, the
+ | left one disappears. clip-path changes no layout (the pseudo-element is
+ | absolutely positioned); section background, ::after ellipse, logo and artwork
+ | are untouched.
+ */
+html.dark .login-page [class*="before:rounded-[100%]"]::before {
+  clip-path: inset(0 0 0 50%);
+}
+
+/*
+ | Rate Calculator - "Rates" card (Night Mode only)
+ | (1) Hovering a rate card turns its header cream (group-hover:bg-[#F9F2E1]) while
+ |     the title/TAT keep the light Night Mode text colour -> 1.03:1. The hover
+ |     fill/border become a dark gold tint instead.
+ | (2) The "Rates" / "* Excluding GST" heading (text-white on the #ffc540 band) and
+ |     the white chevron on the gold round button are 1.6-1.8:1; they get the dark
+ |     primary background colour (the gold band and button stay as they are).
+ | Selectors use classes that exist only in the Rate Calculator; Light Mode untouched.
+ */
+html.dark .group:hover .bookleftTittle {
+  background-color: rgb(162 114 1 / 0.22);
+  border-color: rgb(162 114 1 / 0.45);
+}
+html.dark .group:hover [class*="group-hover:border-[#FFE9B1]"] {
+  border-color: rgb(162 114 1 / 0.45);
+}
+html.dark [class~="bg-[#ffc540]"] .text-white {
+  color: #111820;
+}
+html.dark .bookleftTittle button[class*="w-[23px]"] {
+  color: #111820;
+}
+
+/*
+ | Invoice Dashboard - Unbilled Transactions / soft-credit modal tables (Night Mode only)
+ | The modal renders in a portal, so the .invoice-dashboard-page rules do not reach it.
+ | Alternate rows are bg-yellow-50 (cream) and hover bg-yellow-100 with no text colour
+ | of their own, so the light Night Mode text sat on cream (1.05:1). Rows become dark
+ | gold tints (text stays light) and the gold header gets the same deeper fill as the
+ | invoice listing so its white labels reach 4.5:1. Scoped to .unbilled-table.
+ */
+html.dark .unbilled-table tr.bg-yellow-50 {
+  background-color: rgb(162 114 1 / 0.12);
+}
+html.dark .unbilled-table tr[class~="hover:bg-yellow-100"]:hover {
+  background-color: rgb(162 114 1 / 0.25);
+}
+html.dark .unbilled-table thead th {
+  background-color: #8a6200;
+  color: #ffffff;
+}
+html.dark [role="dialog"]:has(.unbilled-table) button.bg-success {
+  background-color: #0f766e;
+  border-color: #0f766e;
+}
+
+/*
+ | Searchable dropdown (CommonSearchableAll) - suggestion list (Night Mode only)
+ | Used for Origin Pincode, Destination Country/Pincode (Serviceability) and the same
+ | field on the booking/rate pages. The list itself is already dark (bg-white -> card),
+ | but each option's hover is `hover:bg-blue-100` (#DBEAFE, no dark variant) under the
+ | light Night Mode text -> 1.13:1. The hovered option gets the input surface instead.
+ | `hover:bg-blue-100` is used only by this component, so nothing else is affected.
+ */
+html.dark li[class~="hover:bg-blue-100"]:hover {
+  background-color: var(--input-bg);
+  color: var(--text-primary);
+}
+
+/*
+ | Book Shipment - PRICE COMPARISONS table (Night Mode only)
+ | Unselected rows turn cream on hover (group-hover:bg-[#fffae5] / border #f1de8f) while
+ | the product / price / weight / delivery text keeps the light Night Mode colour ->
+ | 1.03:1 (2.8:1 for the gold price). Utility generation skips group-hover variants, so
+ | the hover fill is replaced with the dark gold tint already used for the selected row
+ | (bg-[#fffae5] -> rgb(162 114 1 / .20)). The "**" marker is lifted to red-400 (4.4 -> 5.7:1).
+ | These hover classes exist only in BookShipment2's price table.
+ */
+html.dark .group:hover [class*="group-hover:bg-[#fffae5]"] {
+  background-color: rgb(162 114 1 / 0.2);
+}
+html.dark .group:hover [class*="group-hover:border-[#f1de8f]"] {
+  border-color: rgb(162 114 1 / 0.45);
+}
+html.dark thead .text-red-500 {
+  color: #f87171;
+}
+
+/*
+ | Sender / Receiver Details modals - CHECK and RESET buttons (Night Mode only)
+ | They are InputGroup.Text divs with `bg-blue-500 text-white border-blue-500` (RESET:
+ | red), but InputGroup.Text also carries `dark:bg-darkmode-900/20 dark:border-darkmode-
+ | 900/20 dark:text-slate-400`. In Night Mode those variants win, so the button became a
+ | near-transparent dark box with grey text that blended into the input. The intended
+ | fill + white text are restored (one shade deeper for contrast: white on blue-600 is
+ | 5.2:1, on red-600 4.8:1) with hover / pressed shades. Targets only the id
+ | #input-group-price that also carries bg-blue-500 / bg-red-500 (the login password
+ | eye uses the same id without those classes).
+ */
+html.dark [id="input-group-price"][class~="bg-blue-500"] {
+  background-color: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+html.dark [id="input-group-price"][class~="bg-blue-500"]:hover {
+  background-color: #1d4ed8;
+  border-color: #1d4ed8;
+}
+html.dark [id="input-group-price"][class~="bg-blue-500"]:active {
+  background-color: #1e40af;
+  border-color: #1e40af;
+}
+html.dark [id="input-group-price"][class~="bg-red-500"] {
+  background-color: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+html.dark [id="input-group-price"][class~="bg-red-500"]:hover {
+  background-color: #b91c1c;
+  border-color: #b91c1c;
+}
+html.dark [id="input-group-price"][class~="bg-red-500"]:active {
+  background-color: #991b1b;
+  border-color: #991b1b;
+}
+html.dark [id="input-group-price"][class~="bg-blue-500"]:focus-visible,
+html.dark [id="input-group-price"][class~="bg-red-500"]:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+/*
+ | Book Shipment - booking-details action buttons (Night Mode only)
+ | DETAILS / PROFORMA INVOICE / SHIPPER INVOICE / DISPATCH LABEL / AUTHORITY LETTER are
+ | gold (bg-mustard) buttons; the last four wrap a <Link>. Root cause of the faded labels:
+ | the Night Mode plain-link rule gave those <a> the gold accent colour -> gold on gold
+ | (1.17:1). That rule now skips links inside buttons, and these buttons get the dark
+ | text colour #17202A on the unchanged gold (about 9:1; the original white was 1.8:1).
+ | Hover keeps the existing bg-opacity-90 change, disabled keeps the existing 70% opacity,
+ | and keyboard focus gets a visible outline. Scoped to this page's action grid.
+ */
+html.dark .grid.justify-around.mt-4 button.bg-mustard,
+html.dark .grid.justify-around.mt-4 button.bg-mustard a {
+  color: #17202a;
+}
+html.dark .grid.justify-around.mt-4 button.bg-mustard:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+html.dark .grid.justify-around.mt-4 button.bg-mustard a:focus-visible {
+  outline: 2px solid #17202a;
+  outline-offset: 2px;
+}
+
+/*
+ | Book Shipment - wallet card "Available Wallet Balance" label (Night Mode only)
+ | The card fades from the dark card colour to a light cream (to-[#fff1c6]) and the label
+ | sits in that fade. The generic dark-green text mapping lightened the label to #5FD35A,
+ | i.e. light green on a cream/grey blend (about 1.5:1), which reads as a pale highlight
+ | behind the text. The fade now ends in a dark gold tint instead of cream (the card stays
+ | a dark-to-gold gradient, the gold balance strip is untouched) and the label is #8BCF70.
+ | Both classes exist only on this card; Light Mode is unchanged.
+ */
+html.dark [class~="to-[#fff1c6]"] {
+  --tw-gradient-to: rgb(162 114 1 / 0.28) var(--tw-gradient-to-position);
+}
+html.dark h3[class~="text-[#14890E]"] {
+  color: #8bcf70;
+}
+
+/*
+ |--------------------------------------------------------------------------
+ | Universal search - top-bar button, Ctrl+K palette and info tip (Night Mode only)
+ |--------------------------------------------------------------------------
+ | The bar already inherited dark surface/text from the generic overrides. What
+ | was still wrong: (1) the highlighted palette row is bg-amber-50 (cream, no dark
+ | variant) under text-slate-900 -> light text on cream (1.04:1); (2) the pastel
+ | icon tiles stayed bright; (3) the kbd badges kept a light underline shadow and
+ | had no surface of their own; (4) the backdrop (slate-500/40) lightened the
+ | page. Hooks are attribute selectors on the component's own utility classes.
+ */
+html.dark button[class*="max-w-[380px]"] {
+  background-color: var(--input-bg);
+  border-color: var(--border-color);
+  color: #a0aab8;
+}
+html.dark button[class*="max-w-[380px]"]:hover {
+  border-color: #4a586a;
+}
+html.dark button[class*="max-w-[380px]"]:focus-visible,
+html.dark button[aria-label="Search"]:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+/* kbd badges (Ctrl K, Esc, arrows, Enter) - bar and palette */
+html.dark [class*="shadow-[0_1px_0_#cbd5e1]"] {
+  background-color: var(--bg-secondary);
+  border-color: #4a586a;
+  color: var(--text-secondary);
+  box-shadow: 0 1px 0 #0d1218;
+}
+/* palette backdrop / highlighted row / pastel tiles */
+html.dark .fixed.inset-0[class~="bg-slate-500/40"] {
+  background-color: rgb(2 6 12 / 0.6);
+}
+html.dark [role="dialog"] .bg-amber-50 {
+  background-color: rgb(162 114 1 / 0.18);
+}
+html.dark [role="dialog"] .bg-orange-50 { background-color: rgb(249 115 22 / 0.16); }
+html.dark [role="dialog"] .text-orange-500 { color: #fb923c; }
+html.dark [role="dialog"] .bg-teal-50 { background-color: rgb(20 184 166 / 0.16); }
+html.dark [role="dialog"] .text-teal-600 { color: #2dd4bf; }
+html.dark [role="dialog"] .bg-indigo-50 { background-color: rgb(99 102 241 / 0.2); }
+html.dark [role="dialog"] .text-indigo-500 { color: #a5b4fc; }
+html.dark [role="dialog"] .bg-sky-50 { background-color: rgb(14 165 233 / 0.18); }
+html.dark [role="dialog"] .text-sky-600 { color: #38bdf8; }
+/* info button + its tooltip chips */
+html.dark button[class*="focus-visible:ring-blue-300"] {
+  color: #60a5fa;
+}
+html.dark button[class*="focus-visible:ring-blue-300"]:hover {
+  background-color: rgb(96 165 250 / 0.15);
+}
+html.dark [role="tooltip"] .bg-amber-50 {
+  background-color: rgb(162 114 1 / 0.25);
+  border-color: rgb(162 114 1 / 0.6);
+}
+html.dark [role="tooltip"] .text-amber-800 {
+  color: var(--accent-text);
+}
+/* the palette input is meant to be transparent on the dialog header (bg-transparent) */
+html.dark [role="dialog"] input {
+  background-color: transparent !important;
+}
+
+/*
+ | Top-bar profile dropdown (Night Mode only) - Headless UI Menu, role="menu"
+ | The panel, username, row text, credit amounts, icons and dividers already read well from
+ | the generic dark overrides. Remaining defects: (1) the Recharge button is white on gold
+ | (1.8:1) -> dark text; (2) the Logout power icon is red-500 (4.4:1, 3.9:1 on hover) ->
+ | a lighter red (#ff8a8a, 5.6:1 on the hover surface); (3) the panel has no edge against the page behind it -> a 1px ring + soft shadow
+ | via box-shadow (no layout change); (4) the row hover is a 5% white wash -> the input
+ | surface, also used for the keyboard-active row. "My Profile" keeps its gold accent.
+ | Scoped to [role="menu"]; Light Mode untouched.
+ */
+html.dark [role="menu"] {
+  box-shadow: 0 0 0 1px var(--border-color), 0 12px 32px rgb(0 0 0 / 0.5);
+}
+html.dark [role="menu"] button.bg-mustard,
+html.dark [role="menu"] button.bg-mustard .text-white {
+  color: #111820;
+}
+html.dark [role="menu"] .text-red-500 {
+  color: #ff8a8a;
+}
+html.dark [role="menu"] [role="menuitem"]:hover,
+html.dark [role="menu"] [role="menuitem"][data-headlessui-state~="active"] {
+  background-color: var(--input-bg);
+}
+
+/*
+ | Table rows with the cream zebra / hover pattern (Night Mode only)
+ | Many list pages colour rows with  `bg-yellow-50` (every other row) and
+ | `hover:bg-yellow-100`, with no text colour of their own. Night Mode's light text then
+ | sits on cream: 1.05:1 on zebra rows and 1.0:1 on hover (Import Draft Booking, Booking
+ | List, Shipper Invoice, Manifest List, Manage Direct Party, Scanned Manifest, ...).
+ | Rows get the dark gold tint used elsewhere (text stays light). Limited to <tr>, so the
+ | non-row uses of bg-yellow-50 are untouched; the earlier .unbilled-table rules stay valid.
+ */
+html.dark tr.bg-yellow-50 {
+  background-color: rgb(162 114 1 / 0.12);
+}
+html.dark tr[class~="hover:bg-yellow-100"]:hover {
+  background-color: rgb(162 114 1 / 0.25);
+}

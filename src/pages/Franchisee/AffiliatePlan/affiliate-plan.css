@@ -1,0 +1,24 @@
+/* Mustard palette CSS variables (global defaults match existing app mustard #efb847) */
+:root {
+  --m-100: 255 247 220;
+  --m-200: 248 224 148;
+  --m-500: 239 184 71;
+  --m-600: 206 155 50;
+}
+
+/* Affiliate plan overrides — scoped to the page wrapper */
+.affiliate-plan-root {
+  --m-100: 250 234 203;
+  --m-200: 242 205 134;
+  --m-500: 229 164 49;
+  --m-600: 206 140 34;
+}
+
+@keyframes skfloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%       { transform: translateY(-4px) rotate(-3deg); }
+}
+
+.hide-mascot .sk-mascot {
+  display: none;
+}

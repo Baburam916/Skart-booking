@@ -1,0 +1,254 @@
+/*
+ |--------------------------------------------------------------------------
+ | Night Mode - colour overrides for utility classes without a dark: variant
+ |--------------------------------------------------------------------------
+ | Every rule is scoped with :where(html.dark) (zero specificity), so:
+ |  - Light Mode is never touched.
+ |  - An explicit `dark:` utility on an element still wins over these rules.
+ | Only colour properties are set - never size, spacing or layout.
+ */
+
+/* ---- Tailwind named colours ---- */
+:where(html.dark) .bg-white { background-color: var(--bg-card); }
+:where(html.dark) .lg\:bg-white { background-color: var(--bg-card); }
+:where(html.dark) .bg-canvas { background-color: var(--bg-primary); }
+:where(html.dark) .bg-slate-50,
+:where(html.dark) .bg-gray-50,
+:where(html.dark) .bg-slate-100,
+:where(html.dark) .bg-gray-100,
+:where(html.dark) [class~="bg-slate-50/50" i],
+:where(html.dark) [class~="bg-slate-50/60" i] { background-color: var(--bg-secondary); }
+:where(html.dark) .bg-slate-200,
+:where(html.dark) .bg-gray-200,
+:where(html.dark) [class~="bg-slate-200/60" i] { background-color: var(--border-color); }
+:where(html.dark) .bg-slate-300,
+:where(html.dark) .bg-gray-300,
+:where(html.dark) [class~="bg-slate-300/50" i] { background-color: #3d4a5a; }
+html.dark .hover\:bg-white\/5:hover { background-color: rgb(255 255 255 / .05); }
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-gray-50:hover,
+html.dark .hover\:bg-slate-100:hover { background-color: var(--input-bg); }
+html.dark .hover\:bg-gray-200:hover,
+html.dark .hover\:bg-slate-200:hover,
+html.dark [class~="hover:bg-slate-200/60" i]:hover { background-color: var(--border-color); }
+html.dark .disabled\:bg-slate-100:disabled { background-color: var(--bg-secondary); }
+
+:where(html.dark) .text-black,
+:where(html.dark) .text-gray-900,
+:where(html.dark) .text-gray-800,
+:where(html.dark) .text-gray-700,
+:where(html.dark) .text-slate-900,
+:where(html.dark) .text-slate-800,
+:where(html.dark) .text-slate-700,
+:where(html.dark) .text-ink { color: var(--text-primary); }
+:where(html.dark) .text-gray-600,
+:where(html.dark) .text-gray-500,
+:where(html.dark) .text-gray-400,
+:where(html.dark) .text-slate-600,
+:where(html.dark) .text-slate-500,
+:where(html.dark) .text-slate-400 { color: var(--text-secondary); }
+html.dark .hover\:text-gray-600:hover,
+html.dark .hover\:text-slate-600:hover,
+html.dark .hover\:text-slate-700:hover { color: var(--text-primary); }
+:where(html.dark) .text-primary { color: var(--text-secondary); }
+
+:where(html.dark) .border-slate-50,
+:where(html.dark) .border-slate-100,
+:where(html.dark) .border-slate-200,
+:where(html.dark) .border-slate-300,
+:where(html.dark) .border-gray-100,
+:where(html.dark) .border-gray-200,
+:where(html.dark) .border-gray-300,
+:where(html.dark) [class~="border-slate-200/60" i] { border-color: var(--border-color); }
+html.dark .hover\:border-slate-200:hover,
+html.dark .hover\:border-slate-300:hover,
+html.dark .hover\:border-gray-300:hover { border-color: #4a586a; }
+:where(html.dark) .ring-slate-200 { --tw-ring-color: var(--border-color); }
+:where(html.dark) .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: var(--border-color); }
+
+/* Primary fills use the Night Mode accent; hover colour only for real buttons/links (not layout panels that merely carry bg-primary) */
+:where(html.dark) .bg-primary { background-color: var(--accent-color); }
+:where(html.dark) .border-primary { border-color: var(--accent-color); }
+html.dark :is(button, a, [role="button"]).bg-primary:not(.bg-mustard):hover:not(:disabled) { background-color: var(--accent-hover); }
+
+/* ---- Hard-coded hex utility classes (generated from the project's usage) ---- */
+:where(html.dark) [class~="bg-[#777779]" i]{background-color:var(--bg-secondary)}
+:where(html.dark) [class~="bg-[#D3F2D6]" i]{background-color:rgb(37 162 30 / .16)}
+:where(html.dark) [class~="bg-[#DAF8D9]" i]{background-color:rgb(37 162 30 / .16)}
+:where(html.dark) [class~="bg-[#DEF9DB]" i]{background-color:rgb(37 162 30 / .16)}
+:where(html.dark) [class~="bg-[#E1F8E0]" i]{background-color:rgb(37 162 30 / .16)}
+:where(html.dark) [class~="bg-[#E2EFE1]" i]{background-color:var(--bg-secondary)}
+:where(html.dark) [class~="bg-[#E3E3E3]" i]{background-color:var(--border-color)}
+:where(html.dark) [class~="bg-[#E8FDE7]" i]{background-color:rgb(37 162 30 / .16)}
+:where(html.dark) [class~="bg-[#F0FFF2]" i]{background-color:var(--bg-card)}
+:where(html.dark) [class~="bg-[#F1F5F9]" i]{background-color:var(--bg-secondary)}
+:where(html.dark) [class~="bg-[#F2FFF2]" i]{background-color:var(--bg-card)}
+:where(html.dark) [class~="bg-[#F6F8FB]" i]{background-color:var(--bg-card)}
+:where(html.dark) [class~="bg-[#F6FFF5]" i]{background-color:var(--bg-card)}
+:where(html.dark) [class~="bg-[#F8F8F8]" i]{background-color:var(--bg-card)}
+:where(html.dark) [class~="bg-[#F9F2E1]" i]{background-color:rgb(162 114 1 / .20)}
+:where(html.dark) [class~="bg-[#F9F5ED]" i]{background-color:var(--bg-secondary)}
+:where(html.dark) [class~="bg-[#F9F6EF]" i]{background-color:var(--bg-secondary)}
+:where(html.dark) [class~="bg-[#F9F9F9]" i]{background-color:var(--bg-card)}
+:where(html.dark) [class~="bg-[#FAFAFA]" i]{background-color:var(--bg-card)}
+:where(html.dark) [class~="bg-[#FBFBFB]" i]{background-color:var(--bg-card)}
+:where(html.dark) [class~="bg-[#FDEFC3]" i]{background-color:rgb(162 114 1 / .20)}
+:where(html.dark) [class~="bg-[#FDFDFD]" i]{background-color:var(--bg-card)}
+:where(html.dark) [class~="bg-[#FEF9ED]" i]{background-color:rgb(162 114 1 / .20)}
+:where(html.dark) [class~="bg-[#FEFBF4]" i]{background-color:var(--bg-card)}
+:where(html.dark) [class~="bg-[#FFE9B7]" i]{background-color:rgb(162 114 1 / .20)}
+:where(html.dark) [class~="bg-[#FFEEB4]" i]{background-color:rgb(162 114 1 / .20)}
+:where(html.dark) [class~="bg-[#FFEEC5]" i]{background-color:rgb(162 114 1 / .20)}
+:where(html.dark) [class~="bg-[#FFEEC7]" i]{background-color:rgb(162 114 1 / .20)}
+:where(html.dark) [class~="bg-[#FFF0CC]" i]{background-color:rgb(162 114 1 / .20)}
+:where(html.dark) [class~="bg-[#FFF2D4]" i]{background-color:rgb(162 114 1 / .20)}
+:where(html.dark) [class~="bg-[#FFF2D8]" i]{background-color:rgb(162 114 1 / .20)}
+:where(html.dark) [class~="bg-[#FFF3F3]" i]{background-color:var(--bg-card)}
+:where(html.dark) [class~="bg-[#FFF4DA]" i]{background-color:rgb(162 114 1 / .20)}
+:where(html.dark) [class~="bg-[#FFF4DB]" i]{background-color:rgb(162 114 1 / .20)}
+:where(html.dark) [class~="bg-[#FFF5DF]" i]{background-color:rgb(162 114 1 / .20)}
+:where(html.dark) [class~="bg-[#FFF7E5]" i]{background-color:rgb(162 114 1 / .20)}
+:where(html.dark) [class~="bg-[#FFFAEF]" i]{background-color:var(--bg-card)}
+:where(html.dark) [class~="bg-[#FFFCF3]" i]{background-color:var(--bg-card)}
+:where(html.dark) [class~="bg-[#FFFDF8]" i]{background-color:var(--bg-card)}
+:where(html.dark) [class~="bg-[#FFFDFD]" i]{background-color:var(--bg-card)}
+:where(html.dark) [class~="bg-[#c0c0c0]" i]{background-color:var(--border-color)}
+:where(html.dark) [class~="bg-[#e9edf9]" i]{background-color:var(--bg-secondary)}
+:where(html.dark) [class~="bg-[#eaffed]" i]{background-color:rgb(37 162 30 / .16)}
+:where(html.dark) [class~="bg-[#ecd58a]" i]{background-color:rgb(162 114 1 / .35)}
+:where(html.dark) [class~="bg-[#f0fff2]" i]{background-color:var(--bg-card)}
+:where(html.dark) [class~="bg-[#f1f1f1]" i]{background-color:var(--bg-secondary)}
+:where(html.dark) [class~="bg-[#f4f4f4]" i]{background-color:var(--bg-secondary)}
+:where(html.dark) [class~="bg-[#f4f6f9]" i]{background-color:var(--bg-card)}
+:where(html.dark) [class~="bg-[#f6f8fb]" i]{background-color:var(--bg-card)}
+:where(html.dark) [class~="bg-[#f6fff5]" i]{background-color:var(--bg-card)}
+:where(html.dark) [class~="bg-[#f7f7f7]" i]{background-color:var(--bg-card)}
+:where(html.dark) [class~="bg-[#f7f8fb]" i]{background-color:var(--bg-card)}
+:where(html.dark) [class~="bg-[#f9eedb]" i]{background-color:rgb(162 114 1 / .20)}
+:where(html.dark) [class~="bg-[#f9f3e8]" i]{background-color:rgb(162 114 1 / .20)}
+:where(html.dark) [class~="bg-[#f9f5ed]" i]{background-color:var(--bg-secondary)}
+:where(html.dark) [class~="bg-[#fbf9f3]" i]{background-color:var(--bg-card)}
+:where(html.dark) [class~="bg-[#fdfdfd]" i]{background-color:var(--bg-card)}
+:where(html.dark) [class~="bg-[#ffebc5]" i]{background-color:rgb(162 114 1 / .20)}
+:where(html.dark) [class~="bg-[#fff3db]" i]{background-color:rgb(162 114 1 / .20)}
+:where(html.dark) [class~="bg-[#fff7e8]" i]{background-color:rgb(162 114 1 / .20)}
+:where(html.dark) [class~="bg-[#fff9ed]" i]{background-color:rgb(162 114 1 / .20)}
+:where(html.dark) [class~="bg-[#fff]" i]{background-color:var(--bg-card)}
+:where(html.dark) [class~="bg-[#fffae5]" i]{background-color:rgb(162 114 1 / .20)}
+:where(html.dark) [class~="bg-[#fffbeb]" i]{background-color:rgb(162 114 1 / .20)}
+:where(html.dark) [class~="bg-[#fffcf4]" i]{background-color:var(--bg-card)}
+:where(html.dark) [class~="bg-[#fffcf5]" i]{background-color:var(--bg-card)}
+:where(html.dark) [class~="bg-[#fffdf8]" i]{background-color:var(--bg-card)}
+:where(html.dark) [class~="border-[#C7E9CC]" i]{border-color:rgb(37 162 30 / .40)}
+:where(html.dark) [class~="border-[#D4DCE4]" i]{border-color:var(--border-color)}
+:where(html.dark) [class~="border-[#DEDEDE]" i]{border-color:var(--border-color)}
+:where(html.dark) [class~="border-[#E2EFE1]" i]{border-color:var(--border-color)}
+:where(html.dark) [class~="border-[#E4E4E4]" i]{border-color:var(--border-color)}
+:where(html.dark) [class~="border-[#E5E5E5]" i]{border-color:var(--border-color)}
+:where(html.dark) [class~="border-[#E5E7EB]" i]{border-color:var(--border-color)}
+:where(html.dark) [class~="border-[#E6E6E6]" i]{border-color:var(--border-color)}
+:where(html.dark) [class~="border-[#E8F2FD]" i]{border-color:var(--border-color)}
+:where(html.dark) [class~="border-[#EAEAEA]" i]{border-color:var(--border-color)}
+:where(html.dark) [class~="border-[#EBEBEB]" i]{border-color:var(--border-color)}
+:where(html.dark) [class~="border-[#EEE7D7]" i]{border-color:rgb(162 114 1 / .45)}
+:where(html.dark) [class~="border-[#EEEEEE]" i]{border-color:var(--border-color)}
+:where(html.dark) [class~="border-[#F0F0F0]" i]{border-color:var(--border-color)}
+:where(html.dark) [class~="border-[#F2DCAB]" i]{border-color:rgb(162 114 1 / .45)}
+:where(html.dark) [class~="border-[#F4DCA4]" i]{border-color:rgb(162 114 1 / .45)}
+:where(html.dark) [class~="border-[#F9EDCF]" i]{border-color:rgb(162 114 1 / .45)}
+:where(html.dark) [class~="border-[#FFE099]" i]{border-color:rgb(162 114 1 / .45)}
+:where(html.dark) [class~="border-[#FFE4A7]" i]{border-color:rgb(162 114 1 / .45)}
+:where(html.dark) [class~="border-[#FFE5A9]" i]{border-color:rgb(162 114 1 / .45)}
+:where(html.dark) [class~="border-[#FFE8B2]" i]{border-color:rgb(162 114 1 / .45)}
+:where(html.dark) [class~="border-[#FFE9B1]" i]{border-color:rgb(162 114 1 / .45)}
+:where(html.dark) [class~="border-[#d0d8df]" i]{border-color:var(--border-color)}
+:where(html.dark) [class~="border-[#d8def0]" i]{border-color:var(--border-color)}
+:where(html.dark) [class~="border-[#e3e3eb]" i]{border-color:var(--border-color)}
+:where(html.dark) [class~="border-[#e3eaf2]" i]{border-color:var(--border-color)}
+:where(html.dark) [class~="border-[#e6f0ff]" i]{border-color:var(--border-color)}
+:where(html.dark) [class~="border-[#e7e8ea]" i]{border-color:var(--border-color)}
+:where(html.dark) [class~="border-[#e9e9e9]" i]{border-color:var(--border-color)}
+:where(html.dark) [class~="border-[#ececec]" i]{border-color:var(--border-color)}
+:where(html.dark) [class~="border-[#eee]" i]{border-color:var(--border-color)}
+:where(html.dark) [class~="border-[#f1f5f9]" i]{border-color:var(--border-color)}
+:where(html.dark) [class~="border-[#f2f2f2]" i]{border-color:var(--border-color)}
+:where(html.dark) [class~="border-[#fae0a5]" i]{border-color:rgb(162 114 1 / .45)}
+:where(html.dark) [class~="border-[#fdecca]" i]{border-color:rgb(162 114 1 / .45)}
+:where(html.dark) [class~="border-[#ffe8b4]" i]{border-color:rgb(162 114 1 / .45)}
+:where(html.dark) [class~="border-[#fff3e5]" i]{border-color:rgb(162 114 1 / .45)}
+:where(html.dark) [class~="border-[#fff]" i]{border-color:var(--border-color)}
+:where(html.dark) [class~="from-[#EAEAEA]" i]{--tw-gradient-from:var(--bg-secondary)}
+:where(html.dark) [class~="from-[#FDFDFD]" i]{--tw-gradient-from:var(--bg-secondary)}
+:where(html.dark) [class~="from-[#fff]" i]{--tw-gradient-from:var(--bg-secondary)}
+html.dark [class~="hover:bg-[#e8e8e8]" i]:hover{background-color:var(--bg-secondary)}
+html.dark [class~="hover:bg-[#f0f3f6]" i]:hover{background-color:var(--bg-secondary)}
+html.dark [class~="hover:bg-[#fbf8d5]" i]:hover{background-color:rgb(162 114 1 / .20)}
+html.dark [class~="hover:border-[#d0d0d0]" i]:hover{border-color:var(--border-color)}
+html.dark [class~="hover:border-[#fbe3ad]" i]:hover{border-color:rgb(162 114 1 / .45)}
+html.dark [class~="hover:from-[#fff]" i]:hover{--tw-gradient-from:var(--bg-secondary)}
+html.dark [class~="hover:from-[#fffaef]" i]:hover{--tw-gradient-from:var(--bg-secondary)}
+html.dark [class~="hover:text-[#303030]" i]:hover{color:var(--text-primary)}
+html.dark [class~="hover:to-[#fefbf4]" i]:hover{--tw-gradient-to:var(--bg-secondary)}
+html.dark [class~="hover:to-[#fffaef]" i]:hover{--tw-gradient-to:var(--bg-secondary)}
+html.dark [class~="hover:via-[#fff]" i]:hover{--tw-gradient-stops:var(--tw-gradient-from),var(--bg-secondary) var(--tw-gradient-via-position),var(--tw-gradient-to)}
+html.dark [class~="hover:via-[#fffaef]" i]:hover{--tw-gradient-stops:var(--tw-gradient-from),var(--bg-secondary) var(--tw-gradient-via-position),var(--tw-gradient-to)}
+:where(html.dark) [class~="text-[#000]" i]{color:var(--text-primary)}
+:where(html.dark) [class~="text-[#10670C]" i]{color:#5FD35A}
+:where(html.dark) [class~="text-[#14830F]" i]{color:#5FD35A}
+:where(html.dark) [class~="text-[#14890E]" i]{color:#5FD35A}
+:where(html.dark) [class~="text-[#237D1F]" i]{color:#5FD35A}
+:where(html.dark) [class~="text-[#262525]" i]{color:var(--text-primary)}
+:where(html.dark) [class~="text-[#272626]" i]{color:var(--text-primary)}
+:where(html.dark) [class~="text-[#2b1f06]" i]{color:var(--accent-text)}
+:where(html.dark) [class~="text-[#2c3e50]" i]{color:var(--text-primary)}
+:where(html.dark) [class~="text-[#303030]" i]{color:var(--text-primary)}
+:where(html.dark) [class~="text-[#34773B]" i]{color:#5FD35A}
+:where(html.dark) [class~="text-[#363636]" i]{color:var(--text-primary)}
+:where(html.dark) [class~="text-[#3B5977]" i]{color:var(--text-secondary)}
+:where(html.dark) [class~="text-[#3a3a3a]" i]{color:var(--text-primary)}
+:where(html.dark) [class~="text-[#414342]" i]{color:var(--text-primary)}
+:where(html.dark) [class~="text-[#464646]" i]{color:var(--text-primary)}
+:where(html.dark) [class~="text-[#484848]" i]{color:var(--text-primary)}
+:where(html.dark) [class~="text-[#4C4C4C]" i]{color:var(--text-primary)}
+:where(html.dark) [class~="text-[#515151]" i]{color:var(--text-primary)}
+:where(html.dark) [class~="text-[#555]" i]{color:var(--text-secondary)}
+:where(html.dark) [class~="text-[#585858]" i]{color:var(--text-secondary)}
+:where(html.dark) [class~="text-[#5D5D5D]" i]{color:var(--text-secondary)}
+:where(html.dark) [class~="text-[#5a637d]" i]{color:var(--text-secondary)}
+:where(html.dark) [class~="text-[#604612]" i]{color:var(--accent-text)}
+:where(html.dark) [class~="text-[#666666]" i]{color:var(--text-secondary)}
+:where(html.dark) [class~="text-[#6c6e71]" i]{color:var(--text-secondary)}
+:where(html.dark) [class~="text-[#717171]" i]{color:var(--text-secondary)}
+:where(html.dark) [class~="text-[#8E6E23]" i]{color:var(--accent-text)}
+:where(html.dark) [class~="text-[#A17F10]" i]{color:var(--accent-text)}
+:where(html.dark) [class~="text-[#AA7E15]" i]{color:var(--accent-text)}
+:where(html.dark) [class~="text-[#B1B1B1]" i]{color:var(--icon-color)}
+:where(html.dark) [class~="text-[#B88100]" i]{color:var(--accent-text)}
+:where(html.dark) [class~="text-[#bb9414]" i]{color:var(--accent-text)}
+:where(html.dark) [class~="to-[#F4F4F6]" i]{--tw-gradient-to:var(--bg-secondary)}
+:where(html.dark) [class~="to-[#eef2f7]" i]{--tw-gradient-to:var(--bg-secondary)}
+:where(html.dark) [class~="via-[#EAEAEA]" i]{--tw-gradient-stops:var(--tw-gradient-from),var(--bg-secondary) var(--tw-gradient-via-position),var(--tw-gradient-to)}
+:where(html.dark) [class~="via-[#FDFDFD]" i]{--tw-gradient-stops:var(--tw-gradient-from),var(--bg-secondary) var(--tw-gradient-via-position),var(--tw-gradient-to)}
+:where(html.dark) [class~="via-[#fff]" i]{--tw-gradient-stops:var(--tw-gradient-from),var(--bg-secondary) var(--tw-gradient-via-position),var(--tw-gradient-to)}
+@media (min-width: 1024px) {
+  html.dark [class~="lg:bg-[#fff]" i]{background-color:var(--bg-card)}
+  html.dark [class~="lg:from-[#777779]" i]{--tw-gradient-from:var(--bg-secondary)}
+  html.dark [class~="lg:to-[#fff]" i]{--tw-gradient-to:var(--bg-secondary)}
+  html.dark [class~="lg:via-[#777779]" i]{--tw-gradient-stops:var(--tw-gradient-from),var(--bg-secondary) var(--tw-gradient-via-position),var(--tw-gradient-to)}
+}
+
+/* ---- Responsive variants of named colours ---- */
+@media (min-width: 1024px) {
+  html.dark .lg\:bg-white { background-color: var(--bg-card); }
+}
+@media (min-width: 1280px) {
+  html.dark .xl\:bg-white { background-color: var(--bg-card); }
+}
+
+/* Card hover tint (Night Mode): the light theme fades to a cream; use a gold tint instead */
+html.dark [class~="hover:to-[#fefbf4]" i]:hover {
+  --tw-gradient-to: rgb(162 114 1 / 0.16);
+}
+html.dark .group:hover [class~="group-hover:border-[#fdf2da]" i] {
+  border-color: rgb(162 114 1 / 0.45);
+}
