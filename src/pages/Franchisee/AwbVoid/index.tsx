@@ -18,6 +18,10 @@ import CommonModal from "../../../components/Modal";
 import { useSearchParams } from "react-router-dom";
 import Nodatafound from "../../../components/Nodata/Nodatafound";
 import IsLoading from "../../../components/isLoading/isLoading";
+import { User } from "lucide-react";
+import AOS from "aos";
+import "aos/dist/aos.css";
+import { ClipboardCheck } from "lucide-react";
 
 const _today = new Date();
 const _oneMonthAgo = new Date();
@@ -32,7 +36,7 @@ const initialdata = {
 const AwbMain: React.FC<any> = () => {
   const { userdata } = useLogin();
   const pdata = userdata?.role_permission?.find(
-    (item: any) => item?.p_id == 508
+    (item: any) => item?.p_id == 508,
   );
   const [allcharges, setAllcharges] = useState<any[]>([]);
   const [editId, setEditId] = useState(0);
@@ -182,13 +186,16 @@ const AwbMain: React.FC<any> = () => {
       setBulkVoidLoading(true);
       const response: any = await commonpostrequest(
         "booking/airwaybilno-bulk-void",
-        formData
+        formData,
       );
       const failed = response?.data?.failed || [];
       if (failed.length > 0) {
         setFailedAwbData(failed);
         convertJSONtoCSV(failed, "failed_awb_data");
-        showAlert(`${failed.length} AWB(s) failed. Error report downloaded.`, "warning");
+        showAlert(
+          `${failed.length} AWB(s) failed. Error report downloaded.`,
+          "warning",
+        );
         setOpen(false);
         setBulkVoidFile(null);
         bulkVoidFileRef.current = null;
@@ -294,29 +301,31 @@ const AwbMain: React.FC<any> = () => {
     }
   };
 
-  const ModalTitle = <h2 className="mr-auto text-base font-medium">Bulk Void AWB</h2>;
+  const ModalTitle = (
+    <h2 className="mr-auto text-base font-medium">Bulk Void AWB</h2>
+  );
   const Modaldescription = (
     <div className="col-span-6">
-                  <p className="text-sm text-gray-500 mb-3">
-                    Upload a CSV file with <strong>airwaybill no, void by</strong> and{" "}
-                    <strong>reason</strong> columns.
-                  </p>
-                  <input
-                    type="file"
-                    accept=".csv"
-                    className="block w-full text-sm text-gray-700 border border-gray-300 rounded p-2"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0] || null;
-                      if (file && !file.name.endsWith(".csv")) {
-                        showAlert("Please upload a CSV file only", "warning");
-                        e.target.value = "";
-                        return;
-                      }
-                      setBulkVoidFile(file);
-                      bulkVoidFileRef.current = file;
-                    }}
-                  />
-                </div>
+      <p className="text-sm text-gray-500 mb-3">
+        Upload a CSV file with <strong>airwaybill no, void by</strong> and{" "}
+        <strong>reason</strong> columns.
+      </p>
+      <input
+        type="file"
+        accept=".csv"
+        className="block w-full text-sm text-gray-700 border border-gray-300 rounded p-2"
+        onChange={(e) => {
+          const file = e.target.files?.[0] || null;
+          if (file && !file.name.endsWith(".csv")) {
+            showAlert("Please upload a CSV file only", "warning");
+            e.target.value = "";
+            return;
+          }
+          setBulkVoidFile(file);
+          bulkVoidFileRef.current = file;
+        }}
+      />
+    </div>
   );
 
   const Modalfooter = (
@@ -352,16 +361,154 @@ const AwbMain: React.FC<any> = () => {
   // if{(postisLoading){
   //   return <IsLoading/>
   // }
+
+  useEffect(() => {
+    AOS.init({
+      duration: 1000,
+      once: true,
+      offset: 100,
+    });
+  }, []);
+
   return (
-    <div className="m-auto  rounded p-4 mt-2">
-      <div className=" border-l border-gray-300  "></div>
-      <div className="flex justify-between  border-b-2 mb-4 pb-2 ">
-        <div className="flex items-center mb-2 w-full">
-          <span className={`mr-auto text-2xl text-primary font-bold `}>
-            AWB VOID
-          </span> 
-        </div>
-        {/* <div className="flex gap-2 items-center">
+    <>
+      <div className="w-full mt-2 mb-4">
+        <div
+          className="mt-1 w-full bg-white rounded-[10px]  border border-white"
+          data-aos="fade-up"
+        >
+          <div className=" w-full py-2  px-3 border-b border-white commonGradientBooking  rounded-t-[10px]">
+            <div className="block lg:flex items-center justify-between w-full z-[4]  relative">
+              <div>
+                <div className="flex items-center gap-2 mb-2 lg:mb-0">
+                  <i className=" w-[25px] h-[25px]  rounded-lg flex items-center justify-center bg-mustard">
+                    <ClipboardCheck className="w-[17px]  text-[#fff] " />
+                  </i>
+                  <h4 className="text-[16px] font-medium text-white ">
+                    AWB VOID
+                  </h4>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-2 lg:p-3 bg-[#fff9ed] " data-aos="fade-up">
+            <div className=" grid items-end gap-2 grid-cols-12">
+              <div className=" col-span-6 lg:col-span-3">
+                <div>
+                  <FormLabel className="mb-0">
+                    FROM DATE<span className="text-red-500">*</span>
+                  </FormLabel>
+
+                  <FormInput
+                    type="date"
+                    value={initialdatatoget.from_date}
+                    max={initialdatatoget?.to_date}
+                    onChange={(e) => {
+                      setInitialdatatoget((pre: any) => ({
+                        ...pre,
+                        from_date: e.target.value,
+                      }));
+                      setHit(3);
+                      setAwbdata([]);
+                      setPage(0);
+                    }}
+                  />
+                </div>
+              </div>
+              <div className=" col-span-6 lg:col-span-3">
+                <div>
+                  <FormLabel className="mb-0">
+                    TO DATE<span className="text-red-500">*</span>
+                  </FormLabel>
+
+                  <FormInput
+                    type="date"
+                    min={initialdatatoget.from_date}
+                    value={initialdatatoget.to_date}
+                    onChange={(e) => {
+                      setInitialdatatoget((pre: any) => ({
+                        ...pre,
+                        to_date: e.target.value,
+                      }));
+                      setHit(3);
+                      setAwbdata([]);
+                      setPage(0);
+                    }}
+                  />
+                </div>
+              </div>
+              {/* <FormCheck className="mt-5">
+                <FormCheck.Input
+                  id="horizontal-form-3"
+                  type="checkbox"
+                  value=""
+                  checked={isCashbooking}
+                  onChange={(e: any) => {
+                    setIsCashBooking(e.target.checked);
+                    setAwbdata([]);
+                    funtoempty();
+                    // if(!e.target.checked){
+                    //   funtoempty();
+                    // }
+                  }}
+                />
+                <FormCheck.Label htmlFor="horizontal-form-3">
+                  Cash Booking
+                </FormCheck.Label>
+              </FormCheck> */}
+              <div className=" col-span-12 lg:col-span-3">
+                <FormLabel className="mb-0">AWB NO.</FormLabel>
+                <FormInput
+                  type="text"
+                  placeholder="Search by AWB No."
+                  value={awbSearch}
+                  onChange={(e: any) => {
+                    setAwbSearch(e.target.value);
+                    setPage(0);
+                    setHit(1);
+                  }}
+                />
+              </div>
+              <div className=" col-span-12 lg:col-span-3">
+                <div className="flex gap-2">
+                  {" "}
+                  <div>
+                    {" "}
+                    {postisLoading ? (
+                      <Button variant="mustard" className="   p-2 w-full">
+                        <Search className="mr-1 w-[14px] h-[14px]" />
+                        SEARCHING...
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="mustard"
+                        onClick={() => handleSubmit(1)}
+                        className="  p-2 w-full"
+                      >
+                        <Search className="mr-1 w-[14px] h-[14px]" />
+                        SEARCH
+                      </Button>
+                    )}
+                  </div>
+                  <div className=" ">
+                    <Button
+                      onClick={handleResetFilters}
+                      className=" p-2 w-full bg-red-500 hover:bg-red-600 border-red-500 text-white"
+                    >
+                      <RotateCcw className="mr-1 w-[14px] h-[14px]" />
+                      RESET
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>{" "}
+          </div>
+
+          <div className="p-2  lg:p-6">
+            <div className="m-auto  rounded p-4 mt-2" data-aos="fade-up">
+              <div className="">
+                {/* <div className="flex gap-2 items-center">
           <Button
             className="p-2 text-white whitespace-nowrap"
             variant="danger"
@@ -392,157 +539,49 @@ const AwbMain: React.FC<any> = () => {
             </Button>
           )}
         </div> */}
-      </div>
-      <div className="w-full">
-        <div className="bg-white rounded p-8 shadow-lg ">
-          <div
-            className={` w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5 m-auto `}
-          >
-            <div className=" col-span-1">
-              <div>
-                <FormLabel>
-                  FROM DATE<span className="text-red-500">*</span>
-                </FormLabel>
-
-                <FormInput
-                  type="date"
-                  value={initialdatatoget.from_date}
-                  max={initialdatatoget?.to_date}
-                  onChange={(e) => {
-                    setInitialdatatoget((pre: any) => ({
-                      ...pre,
-                      from_date: e.target.value,
-                    }));
-                    setHit(3);
-                    setAwbdata([]);
-                    setPage(0);
-                  }}
-                />
               </div>
-            </div>
-            <div className=" col-span-1">
-              <div>
-                <FormLabel>
-                  TO DATE<span className="text-red-500">*</span>
-                </FormLabel>
-
-                <FormInput
-                  type="date"
-                  min={initialdatatoget.from_date}
-                  value={initialdatatoget.to_date}
-                  onChange={(e) => {
-                    setInitialdatatoget((pre: any) => ({
-                      ...pre,
-                      to_date: e.target.value,
-                    }));
-                    setHit(3);
-                    setAwbdata([]);
-                    setPage(0);
-                  }}
-                />
-              </div>
-            </div>
-            {/* <FormCheck className="mt-5">
-                <FormCheck.Input
-                  id="horizontal-form-3"
-                  type="checkbox"
-                  value=""
-                  checked={isCashbooking}
-                  onChange={(e: any) => {
-                    setIsCashBooking(e.target.checked);
-                    setAwbdata([]);
-                    funtoempty();
-                    // if(!e.target.checked){
-                    //   funtoempty();
-                    // }
-                  }}
-                />
-                <FormCheck.Label htmlFor="horizontal-form-3">
-                  Cash Booking
-                </FormCheck.Label>
-              </FormCheck> */}
-            <div className="col-span-1">
-              <FormLabel>AWB NO.</FormLabel>
-              <FormInput
-                type="text"
-                placeholder="Search by AWB No."
-                value={awbSearch}
-                onChange={(e: any) => {
-                  setAwbSearch(e.target.value);
-                  setPage(0);
-                  setHit(1);
-                }}
-              />
-            </div>
-            <div className=" mt-5 col-span-1 ">
-              <div>
-                {" "}
+              <div className="w-full">
                 {postisLoading ? (
-                  <Button variant="mustard" className=" mb-2 mr-1 p-2 w-full">
-                    <Search className="ml-2" />
-                    SEARCHING...
-                  </Button>
+                  <IsLoading />
+                ) : awbdata?.length >= 1 ? (
+                  <AwbTable
+                    arr={awbdata}
+                    handleRefresh={handleSubmit}
+                    pdata={pdata}
+                    page={page}
+                    isCashbooking={isCashbooking}
+                    editId={editId}
+                    setEditId={setEditId}
+                    handleReset={handleReset}
+                  />
                 ) : (
-                  <Button
-                    variant="mustard"
-                    onClick={() => handleSubmit(1)}
-                    className=" mb-2 mr-1 p-2 w-full"
-                  >
-                    <Search className="ml-2" />
-                    SEARCH
-                  </Button>
+                  awbdata?.length == 0 && <Nodatafound />
                 )}
               </div>
-            </div>
-            <div className=" mt-5 col-span-1 ">
-              <Button
-                onClick={handleResetFilters}
-                className=" mb-2 mr-1 p-2 w-full bg-red-500 hover:bg-red-600 border-red-500 text-white"
-              >
-                <RotateCcw className="ml-2" />
-                RESET
-              </Button>
+              {awbdata?.length >= 1 && totalPages > 1 && !postisLoading ? (
+                <CommonPagination
+                  onPageChange={onPageChange}
+                  page={Number(page + 1)}
+                  totalpages={Number(totalPages)}
+                />
+              ) : (
+                ""
+              )}
+
+              {open && (
+                <CommonModal
+                  open={open}
+                  setOpen={setOpen}
+                  title={ModalTitle}
+                  description={Modaldescription}
+                  footer={Modalfooter}
+                />
+              )}
             </div>
           </div>
         </div>
-
-        {postisLoading ? (
-          <IsLoading />
-        ) : awbdata?.length >= 1 ? (
-          <AwbTable
-            arr={awbdata}
-            handleRefresh={handleSubmit}
-            pdata={pdata}
-            page={page}
-            isCashbooking={isCashbooking}
-            editId={editId}
-            setEditId={setEditId}
-            handleReset={handleReset}
-          />
-        ) : (
-          awbdata?.length == 0 && <Nodatafound />
-        )}
       </div>
-      {awbdata?.length >= 1 && totalPages > 1 && !postisLoading ? (
-        <CommonPagination
-          onPageChange={onPageChange}
-          page={Number(page + 1)}
-          totalpages={Number(totalPages)}
-        />
-      ) : (
-        ""
-      )}
-
-      {open && (
-        <CommonModal
-          open={open}
-          setOpen={setOpen}
-          title={ModalTitle}
-          description={Modaldescription}
-          footer={Modalfooter}
-        />
-      )}
-    </div>
+    </>
   );
 };
 

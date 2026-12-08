@@ -4,246 +4,302 @@ import { FormInput, FormLabel } from "../../../base-components/Form";
 import Button from "../../../base-components/Button";
 import LoadingIcon from "../../../base-components/LoadingIcon";
 import CommonPagination from "../Pagination";
-import { downloadAttachment, formatDate, get90DaysBeforeDate, getCurrentDate, indianFormat, useDebounce } from "../../../utils";
+import {
+  downloadAttachment,
+  formatDate,
+  get90DaysBeforeDate,
+  getCurrentDate,
+  indianFormat,
+  useDebounce,
+} from "../../../utils";
 import { useFranchisee } from "../../../ContextProvider/FranchiseeContext";
-import { bookShipmentApi, getImportBookingListApi, getShipmentTypesApi } from "../../../AllServices/config.service";
+import {
+  bookShipmentApi,
+  getImportBookingListApi,
+  getShipmentTypesApi,
+} from "../../../AllServices/config.service";
 import Lucide from "../../../base-components/Lucide";
 import { useNavigate } from "react-router-dom";
 import { useAlert } from "../../../ContextProvider/AlertContext";
 import IsLoading from "../../../components/isLoading/isLoading";
-
+import { ListChecks, User } from "lucide-react";
+import AOS from "aos";
+import "aos/dist/aos.css";
 
 const Index: React.FC = () => {
-    const [fromDate, setFromDate] = useState(get90DaysBeforeDate());
-    const [toDate, setToDate] = useState(getCurrentDate());
-    const [search, setSearch] = useState("");
-    const debouncedSearch = useDebounce(search, 500);
-    const [page, setPage] = useState<number>(0);
-    const [shipmentTypes, setShipmentTypes] = useState([]);
+  const [fromDate, setFromDate] = useState(get90DaysBeforeDate());
+  const [toDate, setToDate] = useState(getCurrentDate());
+  const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 500);
+  const [page, setPage] = useState<number>(0);
+  const [shipmentTypes, setShipmentTypes] = useState([]);
 
-    const [isLoading, setIsLoading] = useState(false);
-    const [bookingData, setBookingData] = useState([]);
-    const { franchiseeId, availableCreditLimit } = useFranchisee();
-    const [totalpages, setTotalPages] = useState<number>(1);
-    const navigate = useNavigate();
-    const [spinner, setSpinner] = useState({ status: false, index: "" });
-    const { showAlert } = useAlert();
+  const [isLoading, setIsLoading] = useState(false);
+  const [bookingData, setBookingData] = useState([]);
+  const { franchiseeId, availableCreditLimit } = useFranchisee();
+  const [totalpages, setTotalPages] = useState<number>(1);
+  const navigate = useNavigate();
+  const [spinner, setSpinner] = useState({ status: false, index: "" });
+  const { showAlert } = useAlert();
 
-    const handlePagechange = (e: number) => {
-        setPage(e);
+  const handlePagechange = (e: number) => {
+    setPage(e);
+  };
+
+  const getData = async () => {
+    setIsLoading(true);
+    try {
+      const response: any = await getImportBookingListApi(
+        franchiseeId,
+        fromDate,
+        toDate,
+        page,
+        debouncedSearch.trim(),
+      );
+      setBookingData(response?.data?.data);
+      setTotalPages(Math.ceil(Number(response?.data?.total) / 20));
+      setIsLoading(false);
+    } catch (error) {
+      // console.log(error);
+      setIsLoading(false);
+    }
+  };
+
+  const handleEdit = (data: any) => {
+    const booking = {
+      ...JSON.parse(data?.request_data),
+      startPoint: "importlisting",
+      airwaybillno: data?.airwaybilno,
+      is_draft: "",
     };
+    navigate("/franchisee/booking/book_courier_franchisee", {
+      state: { booking },
+    });
+  };
 
-    const getData = async () => {
-        setIsLoading(true);
-        try {
-            const response: any = await getImportBookingListApi(
-                franchiseeId,
-                fromDate,
-                toDate,
-                page,
-                debouncedSearch.trim()
-            );
-            setBookingData(response?.data?.data);
-            setTotalPages(Math.ceil(Number(response?.data?.total) / 20));
-            setIsLoading(false);
-        } catch (error) {
-            // console.log(error);
-            setIsLoading(false);
-        }
-    };
-
-    const handleEdit = (data: any) => {
-        const booking = {
-            ...JSON.parse(data?.request_data),
-            startPoint: "importlisting",
-            airwaybillno: data?.airwaybilno,
-            is_draft: "",
-        };
-        navigate("/franchisee/booking/book_courier_franchisee", {
-            state: { booking },
-        });
-    };
-
-    const handleBooking = async (data: any, index: any) => {
-        if (Number(availableCreditLimit || 0) < Number(JSON.parse(data?.request_data)?.shipment_charges?.grand_total_with_gst)) {
-            showAlert("Available credit limit is less than shipment rate", "warning");
-            return
-        }
-        setSpinner(({ status: true, index: index }));
-        try {
-            const res = await bookShipmentApi({
-                ...JSON.parse(data?.request_data),
-                airwaybillno: data?.airwaybilno,
-                is_draft:"",
-            });
-            if (res?.data?.status == 200) {
-                getData();
-                showAlert("Shipment Booked Successfully", "success");
-            } else if (res?.response?.status == 500) {
-                showAlert("Internal Server Error", "error");
-            } else {
-                showAlert(res?.data?.message, "error");
-            }
-        } catch (error) {
-            showAlert("Something Went Wrong", "error");
-        } finally {
-            setSpinner(({ status: false, index: "" }));
-        }
-    };
-
-    const handleTrack = async (awb: string) => {
-        const url = `/franchisee/tracking?awb=${awb}`;
-        window.open(url, "_blank");
-    };
-
-    useEffect(() => {
-        getShipmentTypesApi()?.then((res: any) =>
-            setShipmentTypes(res?.data?.data)
-        );
-    }, []);
-
-
-    useEffect(() => {
+  const handleBooking = async (data: any, index: any) => {
+    if (
+      Number(availableCreditLimit || 0) <
+      Number(
+        JSON.parse(data?.request_data)?.shipment_charges?.grand_total_with_gst,
+      )
+    ) {
+      showAlert("Available credit limit is less than shipment rate", "warning");
+      return;
+    }
+    setSpinner({ status: true, index: index });
+    try {
+      const res = await bookShipmentApi({
+        ...JSON.parse(data?.request_data),
+        airwaybillno: data?.airwaybilno,
+        is_draft: "",
+      });
+      if (res?.data?.status == 200) {
         getData();
-    }, [fromDate, toDate, page, debouncedSearch]);
+        showAlert("Shipment Booked Successfully", "success");
+      } else if (res?.response?.status == 500) {
+        showAlert("Internal Server Error", "error");
+      } else {
+        showAlert(res?.data?.message, "error");
+      }
+    } catch (error) {
+      showAlert("Something Went Wrong", "error");
+    } finally {
+      setSpinner({ status: false, index: "" });
+    }
+  };
 
-    return (
-        <div className="w-full max-w-8xl  p-3 px-2 lg:p-6 lg:px-10 bg-white rounded-lg shadow-lg  mt-8 mb-16 z-[0] relative">
-            <div className="grid  sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4  xl:grid-cols-4  items-end gap-6 w-full">
-                <div className="w-full">
-                    <h1 className="text-2xl font-bold ">Import Draft Booking</h1>
-                </div>
-                <div className="w-full">
-                    <FormLabel htmlFor="modal-form-5">
-                        FROM DATE <span className="text-red-500">*</span>
-                    </FormLabel>
-                    <FormInput
-                        id="modal-form-5"
-                        type="date"
-                        value={fromDate}
-                        max={toDate}
-                        onChange={(e) => setFromDate(e.target.value)}
-                    />
-                </div>
-                <div className="w-full">
-                    <FormLabel htmlFor="modal-form-5">
-                        TO DATE <span className="text-red-500">*</span>
-                    </FormLabel>
-                    <FormInput
-                        id="modal-form-5"
-                        type="date"
-                        value={toDate}
-                        min={fromDate}
-                        max={getCurrentDate()}
-                        onChange={(e) => setToDate(e.target.value)}
-                    />
-                </div>
+  const handleTrack = async (awb: string) => {
+    const url = `/franchisee/tracking?awb=${awb}`;
+    window.open(url, "_blank");
+  };
 
+  useEffect(() => {
+    getShipmentTypesApi()?.then((res: any) =>
+      setShipmentTypes(res?.data?.data),
+    );
+  }, []);
 
-                <div className="flex w-full items-end">
-                    <FormInput
-                        type="text"
-                        placeholder="Enter Draft Booking No."
-                        value={search}
-                        className="w-2/3"
-                        onChange={(e) => {
-                            setSearch(e.target.value.replace(/\s/g, ""));
-                            setPage(0);
-                        }}
-                    />
-                    <Button
-                        className="w-1/3 rounded-lg bg-red-500 hover:bg-red-600 text-white ml-4"
-                        onClick={() => {
-                            setSearch("");
-                            setPage(0);
-                        }}
-                    >
-                        RESET
-                    </Button>
+  useEffect(() => {
+    getData();
+  }, [fromDate, toDate, page, debouncedSearch]);
+
+  useEffect(() => {
+    AOS.init({
+      duration: 1000,
+      once: true,
+      offset: 100,
+    });
+  }, []);
+
+  return (
+    <>
+      <div className="w-full mt-2 mb-4">
+        <div
+          className="mt-1 w-full bg-white rounded-[10px]  border border-white"
+          data-aos="fade-up"
+        >
+          <div className=" w-full py-2  px-3 border-b border-white commonGradientBooking  rounded-t-[10px]">
+            <div className="block lg:flex items-center justify-between w-full z-[4]  relative">
+              <div>
+                <div className="flex items-center gap-2 mb-2 lg:mb-0">
+                  <i className=" w-[25px] h-[25px]  rounded-lg flex items-center justify-center bg-mustard">
+                    <ListChecks className="w-[17px]  text-[#fff] " />
+                  </i>
+                  <h4 className="text-[16px] font-medium text-white ">
+                    Import Draft Booking
+                  </h4>
                 </div>
+              </div>
             </div>
+          </div>
 
-            <div className="flex justify-center w-full my-4 border-t border-slate-200 dark:border-darkmode-400"></div>
+          <div className="p-2 lg:p-3 bg-[#fff9ed] " data-aos="fade-up">
+            <div className="grid  sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4  xl:grid-cols-4  items-end gap-6 w-full">
+              <div className="w-full">
+                <FormLabel htmlFor="modal-form-5" className="mb-0">
+                  FROM DATE <span className="text-red-500">*</span>
+                </FormLabel>
+                <FormInput
+                  id="modal-form-5"
+                  type="date"
+                  value={fromDate}
+                  max={toDate}
+                  onChange={(e) => setFromDate(e.target.value)}
+                />
+              </div>
+              <div className="w-full">
+                <FormLabel htmlFor="modal-form-5" className="mb-0">
+                  TO DATE <span className="text-red-500">*</span>
+                </FormLabel>
+                <FormInput
+                  id="modal-form-5"
+                  type="date"
+                  value={toDate}
+                  min={fromDate}
+                  max={getCurrentDate()}
+                  onChange={(e) => setToDate(e.target.value)}
+                />
+              </div>
 
-            {bookingData?.length > 0 ? (
+              <div className="block lg:flex w-full items-end">
+                <FormInput
+                  type="text"
+                  placeholder="Enter Draft Booking No."
+                  value={search}
+                  className="w-full lg:w-2/3 mb-2 lg:mb-0"
+                  onChange={(e) => {
+                    setSearch(e.target.value.replace(/\s/g, ""));
+                    setPage(0);
+                  }}
+                />
+                <Button
+                  className="w-1/3 rounded-lg bg-red-500 hover:bg-red-600 text-white ml-0 lg:ml-4 border-none"
+                  onClick={() => {
+                    setSearch("");
+                    setPage(0);
+                  }}
+                >
+                  RESET
+                </Button>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-2  lg:p-6">
+            <div className="w-full relative" data-aos="fade-up">
+              {bookingData?.length > 0 ? (
                 <div className="overflow-x-auto">
-                    <Table className="table table-text-small mb-0 border">
-                        <Table.Thead
-                            variant="dark"
-                            className="thead-primary table-sorting bg-mustard"
-                        >
-                            <Table.Tr className="text-center ">
-                                <Table.Th className="whitespace-wrap border">SR.NO.</Table.Th>
-                                <Table.Th className="whitespace-wrap border min-w-40">
-                                    BOOKING DATE
-                                </Table.Th>
-                                <Table.Th className="whitespace-wrap border min-w-40">
-                                    VENDOR NAME
-                                </Table.Th>
-                                <Table.Th className="whitespace-wrap border">DRAFT BOOKING NO.</Table.Th>
-                                <Table.Th className="whitespace-wrap border min-w-32">
-                                    ORIGIN
-                                </Table.Th>
-                                <Table.Th className="whitespace-wrap border">
-                                    DESTINATION
-                                </Table.Th>
-                                <Table.Th className="whitespace-wrap border">
-                                    SHIPMENT TYPE
-                                </Table.Th>
-                                <Table.Th className="whitespace-wrap border">
-                                    AMOUNT (₹)
-                                </Table.Th>
+                  <Table className="table table-text-small mb-0 border">
+                    <Table.Thead
+                      variant="dark"
+                      className="thead-primary table-sorting bg-mustard"
+                    >
+                      <Table.Tr className="text-center ">
+                        <Table.Th className="whitespace-wrap border">
+                          SR.NO.
+                        </Table.Th>
+                        <Table.Th className="whitespace-wrap border min-w-40">
+                          BOOKING DATE
+                        </Table.Th>
+                        <Table.Th className="whitespace-wrap border min-w-40">
+                          VENDOR NAME
+                        </Table.Th>
+                        <Table.Th className="whitespace-wrap border">
+                          DRAFT BOOKING NO.
+                        </Table.Th>
+                        <Table.Th className="whitespace-wrap border min-w-32">
+                          ORIGIN
+                        </Table.Th>
+                        <Table.Th className="whitespace-wrap border">
+                          DESTINATION
+                        </Table.Th>
+                        <Table.Th className="whitespace-wrap border">
+                          SHIPMENT TYPE
+                        </Table.Th>
+                        <Table.Th className="whitespace-wrap border">
+                          AMOUNT (₹)
+                        </Table.Th>
 
-                                {/* <Table.Th className="whitespace-wrap border">
+                        {/* <Table.Th className="whitespace-wrap border">
                                     DRAFT AWB LABEL
                                 </Table.Th> */}
-                                <Table.Th className="whitespace-wrap border">ACTION</Table.Th>
-                            </Table.Tr>
-                        </Table.Thead>
-                        <Table.Tbody>
-                            {bookingData?.map((data, index) => (
-                                <Table.Tr
-                                    key={index}
-                                    className={`text-center intro-x ${index % 2 === 1 ? "bg-yellow-50" : ""
-                                        } hover:bg-yellow-100`}
-                                >
-                                    <Table.Td className=" whitespace-wrap border">
-                                        {page * 20 + (index + 1)}.
-                                    </Table.Td>
-                                    <Table.Td className=" whitespace-wrap border capitalize">
-                                        {formatDate(data?.created_date) || "-"}
-                                    </Table.Td>
-                                    <Table.Td className=" whitespace-wrap border capitalize">
+                        <Table.Th className="whitespace-wrap border">
+                          ACTION
+                        </Table.Th>
+                      </Table.Tr>
+                    </Table.Thead>
+                    <Table.Tbody>
+                      {bookingData?.map((data, index) => (
+                        <Table.Tr
+                          key={index}
+                          className={`text-center intro-x ${
+                            index % 2 === 1 ? "bg-yellow-50" : ""
+                          } hover:bg-yellow-100`}
+                        >
+                          <Table.Td className=" whitespace-wrap border">
+                            {page * 20 + (index + 1)}.
+                          </Table.Td>
+                          <Table.Td className=" whitespace-wrap border capitalize">
+                            {formatDate(data?.created_date) || "-"}
+                          </Table.Td>
+                          <Table.Td className=" whitespace-wrap border capitalize">
+                            {JSON.parse(data?.request_data)?.courier_name ||
+                              "-"}
+                          </Table.Td>
+                          <Table.Td className=" whitespace-wrap border">
+                            <p
+                              className="text-mustard font-bold"
+                              // onClick={() => {
+                              //     handleTrack(data?.airwaybilno);
+                              // }}
+                            >
+                              {data?.airwaybilno || "-"}
+                            </p>
+                          </Table.Td>
 
-                                        {JSON.parse(data?.request_data)?.courier_name || "-"}
-                                    </Table.Td>
-                                    <Table.Td className=" whitespace-wrap border">
-                                        <p
-                                            className="text-mustard font-bold"
-                                            // onClick={() => {
-                                            //     handleTrack(data?.airwaybilno);
-                                            // }}
-                                        >
-                                            {data?.airwaybilno || "-"}
-                                        </p>
-                                    </Table.Td>
+                          <Table.Td className=" whitespace-wrap border">
+                            {data?.origin_city || "-"}
+                          </Table.Td>
+                          <Table.Td className=" whitespace-wrap border">
+                            {" "}
+                            {data?.destination_city || "-"}
+                          </Table.Td>
+                          <Table.Td className=" whitespace-wrap border">
+                            {shipmentTypes?.find(
+                              (item: any) =>
+                                item?.booking_shipment_type_id ==
+                                JSON.parse(data?.request_data)?.shipment_type,
+                            )?.shipment_type || ""}
+                          </Table.Td>
+                          <Table.Td className=" whitespace-wrap border">
+                            {indianFormat(
+                              JSON.parse(data?.request_data)?.shipment_charges
+                                ?.grand_total_with_gst,
+                            )}
+                          </Table.Td>
 
-                                    <Table.Td className=" whitespace-wrap border">
-                                        {data?.origin_city || "-"}
-                                    </Table.Td>
-                                    <Table.Td className=" whitespace-wrap border">
-                                        {" "}
-                                        {data?.destination_city || "-"}
-                                    </Table.Td>
-                                    <Table.Td className=" whitespace-wrap border">
-
-                                        {shipmentTypes?.find((item: any) => item?.booking_shipment_type_id == JSON.parse(data?.request_data)?.shipment_type)?.shipment_type || ""}
-                                    </Table.Td>
-                                    <Table.Td className=" whitespace-wrap border">
-                                        {indianFormat(JSON.parse(data?.request_data)?.shipment_charges?.grand_total_with_gst)}
-                                    </Table.Td>
-
-                                    {/* <Table.Td className=" whitespace-wrap border">
+                          {/* <Table.Td className=" whitespace-wrap border">
                                         <div className="flex justify-center">
                                             {" "}
                                             <Lucide
@@ -258,37 +314,50 @@ const Index: React.FC = () => {
                                             />
                                         </div>
                                     </Table.Td> */}
-                                    <Table.Td className=" whitespace-nowrap border">
-                                        {new Date < new Date(data?.valid_till) ?
-                                            (<div className="flex justify-between gap-3">
-                                                <Button className="bg-blue-500 py-1 text-white flex items-center" onClick={() => handleEdit(data)}>
-                                                    <Lucide
-                                                        icon="Pencil"
-                                                        className="mr-1 stroke-2 text-white cursor-pointer w-4 h-4 mb-1"
+                          <Table.Td className=" whitespace-nowrap border">
+                            {new Date() < new Date(data?.valid_till) ? (
+                              <div className="flex justify-between gap-3">
+                                <Button
+                                  className="bg-blue-500 py-1 text-white flex items-center"
+                                  onClick={() => handleEdit(data)}
+                                >
+                                  <Lucide
+                                    icon="Pencil"
+                                    className="mr-1 stroke-2 text-white cursor-pointer w-4 h-4 mb-1"
+                                  />
+                                  Edit
+                                </Button>
+                                <Button
+                                  className="bg-mustard py-1 text-white flex items-center"
+                                  onClick={() => handleBooking(data, index)}
+                                  disabled={
+                                    index == spinner?.index &&
+                                    spinner?.status == true
+                                  }
+                                >
+                                  <Lucide
+                                    icon="Boxes"
+                                    className="mr-1 stroke-2 text-white cursor-pointer w-4 h-4 mb-1"
+                                  />
+                                  Final Booking{" "}
+                                  {spinner?.status == true &&
+                                  index == spinner?.index ? (
+                                    <LoadingIcon
+                                      icon="puff"
+                                      color="white"
+                                      className="w-5 h-5 ml-2 stroke-2.5 text-white"
+                                    />
+                                  ) : (
+                                    <></>
+                                  )}
+                                </Button>
+                              </div>
+                            ) : (
+                              <span className="text-red-500">Expired</span>
+                            )}
+                          </Table.Td>
 
-                                                    />
-                                                    Edit
-                                                </Button>
-                                                <Button className="bg-mustard py-1 text-white flex items-center" onClick={() => handleBooking(data, index)} disabled={index == spinner?.index && spinner?.status == true}>
-                                                    <Lucide
-                                                        icon="Boxes"
-                                                        className="mr-1 stroke-2 text-white cursor-pointer w-4 h-4 mb-1"
-
-                                                    />
-                                                    Final Booking    {spinner?.status == true && index == spinner?.index ? (
-                                                        <LoadingIcon
-                                                            icon="puff"
-                                                            color="white"
-                                                            className="w-5 h-5 ml-2 stroke-2.5 text-white"
-                                                        />
-                                                    ) : <></>}
-                                                </Button>
-
-
-                                            </div>) : <span className="text-red-500">Expired</span>}
-                                    </Table.Td>
-
-                                    {/* <Table.Td className=" whitespace-wrap border">
+                          {/* <Table.Td className=" whitespace-wrap border">
                                         <div className="flex gap-2 items-end">
                                             {deviceType !== "Desktop" && (
                                                 <Link to="tel:+919821300921">
@@ -358,26 +427,30 @@ const Index: React.FC = () => {
                                             </Link>
                                         </div>
                                     </Table.Td> */}
-                                </Table.Tr>
-                            ))}
-                        </Table.Tbody>
-                    </Table>
+                        </Table.Tr>
+                      ))}
+                    </Table.Tbody>
+                  </Table>
                 </div>
-            ) : isLoading ? (
+              ) : isLoading ? (
                 <IsLoading />
-            ) : (
+              ) : (
                 <p className="text-gray-400 text-center">No Data Found!</p>
-            )}
+              )}
 
-            {bookingData?.length > 0 && (
+              {bookingData?.length > 0 && (
                 <CommonPagination
-                    totalpages={totalpages}
-                    onPageChange={handlePagechange}
-                    page={page + 1}
+                  totalpages={totalpages}
+                  onPageChange={handlePagechange}
+                  page={page + 1}
                 />
-            )}
+              )}
+            </div>
+          </div>
         </div>
-    );
+      </div>
+    </>
+  );
 };
 
 export default Index;

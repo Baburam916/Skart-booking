@@ -5,15 +5,7 @@ import {
   FormTextarea,
   InputGroup,
 } from "../../../base-components/Form";
-import {
-  Phone,
-  Mail,
-  MapPin,
-  Coins,
-  Shield,
-  Wallet,
-  Home,
-} from "lucide-react";
+import { Phone, Mail, MapPin, Coins, Shield, Wallet, Home } from "lucide-react";
 import Button from "../../../base-components/Button";
 import {
   getCountryApi,
@@ -28,6 +20,8 @@ import { useAlert } from "../../../ContextProvider/AlertContext";
 import LoadingIcon from "../../../base-components/LoadingIcon";
 import Lucide from "../../../base-components/Lucide";
 import { downloadAttachment } from "../../../utils";
+import AOS from "aos";
+import "aos/dist/aos.css";
 
 import profile_scooter from "../../../assets/images/booking_scooter.png";
 
@@ -322,14 +316,24 @@ const main = () => {
   useEffect(() => {}, []);
 
   const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  useEffect(() => {
+    AOS.init({
+      duration: 1000,
+      once: true,
+      offset: 100,
+    });
+  }, []);
 
   return (
-    <div className="profile-page max-w-8xl mx-auto bg-white  rounded-lg lg:p-8 p-2 my-4">
+    <div
+      className="profile-page max-w-8xl mx-auto bg-white  rounded-lg lg:p-8 p-2 my-4"
+      data-aos="fade-up"
+    >
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4" data-aos="fade-up">
           <div className="w-[55px] h-[55px] bg-[#FFE9B7] rounded-xl flex items-center justify-center flex-shrink-0">
-            <img src={profile_scooter}  className="!max-w-[37px]" alt="" />
+            <img src={profile_scooter} className="!max-w-[37px]" alt="" />
           </div>
           <div>
             <p className="text-xs text-gray-400 uppercase tracking-widest font-medium">
@@ -340,7 +344,7 @@ const main = () => {
             </h1>
           </div>
         </div>
-        <div className="flex gap-3 flex-wrap">
+        <div className="flex gap-3 flex-wrap" data-aos="fade-up">
           <Button
             className="border-none bg-mustard text-white flex items-center gap-2 py-2 px-2 lg:px-4 rounded-md flex-1 sm:flex-none justify-center"
             onClick={() =>
@@ -372,7 +376,10 @@ const main = () => {
       </div>
 
       {/* Top card grid: Mobile + Email */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+      <div
+        className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4"
+        data-aos="fade-up"
+      >
         {/* Mobile Number Card */}
         <div className="border border-gray-100 rounded-xl p-3 bg-[linear-gradient(155deg,_#FFFAF4_0%,_#fdfdfd_30%,_#fff_100%)] relative ">
           <div className="flex items-center gap-2 pb-[9px] mb-2 border-b border-[#f2f2f2]">
@@ -435,7 +442,7 @@ const main = () => {
         </div>
 
         {/* Email Address Card */}
-   <div className="border border-gray-100 rounded-xl p-3 bg-[linear-gradient(155deg,_#FFFAF4_0%,_#fdfdfd_30%,_#fff_100%)] relative ">
+        <div className="border border-gray-100 rounded-xl p-3 bg-[linear-gradient(155deg,_#FFFAF4_0%,_#fdfdfd_30%,_#fff_100%)] relative ">
           <div className="flex items-center gap-2 pb-[9px] mb-2 border-b border-[#f2f2f2]">
             <div className="w-8 h-8 bg-[#fff3db] rounded-[8px] flex items-center justify-center">
               <Mail className="w-4 h-4 text-mustard stroke-2.5" />
@@ -492,9 +499,12 @@ const main = () => {
       </div>
 
       {/* Currency + GST */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+      <div
+        className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4"
+        data-aos="fade-up"
+      >
         {/* Currency Card */}
-       <div className="border border-gray-100 rounded-xl p-3 bg-[linear-gradient(155deg,_#FFFAF4_0%,_#fdfdfd_30%,_#fff_100%)] relative ">
+        <div className="border border-gray-100 rounded-xl p-3 bg-[linear-gradient(155deg,_#FFFAF4_0%,_#fdfdfd_30%,_#fff_100%)] relative ">
           <div className="flex items-center gap-2 pb-[9px] mb-2 border-b border-[#f2f2f2]">
             <div className="w-8 h-8 bg-[#fff3db] rounded-[8px] flex items-center justify-center">
               <Wallet className="w-4 h-4 text-mustard stroke-2.5" />
@@ -524,7 +534,7 @@ const main = () => {
         </div>
 
         {/* GST Card */}
-    <div className="border border-gray-100 rounded-xl p-3 bg-[linear-gradient(155deg,_#FFFAF4_0%,_#fdfdfd_30%,_#fff_100%)] relative ">
+        <div className="border border-gray-100 rounded-xl p-3 bg-[linear-gradient(155deg,_#FFFAF4_0%,_#fdfdfd_30%,_#fff_100%)] relative ">
           <div className="flex items-center gap-2 pb-[9px] mb-2 border-b border-[#f2f2f2]">
             <div className="w-8 h-8 bg-[#fff3db] rounded-[8px] flex items-center justify-center">
               <Coins className="w-4 h-4 text-mustard stroke-2.5" />
@@ -567,7 +577,10 @@ const main = () => {
       </div>
 
       {/* Billing + Communication Address */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+      <div
+        className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4"
+        data-aos="fade-up"
+      >
         {/* Billing Address Card */}
         <div className="border border-gray-100 rounded-xl p-3 bg-[linear-gradient(155deg,_#FFFAF4_0%,_#fdfdfd_30%,_#fff_100%)] relative ">
           <div className="flex items-center gap-2 pb-[9px] mb-2 border-b border-[#f2f2f2]">
@@ -581,17 +594,15 @@ const main = () => {
               G.S.T Address
             </FormLabel>
             <FormTextarea
-              value={
-                [
-                  data?.billing_address?.address,
-                  data?.billing_address?.address2,
-                  data?.billing_address?.city,
-                  data?.billing_address?.state,
-                  data?.billing_address?.pincode,
-                ]
-                  .filter(Boolean)
-                  .join(", ")
-              }
+              value={[
+                data?.billing_address?.address,
+                data?.billing_address?.address2,
+                data?.billing_address?.city,
+                data?.billing_address?.state,
+                data?.billing_address?.pincode,
+              ]
+                .filter(Boolean)
+                .join(", ")}
               disabled
               rows={2}
               className="w-full border border-gray-200 shadow-none resize-none"
@@ -600,7 +611,7 @@ const main = () => {
         </div>
 
         {/* Communication Address Card */}
-     <div className="border border-gray-100 rounded-xl p-3 bg-[linear-gradient(155deg,_#FFFAF4_0%,_#fdfdfd_30%,_#fff_100%)] relative ">
+        <div className="border border-gray-100 rounded-xl p-3 bg-[linear-gradient(155deg,_#FFFAF4_0%,_#fdfdfd_30%,_#fff_100%)] relative ">
           <div className="flex items-center gap-2 pb-[9px] mb-2 border-b border-[#f2f2f2]">
             <div className="w-8 h-8 bg-[#fff3db] rounded-[8px] flex items-center justify-center">
               <Home className="w-4 h-4 text-mustard stroke-2.5" />
@@ -630,8 +641,11 @@ const main = () => {
       </div>
 
       {/* Customize Emails Card */}
-  <div className="border border-gray-100 rounded-xl p-3 bg-[linear-gradient(155deg,_#FFFAF4_0%,_#fdfdfd_30%,_#fff_100%)] relative ">
-          <div className="flex items-center gap-2 pb-[9px] mb-2 border-b border-[#f2f2f2]">
+      <div
+        className="border border-gray-100 rounded-xl p-3 bg-[linear-gradient(155deg,_#FFFAF4_0%,_#fdfdfd_30%,_#fff_100%)] relative "
+        data-aos="fade-up"
+      >
+        <div className="flex items-center gap-2 pb-[9px] mb-2 border-b border-[#f2f2f2]">
           <div className="w-8 h-8 bg-[#fff3db] rounded-[8px] flex items-center justify-center">
             <Mail className="w-4 h-4 text-mustard stroke-2.5" />
           </div>
@@ -679,12 +693,11 @@ const main = () => {
               placeholder="Enter Customer Service email address"
               className="w-full shadow-none z-0"
             />
-            {formData?.emails?.cs &&
-              !emailRegex.test(formData?.emails?.cs) && (
-                <p className="text-red-500 text-xs mt-1">
-                  Please enter a valid email address.
-                </p>
-              )}
+            {formData?.emails?.cs && !emailRegex.test(formData?.emails?.cs) && (
+              <p className="text-red-500 text-xs mt-1">
+                Please enter a valid email address.
+              </p>
+            )}
           </div>
           <div>
             <FormLabel className="block text-sm text-gray-600 mb-0">
@@ -775,7 +788,10 @@ const main = () => {
       </div>
 
       {/* Two Factor Auth + Update Button */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 py-2 mt-2">
+      <div
+        className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 py-2 mt-2"
+        data-aos="fade-up"
+      >
         <div className="flex items-start gap-2">
           <input
             type="checkbox"

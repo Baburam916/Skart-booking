@@ -11,8 +11,10 @@ import eCommerce from "../../../assets/images/icons/e-commerce_icon.png";
 import csbv from "../../../assets/images/icons/csb_v_icon.png";
 import fairExhibition from "../../../assets/images/icons/fair_exhibition_icon.png";
 import IsLoading from "../../../components/isLoading/isLoading";
+import { Box, User } from "lucide-react";
 
-
+import AOS from "aos";
+import "aos/dist/aos.css";
 
 const main = () => {
   const { showAlert } = useAlert();
@@ -52,11 +54,41 @@ const main = () => {
     getData();
   }, []);
 
-  return (
-    <div className="box m-auto p-4 lg:px-[20px] lg:py-[30px]  md:px-[20px] md:py-[50px]  mt-8 w-full">
-      <div className="lg:w-[100%]  xl:w-[100%] 2xl:w-[1000px]  m-auto">
-        <h1 className="mb-3 font-bold text-2xl">Shipment Type</h1>
 
+  useEffect(() => {
+  AOS.init({
+    duration: 1000,
+    once: true,
+    offset: 100,
+  });
+}, []);
+  return (
+   <>
+
+
+
+     <div className="lg:w-[100%]  xl:w-[100%] 2xl:w-[1000px]  m-auto mt-5">
+        <div className="mt-1 w-full bg-white rounded-[10px]  border border-white" data-aos="fade-up">
+          <div className=" w-full py-2  px-3 border-b border-white commonGradientBooking  rounded-t-[10px]">
+            <div className="block lg:flex items-center justify-between w-full z-[4]  relative">
+              <div>
+                <div className="flex items-center gap-2 mb-2 lg:mb-0">
+                  <i className=" w-[25px] h-[25px]  rounded-lg flex items-center justify-center bg-mustard">
+                    <Box className="w-[17px]  text-[#fff] " />
+                  </i>
+                  <h4 className="text-[16px] font-medium text-white ">
+                 Shipment Type
+                  </h4>
+                </div>
+              </div>
+
+      
+            </div>
+          </div>
+
+          <div className="p-2  lg:p-6">
+	      <div className="w-full">
+        
         <div className="overflow-x-auto">
           {shipmentTypes?.length > 0 ? (
             <div className="grid grid-cols-12 gap-4">
@@ -67,7 +99,7 @@ const main = () => {
                     className="col-span-6 h-[188px] mb-2  md:col-span-4 lg:col-span-3 xl:col-span-3"
                     key={index}
                   >
-                    <div className="shipmentTypeicon min-h-[188px] md:min-h-auto w-full  border-[#F4DCA4] border bg-[#FEFBF4] items-center justify-center grid m-auto rounded-lg p-4 cursor-pointer">
+                    <div className="shipmentTypeicon min-h-[188px] md:min-h-auto w-full  border-[#F4DCA4] border bg-[#FEFBF4] items-center justify-center grid m-auto rounded-lg p-4 cursor-pointer" data-aos="fade-up">
                       <figure className=" border bg-[#FFF4DA] border-[#FFE4A7] rounded-full p-[10px] mb-2 w-[92px] h-[92px] flex items-center justify-center m-auto ">
                         <img
                           src={
@@ -104,7 +136,17 @@ const main = () => {
           )}
         </div>
       </div>
-    </div>
+		  </div>
+        </div>
+      </div>
+
+
+
+
+
+
+
+</>
   );
 };
 

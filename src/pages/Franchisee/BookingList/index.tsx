@@ -33,7 +33,11 @@ import LoadingIcon from "../../../base-components/LoadingIcon";
 import Button from "../../../base-components/Button";
 import IsLoading from "../../../components/isLoading/isLoading";
 import { ExportToXLSX } from "../../../components/ExportToXLSX/ExportToXLSX";
-import { Download } from "lucide-react";
+import { Download, User } from "lucide-react";
+
+import AOS from "aos";
+import "aos/dist/aos.css";
+import { LayoutList } from "lucide-react";
 
 const Index: React.FC = () => {
   const deviceType = getDeviceType();
@@ -184,7 +188,7 @@ const Index: React.FC = () => {
       } else {
         showAlert(
           response?.response?.data?.message || "Something went wrong",
-          "error"
+          "error",
         );
       }
     } catch (err: any) {
@@ -194,11 +198,14 @@ const Index: React.FC = () => {
     }
   };
 
-  const amountHeader = `AMOUNT ${isOverseas && currencyId
-      ? `(${(currencyData?.find((item) => item?.id == currencyId) ??
-        currencyData?.find((item) => item?.id == 24)
-      )?.symbol || " "
-      })`
+  const amountHeader = `AMOUNT ${
+    isOverseas && currencyId
+      ? `(${
+          (
+            currencyData?.find((item) => item?.id == currencyId) ??
+            currencyData?.find((item) => item?.id == 24)
+          )?.symbol || " "
+        })`
       : "(₹)"
   }`;
 
@@ -269,7 +276,6 @@ const Index: React.FC = () => {
         showAlert("No data found to download.", "warning");
         return;
       }
-
 
       const exportData = allBookingData.map((item, index) => {
         const module =
@@ -363,388 +369,438 @@ const Index: React.FC = () => {
     getCurrencyApi().then((res) => setCurrencyData(res?.data?.data));
   }, []);
 
+  useEffect(() => {
+    AOS.init({
+      duration: 1000,
+      once: true,
+      offset: 100,
+    });
+  }, []);
   return (
-    <div className="w-full max-w-8xl  p-3 px-2 lg:p-6 lg:px-10 bg-white rounded-lg shadow-lg  mt-8 mb-16 z-[0] relative">
-      <div className="w-full mb-4 flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold ">Booking List</h1>
-        <div className="flex items-center gap-3">
-          <Button
-            className="rounded-lg bg-red-500 hover:bg-red-600 text-white px-4"
-            onClick={() => {
-              setSearch("");
-              setStatus("");
-              setIsImport("");
-              setPage(1);
-            }}
-          >
-            RESET
-          </Button>
-          <button
-            type="button"
-            disabled={!bookingData?.length || downloadLoading}
-            onClick={handleDownload}
-            className="btnAnimation overflow-hidden duration-200 h-[37px] inline-flex items-center justify-center cursor-pointer bg-success text-white text-xs py-2.5 px-4 rounded-lg hover:bg-yellow-250 transition uppercase disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {downloadLoading ? (
-              <LoadingIcon
-                icon="puff"
-                color="white"
-                className="mr-1 w-[14px] h-[14px]"
-              />
-            ) : (
-              <Download className="mr-1 w-[14px] h-[14px]" />
-            )}
-            {downloadLoading ? "Downloading..." : "Download"}
-          </button>
-        </div>
-      </div>
-      <div className="grid  sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4  xl:grid-cols-4  items-end gap-6 w-full">
-        <div className="w-full">
-          <FormLabel htmlFor="modal-form-5">
-            FROM DATE <span className="text-red-500">*</span>
-          </FormLabel>
-          <FormInput
-            id="modal-form-5"
-            type="date"
-            value={fromDate}
-            max={toDate}
-            onChange={(e) => setFromDate(e.target.value)}
-          />
-        </div>
-        <div className="w-full">
-          <FormLabel htmlFor="modal-form-5">
-            TO DATE <span className="text-red-500">*</span>
-          </FormLabel>
-          <FormInput
-            id="modal-form-5"
-            type="date"
-            value={toDate}
-            min={fromDate}
-            max={getCurrentDate()}
-            onChange={(e) => setToDate(e.target.value)}
-          />
-        </div>
-        <div className="flex justify-between gap-2">
-          <div className="w-full">
-            <FormLabel htmlFor="modal-form-5">STATUS</FormLabel>
-            <FormSelect
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-            >
-              <option value=""> - Select - </option>
-              <option value="0">Close</option>
-              <option value="1">Open</option>
-            </FormSelect>
-          </div>
-          <div className="w-full">
-            <FormLabel htmlFor="modal-form-5">MODULE</FormLabel>
-            <FormSelect
-              value={isImport}
-              onChange={(e) => setIsImport(e.target.value)}
-            >
-              <option value=""> ALL </option>
-              <option value="0">EXPORT</option>
-              <option value="1">IMPORT</option>
-              <option value="2">DOMESTIC</option>
-            </FormSelect>
-          </div>
-        </div>
+    <>
+      <div className="w-full mt-2 mb-4">
+        <div
+          className="mt-1 w-full bg-white rounded-[10px]  border border-white"
+          data-aos="fade-up"
+        >
+          <div className=" w-full py-2  px-3 border-b border-white commonGradientBooking  rounded-t-[10px]">
+            <div className="block lg:flex items-center justify-between w-full z-[4]  relative">
+              <div>
+                <div className="flex items-center gap-2 mb-2 lg:mb-0">
+                  <i className=" w-[25px] h-[25px]  rounded-lg flex items-center justify-center bg-mustard">
+                    <LayoutList className="w-[17px]  text-[#fff] " />
+                  </i>
+                  <h4 className="text-[16px] font-medium text-white ">
+                    Booking List
+                  </h4>
+                </div>
+              </div>
 
-        <div className="flex w-full items-end">
-          <FormInput
-            type="text"
-            placeholder="Enter AWB No."
-            value={search}
-            className="w-full"
-            onChange={(e) => {
-              setSearch(e.target.value.replace(/\s/g, ""));
-              setPage(1);
-            }}
-          />
-        </div>
-      </div>
-
-      <div className="flex justify-center w-full my-4 border-t border-slate-200 dark:border-darkmode-400"></div>
-
-      {isLoading ? (
-        <IsLoading />
-      ) : bookingData?.length > 0 ? (
-        <div className="overflow-x-auto">
-          <Table className="table table-text-small mb-0 border">
-            <Table.Thead
-              variant="dark"
-              className="thead-primary table-sorting bg-mustard"
-            >
-              <Table.Tr className="text-center ">
-                <Table.Th className="whitespace-wrap border">SR.NO.</Table.Th>
-                <Table.Th className="whitespace-wrap border min-w-40">
-                  BOOKING DATE
-                </Table.Th>
-                <Table.Th className="whitespace-wrap border min-w-40">
-                  VENDOR NAME
-                </Table.Th>
-                <Table.Th className="whitespace-wrap border min-w-40">
-                  MODULE
-                </Table.Th>
-                <Table.Th className="whitespace-wrap border">AWB NO.</Table.Th>
-                <Table.Th className="whitespace-wrap border">
-                  SKART AWB NO.
-                </Table.Th>
-                <Table.Th className="whitespace-wrap border min-w-32">
-                  ORIGIN
-                </Table.Th>
-                <Table.Th className="whitespace-wrap border">
-                  DESTINATION
-                </Table.Th>
-                <Table.Th className="whitespace-wrap border">
-                  SHIPMENT TYPE
-                </Table.Th>
-                <Table.Th className="whitespace-wrap border">
-                  AMOUNT{" "}
-                  {isOverseas && currencyId
-                    ? `(${
-                        (
-                          currencyData?.find(
-                            (item) => item?.id == currencyId,
-                          ) ?? currencyData?.find((item) => item?.id == 24)
-                        )?.symbol || " "
-                      })`
-                    : "(₹)"}
-                </Table.Th>
-                <Table.Th className="whitespace-wrap border min-w-40">
-                  LAST TRACKING STATUS AND TIME
-                </Table.Th>
-                <Table.Th className="whitespace-wrap border">
-                  STATUS (OPEN / CLOSED)
-                </Table.Th>
-                <Table.Th className="whitespace-wrap border">
-                  AWB LABEL
-                </Table.Th>
-                <Table.Th className="whitespace-wrap border">ACTION</Table.Th>
-                <Table.Th className="whitespace-wrap border">
-                  SHIPPER/CONSIGNEE
-                </Table.Th>
-
-                <Table.Th className="whitespace-wrap border">
-                  Contact sKart Customer Service
-                </Table.Th>
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {bookingData?.map((data, index) => (
-                <Table.Tr
-                  key={index}
-                  className={`text-center intro-x ${
-                    index % 2 === 1 ? "bg-yellow-50 dark:bg-[#3F3F3F]" : ""
-                  } hover:bg-yellow-100 hover:dark:bg-[#5A5A5A]`}
-                >
-                  <Table.Td className=" whitespace-wrap border">
-                    {(page - 1) * 20 + (index + 1)}.
-                  </Table.Td>
-                  <Table.Td className=" whitespace-wrap border capitalize">
-                    {formatDate(data?.booking_date) || "-"}
-                  </Table.Td>
-                  <Table.Td className=" whitespace-wrap border capitalize">
-                    {productTypes.find(
-                      (item) => item.product_id === data?.courier_id,
-                    )?.product_name || "-"}
-                  </Table.Td>
-                  <Table.Td
-                    className={`whitespace-wrap border capitalize font-bold ${
-                      data?.import_booking == 2
-                        ? "text-blue-500"
-                        : data?.is_domestic == 2
-                          ? "text-orange-400"
-                          : "text-green-500"
-                    }`}
+              <div className="flex items-center">
+                <div className="flex items-center gap-3" data-aos="fade-up">
+                  <Button
+                    className="rounded-lg bg-red-500 hover:bg-red-600  h-[34px] text-white px-4 border-none"
+                    onClick={() => {
+                      setSearch("");
+                      setStatus("");
+                      setIsImport("");
+                      setPage(1);
+                    }}
                   >
-                    {data?.import_booking == 2
-                      ? "IMPORT"
-                      : data?.is_domestic == 2
-                        ? "DOMESTIC"
-                        : "EXPORT"}
-                  </Table.Td>
-                  <Table.Td className=" whitespace-wrap border">
-                    <p
-                      className="text-mustard font-bold cursor-pointer underline underline-offset-4 hover:no-underline"
-                      onClick={() => {
-                        handleTrack(data?.airwaybilno);
-                      }}
-                    >
-                      {data?.airwaybilno || "-"}
-                    </p>
-                  </Table.Td>
-                  <Table.Td className=" whitespace-wrap border">
-                    {data?.sky_awb || "-"}
-                  </Table.Td>
-                  <Table.Td className=" whitespace-wrap border">
-                    {data?.shipper_city || "-"}
-                  </Table.Td>
-                  <Table.Td className=" whitespace-wrap border">
-                    {" "}
-                    {data?.consignee_city || "-"}
-                  </Table.Td>
-                  <Table.Td className=" whitespace-wrap border">
-                    {" "}
-                    {shipmentTypes?.find(
-                      (item: any) =>
-                        item?.booking_shipment_type_id ==
-                        data?.booking_shipment_type_id,
-                    )?.shipment_type || ""}
-                  </Table.Td>
-                  <Table.Td className=" whitespace-wrap border">
-                    {indianFormat(data?.total_amount)}
-                  </Table.Td>
-                  <Table.Td className=" whitespace-wrap border">
-                    {data?.last_scan_external_status &&
-                    data?.last_scan_external_date ? (
-                      <>
-                        {data.last_scan_external_status} <br />
-                        {convertUTCtoIST(data.last_scan_external_date)}
-                      </>
+                    RESET
+                  </Button>
+                  <button
+                    type="button"
+                    disabled={!bookingData?.length || downloadLoading}
+                    onClick={handleDownload}
+                    className="btnAnimation overflow-hidden duration-200 h-[34px] border-none inline-flex items-center justify-center cursor-pointer bg-success text-white text-xs py-2.5 px-4 rounded-lg hover:bg-yellow-250 transition uppercase disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {downloadLoading ? (
+                      <LoadingIcon
+                        icon="puff"
+                        color="white"
+                        className="mr-1 w-[14px] h-[14px]"
+                      />
                     ) : (
-                      "N.A."
+                      <Download className="mr-1 w-[14px] h-[14px]" />
                     )}
-                  </Table.Td>
-                  <Table.Td className=" whitespace-wrap border">
-                    {data?.is_open ? "OPEN" : "CLOSE" || "N.A."}
-                  </Table.Td>
-                  <Table.Td className=" whitespace-wrap border">
-                    <div className="flex justify-center">
-                      {" "}
-                      <Lucide
-                        icon="FileText"
-                        className="stroke-2.5 text-mustard cursor-pointer"
-                        onClick={() =>
-                          downloadAttachment(
-                            data?.dispatch_label,
-                            data?.airwaybilno,
-                          )
-                        }
-                      />
-                    </div>
-                  </Table.Td>
-                  <Table.Td className=" whitespace-nowrap border">
-                    <div className="flex justify-center">
-                      <Lucide
-                        icon="Eye"
-                        className="stroke-2.5 text-mustard cursor-pointer"
-                        onClick={() => handleNavigate(data)}
-                      />
-                    </div>
-                  </Table.Td>
+                    {downloadLoading ? "Downloading..." : "Download"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="p-2 lg:p-3 bg-[#fff9ed] " data-aos="fade-up">
+            <div className="grid  sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4  xl:grid-cols-4  items-end gap-6 w-full">
+              <div className="w-full">
+                <FormLabel htmlFor="modal-form-5" className="mb-0">
+                  FROM DATE <span className="text-red-500">*</span>
+                </FormLabel>
+                <FormInput
+                  id="modal-form-5"
+                  type="date"
+                  value={fromDate}
+                  max={toDate}
+                  onChange={(e) => setFromDate(e.target.value)}
+                />
+              </div>
+              <div className="w-full">
+                <FormLabel htmlFor="modal-form-5" className="mb-0">
+                  TO DATE <span className="text-red-500">*</span>
+                </FormLabel>
+                <FormInput
+                  id="modal-form-5"
+                  type="date"
+                  value={toDate}
+                  min={fromDate}
+                  max={getCurrentDate()}
+                  onChange={(e) => setToDate(e.target.value)}
+                />
+              </div>
+              <div className="flex justify-between gap-2">
+                <div className="w-full">
+                  <FormLabel htmlFor="modal-form-5" className="mb-0">
+                    STATUS
+                  </FormLabel>
+                  <FormSelect
+                    value={status}
+                    onChange={(e) => setStatus(e.target.value)}
+                  >
+                    <option value=""> - Select - </option>
+                    <option value="0">Close</option>
+                    <option value="1">Open</option>
+                  </FormSelect>
+                </div>
+                <div className="w-full">
+                  <FormLabel htmlFor="modal-form-5" className="mb-0">
+                    MODULE
+                  </FormLabel>
+                  <FormSelect
+                    value={isImport}
+                    onChange={(e) => setIsImport(e.target.value)}
+                  >
+                    <option value=""> ALL </option>
+                    <option value="0">EXPORT</option>
+                    <option value="1">IMPORT</option>
+                    <option value="2">DOMESTIC</option>
+                  </FormSelect>
+                </div>
+              </div>
 
-                  <Table.Td className=" whitespace-nowrap border">
-                    <div className="flex justify-center">
-                      <Lucide
-                        icon="Users"
-                        className="stroke-2.5 text-mustard cursor-pointer"
-                        onClick={() => handleViewSummary(data)}
-                      />
-                    </div>
-                  </Table.Td>
+              <div className="flex w-full items-end">
+                <FormInput
+                  type="text"
+                  placeholder="Enter AWB No."
+                  value={search}
+                  className="w-full"
+                  onChange={(e) => {
+                    setSearch(e.target.value.replace(/\s/g, ""));
+                    setPage(1);
+                  }}
+                />
+              </div>
+            </div>
+          </div>
 
-                  <Table.Td className=" whitespace-wrap border">
-                    <div className="flex gap-2 items-end">
-                      {deviceType !== "Desktop" && (
-                        <Link to="tel:+919821300921">
-                          <Lucide
-                            icon="PhoneCall"
-                            className="stroke-2.5 text-mustard cursor-pointer mb-1"
-                          />
-                        </Link>
-                      )}
-                      <Link
-                        target="_blank"
-                        to={`https://mail.google.com/mail/u/0/?fs=1&to=cs@skart-express.com&su=Query+for+AWB+${
-                          data?.airwaybilno
-                        }&body=Hi+Team+sKart,%0A%0AI+want+to+raise+a+query+for+${
-                          data?.airwaybilno
-                        }+for+Network+${
-                          productTypes.find(
-                            (item) => item.product_id === data?.courier_id,
-                          )?.parent_vendor || "-"
-                        }.%0A%0AThanks,%0A${franchiseeName}&tf=cm`}
-                      >
-                        <Lucide
-                          icon="Mail"
-                          className="stroke-2.5 text-mustard cursor-pointer mb-1"
-                        />
-                      </Link>
+          <div className="p-2  lg:p-6">
+            <div className="w-full  relative" data-aos="fade-up">
+              {isLoading ? (
+                <IsLoading />
+              ) : bookingData?.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <Table className="table table-text-small mb-0 border">
+                    <Table.Thead
+                      variant="dark"
+                      className="thead-primary table-sorting bg-mustard"
+                    >
+                      <Table.Tr className="text-center ">
+                        <Table.Th className="whitespace-wrap border">
+                          SR.NO.
+                        </Table.Th>
+                        <Table.Th className="whitespace-wrap border min-w-40">
+                          BOOKING DATE
+                        </Table.Th>
+                        <Table.Th className="whitespace-wrap border min-w-40">
+                          VENDOR NAME
+                        </Table.Th>
+                        <Table.Th className="whitespace-wrap border min-w-40">
+                          MODULE
+                        </Table.Th>
+                        <Table.Th className="whitespace-wrap border">
+                          AWB NO.
+                        </Table.Th>
+                        <Table.Th className="whitespace-wrap border">
+                          SKART AWB NO.
+                        </Table.Th>
+                        <Table.Th className="whitespace-wrap border min-w-32">
+                          ORIGIN
+                        </Table.Th>
+                        <Table.Th className="whitespace-wrap border">
+                          DESTINATION
+                        </Table.Th>
+                        <Table.Th className="whitespace-wrap border">
+                          SHIPMENT TYPE
+                        </Table.Th>
+                        <Table.Th className="whitespace-wrap border">
+                          AMOUNT{" "}
+                          {isOverseas && currencyId
+                            ? `(${
+                                (
+                                  currencyData?.find(
+                                    (item) => item?.id == currencyId,
+                                  ) ??
+                                  currencyData?.find((item) => item?.id == 24)
+                                )?.symbol || " "
+                              })`
+                            : "(₹)"}
+                        </Table.Th>
+                        <Table.Th className="whitespace-wrap border min-w-40">
+                          LAST TRACKING STATUS AND TIME
+                        </Table.Th>
+                        <Table.Th className="whitespace-wrap border">
+                          STATUS (OPEN / CLOSED)
+                        </Table.Th>
+                        <Table.Th className="whitespace-wrap border">
+                          AWB LABEL
+                        </Table.Th>
+                        <Table.Th className="whitespace-wrap border">
+                          ACTION
+                        </Table.Th>
+                        <Table.Th className="whitespace-wrap border">
+                          SHIPPER/CONSIGNEE
+                        </Table.Th>
 
-                      <Link
-                        to={`https://wa.me/919821300921?text=${encodeURIComponent(
-                          `Hi Team sKart,\n\nI want to raise a query for ${
-                            data?.airwaybilno
-                          } for Network ${
-                            productTypes.find(
-                              (item) => item.product_id === data?.courier_id,
-                            )?.parent_vendor || "-"
-                          }.\n\nThanks,\n${franchiseeName}`,
-                        )}`}
-                        target="_blank"
-                      >
-                        <svg
-                          fill="#EFB847"
-                          width="32px"
-                          height="32px"
-                          viewBox="-207.43 -207.43 1155.68 1155.68"
-                          xmlns="http://www.w3.org/2000/svg"
-                          stroke="#EFB847"
-                          stroke-width="4.444944"
-                          className="cursor-pointer"
+                        <Table.Th className="whitespace-wrap border">
+                          Contact sKart Customer Service
+                        </Table.Th>
+                      </Table.Tr>
+                    </Table.Thead>
+                    <Table.Tbody>
+                      {bookingData?.map((data, index) => (
+                        <Table.Tr
+                          key={index}
+                          className={`text-center intro-x ${
+                            index % 2 === 1
+                              ? "bg-yellow-50 dark:bg-[#3F3F3F]"
+                              : ""
+                          } hover:bg-yellow-100 hover:dark:bg-[#5A5A5A]`}
                         >
-                          <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
-                          <g
-                            id="SVGRepo_tracerCarrier"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke="#CCCCCC"
-                            stroke-width="16.298128"
+                          <Table.Td className=" whitespace-wrap border">
+                            {(page - 1) * 20 + (index + 1)}.
+                          </Table.Td>
+                          <Table.Td className=" whitespace-wrap border capitalize">
+                            {formatDate(data?.booking_date) || "-"}
+                          </Table.Td>
+                          <Table.Td className=" whitespace-wrap border capitalize">
+                            {productTypes.find(
+                              (item) => item.product_id === data?.courier_id,
+                            )?.product_name || "-"}
+                          </Table.Td>
+                          <Table.Td
+                            className={`whitespace-wrap border capitalize font-bold ${
+                              data?.import_booking == 2
+                                ? "text-blue-500"
+                                : data?.is_domestic == 2
+                                  ? "text-orange-400"
+                                  : "text-green-500"
+                            }`}
                           >
-                            <path
-                              fill-rule="evenodd"
-                              clip-rule="evenodd"
-                              d="M630.056 107.658C560.727 38.271 468.525.039 370.294 0 167.891 0 3.16 164.668 3.079 367.072c-.027 64.699 16.883 127.855 49.016 183.523L0 740.824l194.666-51.047c53.634 29.244 114.022 44.656 175.481 44.682h.151c202.382 0 367.128-164.689 367.21-367.094.039-98.088-38.121-190.32-107.452-259.707m-259.758 564.8h-.125c-54.766-.021-108.483-14.729-155.343-42.529l-11.146-6.613-115.516 30.293 30.834-112.592-7.258-11.543c-30.552-48.58-46.689-104.729-46.665-162.379C65.146 198.865 202.065 62 370.419 62c81.521.031 158.154 31.81 215.779 89.482s89.342 134.332 89.311 215.859c-.07 168.242-136.987 305.117-305.211 305.117m167.415-228.514c-9.176-4.591-54.286-26.782-62.697-29.843-8.41-3.061-14.526-4.591-20.644 4.592-6.116 9.182-23.7 29.843-29.054 35.964-5.351 6.122-10.703 6.888-19.879 2.296-9.175-4.591-38.739-14.276-73.786-45.526-27.275-24.32-45.691-54.36-51.043-63.542-5.352-9.183-.569-14.148 4.024-18.72 4.127-4.11 9.175-10.713 13.763-16.07 4.587-5.356 6.116-9.182 9.174-15.303 3.059-6.122 1.53-11.479-.764-16.07-2.294-4.591-20.643-49.739-28.29-68.104-7.447-17.886-15.012-15.466-20.644-15.746-5.346-.266-11.469-.323-17.585-.323-6.117 0-16.057 2.296-24.468 11.478-8.41 9.183-32.112 31.374-32.112 76.521s32.877 88.763 37.465 94.885c4.587 6.122 64.699 98.771 156.741 138.502 21.891 9.45 38.982 15.093 52.307 19.323 21.981 6.979 41.983 5.994 57.793 3.633 17.628-2.633 54.285-22.19 61.932-43.616 7.646-21.426 7.646-39.791 5.352-43.617-2.293-3.826-8.41-6.122-17.585-10.714"
-                            ></path>
-                          </g>
-                          <g id="SVGRepo_iconCarrier">
-                            <path
-                              fill-rule="evenodd"
-                              clip-rule="evenodd"
-                              d="M630.056 107.658C560.727 38.271 468.525.039 370.294 0 167.891 0 3.16 164.668 3.079 367.072c-.027 64.699 16.883 127.855 49.016 183.523L0 740.824l194.666-51.047c53.634 29.244 114.022 44.656 175.481 44.682h.151c202.382 0 367.128-164.689 367.21-367.094.039-98.088-38.121-190.32-107.452-259.707m-259.758 564.8h-.125c-54.766-.021-108.483-14.729-155.343-42.529l-11.146-6.613-115.516 30.293 30.834-112.592-7.258-11.543c-30.552-48.58-46.689-104.729-46.665-162.379C65.146 198.865 202.065 62 370.419 62c81.521.031 158.154 31.81 215.779 89.482s89.342 134.332 89.311 215.859c-.07 168.242-136.987 305.117-305.211 305.117m167.415-228.514c-9.176-4.591-54.286-26.782-62.697-29.843-8.41-3.061-14.526-4.591-20.644 4.592-6.116 9.182-23.7 29.843-29.054 35.964-5.351 6.122-10.703 6.888-19.879 2.296-9.175-4.591-38.739-14.276-73.786-45.526-27.275-24.32-45.691-54.36-51.043-63.542-5.352-9.183-.569-14.148 4.024-18.72 4.127-4.11 9.175-10.713 13.763-16.07 4.587-5.356 6.116-9.182 9.174-15.303 3.059-6.122 1.53-11.479-.764-16.07-2.294-4.591-20.643-49.739-28.29-68.104-7.447-17.886-15.012-15.466-20.644-15.746-5.346-.266-11.469-.323-17.585-.323-6.117 0-16.057 2.296-24.468 11.478-8.41 9.183-32.112 31.374-32.112 76.521s32.877 88.763 37.465 94.885c4.587 6.122 64.699 98.771 156.741 138.502 21.891 9.45 38.982 15.093 52.307 19.323 21.981 6.979 41.983 5.994 57.793 3.633 17.628-2.633 54.285-22.19 61.932-43.616 7.646-21.426 7.646-39.791 5.352-43.617-2.293-3.826-8.41-6.122-17.585-10.714"
-                            ></path>
-                          </g>
-                        </svg>
-                      </Link>
-                    </div>
-                  </Table.Td>
-                </Table.Tr>
-              ))}
-            </Table.Tbody>
-          </Table>
+                            {data?.import_booking == 2
+                              ? "IMPORT"
+                              : data?.is_domestic == 2
+                                ? "DOMESTIC"
+                                : "EXPORT"}
+                          </Table.Td>
+                          <Table.Td className=" whitespace-wrap border">
+                            <p
+                              className="text-mustard font-bold cursor-pointer underline underline-offset-4 hover:no-underline"
+                              onClick={() => {
+                                handleTrack(data?.airwaybilno);
+                              }}
+                            >
+                              {data?.airwaybilno || "-"}
+                            </p>
+                          </Table.Td>
+                          <Table.Td className=" whitespace-wrap border">
+                            {data?.sky_awb || "-"}
+                          </Table.Td>
+                          <Table.Td className=" whitespace-wrap border">
+                            {data?.shipper_city || "-"}
+                          </Table.Td>
+                          <Table.Td className=" whitespace-wrap border">
+                            {" "}
+                            {data?.consignee_city || "-"}
+                          </Table.Td>
+                          <Table.Td className=" whitespace-wrap border">
+                            {" "}
+                            {shipmentTypes?.find(
+                              (item: any) =>
+                                item?.booking_shipment_type_id ==
+                                data?.booking_shipment_type_id,
+                            )?.shipment_type || ""}
+                          </Table.Td>
+                          <Table.Td className=" whitespace-wrap border">
+                            {indianFormat(data?.total_amount)}
+                          </Table.Td>
+                          <Table.Td className=" whitespace-wrap border">
+                            {data?.last_scan_external_status &&
+                            data?.last_scan_external_date ? (
+                              <>
+                                {data.last_scan_external_status} <br />
+                                {convertUTCtoIST(data.last_scan_external_date)}
+                              </>
+                            ) : (
+                              "N.A."
+                            )}
+                          </Table.Td>
+                          <Table.Td className=" whitespace-wrap border">
+                            {data?.is_open ? "OPEN" : "CLOSE" || "N.A."}
+                          </Table.Td>
+                          <Table.Td className=" whitespace-wrap border">
+                            <div className="flex justify-center">
+                              {" "}
+                              <Lucide
+                                icon="FileText"
+                                className="stroke-2.5 text-mustard cursor-pointer"
+                                onClick={() =>
+                                  downloadAttachment(
+                                    data?.dispatch_label,
+                                    data?.airwaybilno,
+                                  )
+                                }
+                              />
+                            </div>
+                          </Table.Td>
+                          <Table.Td className=" whitespace-nowrap border">
+                            <div className="flex justify-center">
+                              <Lucide
+                                icon="Eye"
+                                className="stroke-2.5 text-mustard cursor-pointer"
+                                onClick={() => handleNavigate(data)}
+                              />
+                            </div>
+                          </Table.Td>
+
+                          <Table.Td className=" whitespace-nowrap border">
+                            <div className="flex justify-center">
+                              <Lucide
+                                icon="Users"
+                                className="stroke-2.5 text-mustard cursor-pointer"
+                                onClick={() => handleViewSummary(data)}
+                              />
+                            </div>
+                          </Table.Td>
+
+                          <Table.Td className=" whitespace-wrap border">
+                            <div className="flex gap-2 items-end">
+                              {deviceType !== "Desktop" && (
+                                <Link to="tel:+919821300921">
+                                  <Lucide
+                                    icon="PhoneCall"
+                                    className="stroke-2.5 text-mustard cursor-pointer mb-1"
+                                  />
+                                </Link>
+                              )}
+                              <Link
+                                target="_blank"
+                                to={`https://mail.google.com/mail/u/0/?fs=1&to=cs@skart-express.com&su=Query+for+AWB+${
+                                  data?.airwaybilno
+                                }&body=Hi+Team+sKart,%0A%0AI+want+to+raise+a+query+for+${
+                                  data?.airwaybilno
+                                }+for+Network+${
+                                  productTypes.find(
+                                    (item) =>
+                                      item.product_id === data?.courier_id,
+                                  )?.parent_vendor || "-"
+                                }.%0A%0AThanks,%0A${franchiseeName}&tf=cm`}
+                              >
+                                <Lucide
+                                  icon="Mail"
+                                  className="stroke-2.5 text-mustard cursor-pointer mb-1"
+                                />
+                              </Link>
+
+                              <Link
+                                to={`https://wa.me/919821300921?text=${encodeURIComponent(
+                                  `Hi Team sKart,\n\nI want to raise a query for ${
+                                    data?.airwaybilno
+                                  } for Network ${
+                                    productTypes.find(
+                                      (item) =>
+                                        item.product_id === data?.courier_id,
+                                    )?.parent_vendor || "-"
+                                  }.\n\nThanks,\n${franchiseeName}`,
+                                )}`}
+                                target="_blank"
+                              >
+                                <svg
+                                  fill="#EFB847"
+                                  width="32px"
+                                  height="32px"
+                                  viewBox="-207.43 -207.43 1155.68 1155.68"
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  stroke="#EFB847"
+                                  stroke-width="4.444944"
+                                  className="cursor-pointer"
+                                >
+                                  <g
+                                    id="SVGRepo_bgCarrier"
+                                    stroke-width="0"
+                                  ></g>
+                                  <g
+                                    id="SVGRepo_tracerCarrier"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke="#CCCCCC"
+                                    stroke-width="16.298128"
+                                  >
+                                    <path
+                                      fill-rule="evenodd"
+                                      clip-rule="evenodd"
+                                      d="M630.056 107.658C560.727 38.271 468.525.039 370.294 0 167.891 0 3.16 164.668 3.079 367.072c-.027 64.699 16.883 127.855 49.016 183.523L0 740.824l194.666-51.047c53.634 29.244 114.022 44.656 175.481 44.682h.151c202.382 0 367.128-164.689 367.21-367.094.039-98.088-38.121-190.32-107.452-259.707m-259.758 564.8h-.125c-54.766-.021-108.483-14.729-155.343-42.529l-11.146-6.613-115.516 30.293 30.834-112.592-7.258-11.543c-30.552-48.58-46.689-104.729-46.665-162.379C65.146 198.865 202.065 62 370.419 62c81.521.031 158.154 31.81 215.779 89.482s89.342 134.332 89.311 215.859c-.07 168.242-136.987 305.117-305.211 305.117m167.415-228.514c-9.176-4.591-54.286-26.782-62.697-29.843-8.41-3.061-14.526-4.591-20.644 4.592-6.116 9.182-23.7 29.843-29.054 35.964-5.351 6.122-10.703 6.888-19.879 2.296-9.175-4.591-38.739-14.276-73.786-45.526-27.275-24.32-45.691-54.36-51.043-63.542-5.352-9.183-.569-14.148 4.024-18.72 4.127-4.11 9.175-10.713 13.763-16.07 4.587-5.356 6.116-9.182 9.174-15.303 3.059-6.122 1.53-11.479-.764-16.07-2.294-4.591-20.643-49.739-28.29-68.104-7.447-17.886-15.012-15.466-20.644-15.746-5.346-.266-11.469-.323-17.585-.323-6.117 0-16.057 2.296-24.468 11.478-8.41 9.183-32.112 31.374-32.112 76.521s32.877 88.763 37.465 94.885c4.587 6.122 64.699 98.771 156.741 138.502 21.891 9.45 38.982 15.093 52.307 19.323 21.981 6.979 41.983 5.994 57.793 3.633 17.628-2.633 54.285-22.19 61.932-43.616 7.646-21.426 7.646-39.791 5.352-43.617-2.293-3.826-8.41-6.122-17.585-10.714"
+                                    ></path>
+                                  </g>
+                                  <g id="SVGRepo_iconCarrier">
+                                    <path
+                                      fill-rule="evenodd"
+                                      clip-rule="evenodd"
+                                      d="M630.056 107.658C560.727 38.271 468.525.039 370.294 0 167.891 0 3.16 164.668 3.079 367.072c-.027 64.699 16.883 127.855 49.016 183.523L0 740.824l194.666-51.047c53.634 29.244 114.022 44.656 175.481 44.682h.151c202.382 0 367.128-164.689 367.21-367.094.039-98.088-38.121-190.32-107.452-259.707m-259.758 564.8h-.125c-54.766-.021-108.483-14.729-155.343-42.529l-11.146-6.613-115.516 30.293 30.834-112.592-7.258-11.543c-30.552-48.58-46.689-104.729-46.665-162.379C65.146 198.865 202.065 62 370.419 62c81.521.031 158.154 31.81 215.779 89.482s89.342 134.332 89.311 215.859c-.07 168.242-136.987 305.117-305.211 305.117m167.415-228.514c-9.176-4.591-54.286-26.782-62.697-29.843-8.41-3.061-14.526-4.591-20.644 4.592-6.116 9.182-23.7 29.843-29.054 35.964-5.351 6.122-10.703 6.888-19.879 2.296-9.175-4.591-38.739-14.276-73.786-45.526-27.275-24.32-45.691-54.36-51.043-63.542-5.352-9.183-.569-14.148 4.024-18.72 4.127-4.11 9.175-10.713 13.763-16.07 4.587-5.356 6.116-9.182 9.174-15.303 3.059-6.122 1.53-11.479-.764-16.07-2.294-4.591-20.643-49.739-28.29-68.104-7.447-17.886-15.012-15.466-20.644-15.746-5.346-.266-11.469-.323-17.585-.323-6.117 0-16.057 2.296-24.468 11.478-8.41 9.183-32.112 31.374-32.112 76.521s32.877 88.763 37.465 94.885c4.587 6.122 64.699 98.771 156.741 138.502 21.891 9.45 38.982 15.093 52.307 19.323 21.981 6.979 41.983 5.994 57.793 3.633 17.628-2.633 54.285-22.19 61.932-43.616 7.646-21.426 7.646-39.791 5.352-43.617-2.293-3.826-8.41-6.122-17.585-10.714"
+                                    ></path>
+                                  </g>
+                                </svg>
+                              </Link>
+                            </div>
+                          </Table.Td>
+                        </Table.Tr>
+                      ))}
+                    </Table.Tbody>
+                  </Table>
+                </div>
+              ) : (
+                <p className="text-gray-400 text-center">No Data Found!</p>
+              )}
+
+              {bookingData?.length > 0 && (
+                <CommonPagination
+                  totalpages={totalpages}
+                  onPageChange={handlePagechange}
+                  page={page}
+                />
+              )}
+
+              {summaryModalOpen && (
+                <ShipperConsigneeDetailsModal
+                  open={summaryModalOpen}
+                  onClose={() => setSummaryModalOpen(false)}
+                  loading={summaryLoading}
+                  data={summaryData}
+                />
+              )}
+            </div>
+          </div>
         </div>
-      ) : (
-        <p className="text-gray-400 text-center">No Data Found!</p>
-      )}
-
-      {bookingData?.length > 0 && (
-        <CommonPagination
-          totalpages={totalpages}
-          onPageChange={handlePagechange}
-          page={page}
-        />
-      )}
-
-      {summaryModalOpen && (
-        <ShipperConsigneeDetailsModal
-          open={summaryModalOpen}
-          onClose={() => setSummaryModalOpen(false)}
-          loading={summaryLoading}
-          data={summaryData}
-        />
-      )}
-    </div>
+      </div>
+    </>
   );
 };
 

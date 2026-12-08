@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useFranchisee } from "../../../ContextProvider/FranchiseeContext";
-import { CalendarDays, Calendar } from "lucide-react";
+import { CalendarDays, Calendar, User } from "lucide-react";
 import {
   activateKavachApi,
   checkKavachApi,
@@ -472,7 +472,36 @@ const index = () => {
 
   // activateKavachApi
   return (
-    <div className="box max-w-8xl p-4 mt-8">
+
+<>
+
+
+
+
+ <div className="w-full mt-2 mb-4">
+        <div className="mt-1 w-full bg-white rounded-[10px]  border border-white">
+          <div className=" w-full py-3  px-3 border-b border-white commonGradientBooking  rounded-t-[10px]">
+            <div className="block lg:flex items-center justify-between w-full z-[4]  relative">
+              <div>
+                <div className="flex items-center gap-2 mb-0 lg:mb-0">
+                  <i className=" w-[25px] h-[25px]  rounded-lg flex items-center justify-center bg-mustard">
+                    <User className="w-[17px]  text-[#fff] " />
+                  </i>
+                  <h4 className="text-[16px] font-medium text-white ">
+                   Kavach 
+                  </h4>
+                </div>
+              </div>
+
+    
+            </div>
+          </div>
+
+          <div className="p-2  lg:p-6">
+
+
+
+    <div className="w-full">
       <div className="w-full block md:flex">
         {isKavach == 1 ? (
           <div className="pr-0 md:pr-9 md:pl-[50px] md:py-[40px]   pl-[0px] py-[0px]">
@@ -487,7 +516,7 @@ const index = () => {
                 </figure>
                 <i className="aniCircle"></i>
               </div>
-              <p className="text-center md:mt-8 mt-5 text-[24px] md:text-[30px] font-bold text-green-400 text-left">
+              <p className="text-center md:mt-8 mt-5 text-[24px] md:text-[30px] font-bold text-green-400 ">
                 Kavach Activated!!
               </p>
             </div>
@@ -739,7 +768,7 @@ const index = () => {
                   sendKavachOtp();
                 }}
                 size="sm"
-                className="bg-[#efb847] hover:bg-yellow-500 text-white font-bold text-xl btnAnimation px-8"
+                className="bg-[#efb847] hover:bg-yellow-500 text-white font-bold text-xl btnAnimation px-8 border-none"
                 disabled={sendOtpSpinner}
               >
                 Activate
@@ -767,6 +796,22 @@ const index = () => {
         />
       )}
     </div>
+
+
+
+
+
+
+		  </div>
+        </div>
+      </div>
+
+
+
+
+
+
+</>
   );
 };
 

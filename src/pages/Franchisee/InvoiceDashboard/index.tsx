@@ -31,7 +31,7 @@ import Button from "../../../base-components/Button";
 import { useAlert } from "../../../ContextProvider/AlertContext";
 import { FcMoneyTransfer } from "react-icons/fc";
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, User } from "lucide-react";
 
 
 
@@ -46,9 +46,12 @@ import billed_outstandingICON from "../../../assets/images/billed_outstanding.pn
 import unbilled_outstandingICON from "../../../assets/images/unbilled_outstanding.png";
 import { ExportToXLSX } from "../../../components/ExportToXLSX/ExportToXLSX";
 import IsLoading from "../../../components/isLoading/isLoading";
+import { FileText } from "lucide-react";
 
 
 
+import AOS from "aos";
+import "aos/dist/aos.css";
 
 
 
@@ -461,11 +464,19 @@ const index = () => {
     getInvoiceData();
   }, [page]);
 
+useEffect(() => {
+  AOS.init({
+    duration: 1000,
+    once: true,
+    offset: 100,
+  });
+}, []);
+
   return (
     <>
 
-      <div className="mt-3  w-full pt-4  px-3 bg-white rounded-lg ">
-        <div className="grid grid-cols-12 gap-[7px] w-full ">
+      <div className="mt-3  w-full pt-4  px-3 bg-white rounded-lg " data-aos="fade-up">
+        <div className="grid grid-cols-12 gap-[7px] w-full " data-aos="fade-up">
           <div className="col-span-12 lg:col-span-2">
             <div className=" relative w-full pt-0 lg:pt-3">
               <h2 className=" relative  font-bold text-lg text-[#464646] leading-[21px] inline-block">
@@ -497,7 +508,7 @@ const index = () => {
           <div className="col-span-12 lg:col-span-10">
             <div className="grid grid-cols-12 gap-[10px] w-full">
 
-              <div className="col-span-12 md:col-span-6 lg:col-span-4">
+              <div className="col-span-12 md:col-span-6 lg:col-span-4" data-aos="fade-up">
                 <div
                 // onClick={() => {
                 //   if (softCrData?.data_list?.length > 0) {
@@ -569,7 +580,7 @@ const index = () => {
                 </div>
               </div>
 
-              <div className="col-span-12 md:col-span-6 lg:col-span-4">
+              <div className="col-span-12 md:col-span-6 lg:col-span-4" data-aos="fade-up">
                 <div className="w-full  border-[#D4DCE4] border   rounded-lg p-1 mb-3   bg-gradient-to-t from-[#fff] via-[#fff] to-[#F4F4F6] min-h-[75px] group hover:bg-gradient-to-t hover:from-[#fff] hover:via-[#fff] hover:to-[#fefbf4]  hover:border-[#fbe3ad]">
                   <div className=" border-[#E5E5E5] border-b w-full flex px-1 pb-1 pt-[2px] items-center group-hover:border-[#fdf2da]">
                     <i>
@@ -600,7 +611,7 @@ const index = () => {
                 </div>
               </div>
 
-              <div className="col-span-12 md:col-span-6 lg:col-span-4">
+              <div className="col-span-12 md:col-span-6 lg:col-span-4" data-aos="fade-up">
                 <div className="w-full  border-[#D4DCE4] border   rounded-lg p-1 mb-3   bg-gradient-to-t from-[#fff] via-[#fff] to-[#F4F4F6] min-h-[75px] group hover:bg-gradient-to-t hover:from-[#fff] hover:via-[#fff] hover:to-[#fefbf4]  hover:border-[#fbe3ad]">
                   <div className=" border-[#E5E5E5] border-b w-full flex px-1 pb-1 pt-[2px] items-center group-hover:border-[#fdf2da]">
                     <i>
@@ -737,7 +748,7 @@ const index = () => {
 
       <div className="  w-full pt-4 ">
         <div className="grid grid-cols-12 gap-[7px] w-full">
-          <div className="col-span-12 md:col-span-6 lg:col-span-4">
+          <div className="col-span-12 md:col-span-6 lg:col-span-4" data-aos="fade-up">
             <div className="w-full  border-[#D4DCE4] border   rounded-lg p-1 mb-3   bg-gradient-to-t from-[#fff] via-[#fff] to-[#F4F4F6] min-h-[80px] group hover:bg-gradient-to-t hover:from-[#fff] hover:via-[#fff] hover:to-[#fefbf4]  hover:border-[#fbe3ad]">
               <div className=" border-[#E5E5E5] border-b w-full flex px-1 pb-1 pt-[2px] items-center group-hover:border-[#fdf2da] min-h-[33px]">
                 <i>
@@ -802,7 +813,7 @@ const index = () => {
             </div>
           </div>
 
-          <div className="col-span-12 md:col-span-6 lg:col-span-4">
+          <div className="col-span-12 md:col-span-6 lg:col-span-4" data-aos="fade-up">
             <div className="w-full  border-[#D4DCE4] border   rounded-lg p-1 mb-3   bg-gradient-to-t from-[#fff] via-[#fff] to-[#F4F4F6] min-h-[80px] group hover:bg-gradient-to-t hover:from-[#fff] hover:via-[#fff] hover:to-[#fefbf4]  hover:border-[#fbe3ad]">
               <div className=" border-[#E5E5E5] border-b w-full flex px-1 pb-1 pt-[2px] items-center group-hover:border-[#fdf2da] min-h-[33px]">
                 <i>
@@ -938,7 +949,7 @@ const index = () => {
             </div>
           </div>
 
-          <div className="col-span-12 md:col-span-6 lg:col-span-4">
+          <div className="col-span-12 md:col-span-6 lg:col-span-4" data-aos="fade-up">
             <div className="w-full  border-[#D4DCE4] border   rounded-lg p-1 mb-3   bg-gradient-to-t from-[#fff] via-[#fff] to-[#F4F4F6] min-h-[80px] group hover:bg-gradient-to-t hover:from-[#fff] hover:via-[#fff] hover:to-[#fefbf4]  hover:border-[#fbe3ad]">
               <div className=" border-[#E5E5E5] border-b w-full flex px-1 pb-1 pt-[2px] items-center group-hover:border-[#fdf2da] min-h-[33px]">
                 <i>
@@ -1245,32 +1256,53 @@ const index = () => {
 
 
 
-      <div className="mt-0">
-        <h2 className="font-bold text-lg">INVOICE LISTING</h2>
-      </div>
 
-      <div className="invoice-dashboard-page mt-2  w-full py-3  px-3 bg-white rounded-lg shadow-lg">
+
+ <div className="invoice-dashboard-page w-full mt-2 mb-4">
+        <div className="mt-1 w-full bg-white rounded-[10px]  border border-white" data-aos="fade-up">
+          <div className=" w-full py-2  px-3 border-b border-white commonGradientBooking  rounded-t-[10px]">
+            <div className="block lg:flex items-center justify-between w-full z-[4]  relative">
+              <div>
+                <div className="flex items-center gap-2 mb-2 lg:mb-0">
+                  <i className=" w-[25px] h-[25px]  rounded-lg flex items-center justify-center bg-mustard">
+                    <FileText className="w-[17px]  text-[#fff] " />
+                  </i>
+                  <h4 className="text-[16px] font-medium text-white ">
+              
+                 INVOICE LISTING
+                  </h4>
+                </div>
+              </div>
+
+  
+            </div>
+          </div>
+
+          <div className="p-2  lg:p-6">
+
+
+   
         {invoiceData?.length > 0 ? (
-          <div className="flex mb-2 gap-2 overflow-auto">
-            <div className="px-5 py-2 rounded-xl bg-blue-200 mt-1 wwhite whitespace-nowrap">
+          <div className="flex mb-2 gap-2 overflow-auto" data-aos="fade-up">
+            <div className="px-5 py-2 rounded-xl bg-blue-200 mb-1 wwhite whitespace-nowrap">
               ADDITIONAL
             </div>
 
-            <div className="px-5 py-2 rounded-xl bg-yellow-100 mt-1 whitespace-nowrap">
+            <div className="px-5 py-2 rounded-xl bg-yellow-100 mb-1 whitespace-nowrap">
               CREDIT NOTE
             </div>
 
-            <div className="px-5 py-2 rounded-xl bg-purple-200 mt-1 whitespace-nowrap">
+            <div className="px-5 py-2 rounded-xl bg-purple-200 mb-1 whitespace-nowrap">
               DEBIT NOTE
             </div>
-            <div className="px-5 py-2 rounded-xl bg-red-300 mt-1 whitespace-nowrap">VOID</div>
+            <div className="px-5 py-2 rounded-xl bg-red-300 mb-1 whitespace-nowrap">VOID</div>
           </div>
         ) : (
           <></>
         )}
 
         {invoiceData?.length > 0 ? (
-          <div className="overflow-auto">
+          <div className="overflow-auto" data-aos="fade-up">
             <Table className="table table-text-small mb-0 border">
               <Table.Thead
                 variant="dark"
@@ -1351,14 +1383,14 @@ const index = () => {
                     </Table.Td>
                     <Table.Td className="text-center ">
                       <Button
-                        className="p-2 text-white "
+                        className="py-1 px-3 text-white "
                         variant="success"
                         onClick={() => {
                           setDownloadSpinner({ index: index, status: true });
                           downloadExcel(item?.bill_id);
                         }}
                       >
-                        <Lucide icon="Download" className="mr-2" /> Download
+                        <Lucide icon="Download" className="mr-1 w-[14px] h-[14px]" /> Download
                         {downloadSpinner?.status &&
                           index == downloadSpinner?.index && (
                             <LoadingIcon
@@ -1374,6 +1406,13 @@ const index = () => {
               </Table.Tbody>
             </Table>
           </div>
+	
+
+
+
+
+
+
         ) : invoiceLoading ? (
           <IsLoading />
         ) : (
@@ -1382,6 +1421,9 @@ const index = () => {
           </div>
         )}
 
+	  </div>
+        </div>
+      </div>
         {invoiceData?.length > 0 && (
           <CommonPagination
             totalpages={totalpages}
@@ -1455,7 +1497,7 @@ const index = () => {
           />
 
         )}
-      </div>
+     
     </>
   );
 };

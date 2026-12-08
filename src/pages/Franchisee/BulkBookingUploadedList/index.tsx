@@ -25,6 +25,10 @@ import Batchwiselist from "./batchwiselist";
 import { useFranchisee } from "../../../ContextProvider/FranchiseeContext";
 import Tippy from "../../../base-components/Tippy";
 import IsLoading from "../../../components/isLoading/isLoading";
+import { User } from "lucide-react";
+import AOS from "aos";
+import "aos/dist/aos.css";
+import { ClipboardList } from "lucide-react";
 
 const Index: React.FC = () => {
   const location = useLocation();
@@ -194,230 +198,267 @@ const Index: React.FC = () => {
     });
   }, []);
 
+  useEffect(() => {
+    AOS.init({
+      duration: 1000,
+      once: true,
+      offset: 100,
+    });
+  }, []);
+
   return (
     <>
       {" "}
       {showForm == 1 ? (
         <BulkBookingForm setShowForm={setShowForm} getListingData={getData} />
       ) : showForm == 2 ? (
-        <div className="w-full max-w-8xl p-3 px-2 lg:p-6 lg:px-10 mt-2  lg:mt-8  bg-white rounded-lg shadow-lg   mb-16  z-[0] relative">
-          <div className="w-full block lg:flex justify-between   gap-2 lg:gap-8">
-            <h1 className="text-2xl font-bold text-left lg:whitespace-nowrap">
-              Bulk Booking List
-            </h1>
+        <>
+          <div className="w-full mt-2 mb-4">
+            <div
+              className="mt-1 w-full bg-white rounded-[10px]  border border-white"
+              data-aos="fade-up"
+            >
+              <div className=" w-full py-2  px-3 border-b border-white commonGradientBooking  rounded-t-[10px]">
+                <div className="block lg:flex items-center justify-between w-full z-[4]  relative">
+                  <div>
+                    <div className="flex items-center gap-2 mb-2 lg:mb-0">
+                      <i className=" w-[25px] h-[25px]  rounded-lg flex items-center justify-center bg-mustard">
+                        <ClipboardList className="w-[17px]  text-[#fff] " />
+                      </i>
+                      <h4 className="text-[16px] font-medium text-white ">
+                        Bulk Booking List
+                      </h4>
+                    </div>
+                  </div>
 
-            <div className="block lg:flex justify-end w-full md:w-auto gap-2">
-              {selectedBooking?.length > 0 && (
-                <Button
-                   className="bg-mustard text-white   md:w-auto mr-1"
-                  onClick={() => triggerPending({ single: false })}
-                  disabled={triggerSpinner?.status == true}
-                >
-                  Perform Booking
-                  {triggerSpinner?.status == true && (
-                    <LoadingIcon
-                      icon="puff"
-                      color="white"
-                      className="w-5 h-5 ml-2 mb-1 lg:mb-0 stroke-2.5 text-white"
+                  <div className="flex items-center" data-aos="fade-up">
+                    <div className="w-full block lg:flex justify-between   gap-2 lg:gap-8">
+                      <div className="block lg:flex justify-end w-full md:w-auto gap-2">
+                        {selectedBooking?.length > 0 && (
+                          <Button
+                            className="bg-mustard text-white   md:w-auto mr-1 border-none h-[32px]"
+                            onClick={() => triggerPending({ single: false })}
+                            disabled={triggerSpinner?.status == true}
+                          >
+                            Perform Booking
+                            {triggerSpinner?.status == true && (
+                              <LoadingIcon
+                                icon="puff"
+                                color="white"
+                                className="w-5 h-5 ml-2 mb-1 lg:mb-0 stroke-2.5 text-white"
+                              />
+                            )}
+                          </Button>
+                        )}
+
+                        <Button
+                          className="bg-blue-500 hover:bg-blue-600 text-white mb-1 lg:mb-0 mr-1   md:w-auto border-none h-[32px] "
+                          onClick={() => {
+                            setShowForm(1);
+                            navigate("/franchisee/upload_bulk_booking");
+                          }}
+                        >
+                          Upload Bulk Booking
+                          <Lucide
+                            icon="Upload"
+                            className="w-4 h-4 stroke-2.5 text-white ml-2"
+                          />
+                        </Button>
+
+                        <Button
+                          className="bg-green-500 hover:bg-green-600 text-white mb-1 lg:mb-0  md:w-auto border-none h-[32px]"
+                          onClick={() => getData(true)}
+                          disabled={downloadSpinner}
+                        >
+                          Download CSV
+                          {downloadSpinner == true ? (
+                            <LoadingIcon
+                              icon="puff"
+                              color="white"
+                              className="w-5 h-5 ml-2 stroke-2.5 text-white"
+                            />
+                          ) : (
+                            <Lucide
+                              icon="Download"
+                              className="w-4 h-4 stroke-2.5 text-white ml-2"
+                            />
+                          )}
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-2  lg:p-6" data-aos="fade-up">
+                <div className="w-full  z-[0] relative">
+                  {bulkData?.length > 0 ? (
+                    <div className="overflow-x-auto">
+                      <Table className="table table-text-small mb-0 border">
+                        <Table.Thead
+                          variant="dark"
+                          className="thead-primary table-sorting bg-mustard"
+                        >
+                          <Table.Tr className="text-center ">
+                            <Table.Th className="whitespace-nowrap border">
+                              {pendingDataIds?.length > 0 ? (
+                                <FormCheck.Input
+                                  id="checkbox"
+                                  type="checkbox"
+                                  checked={arraysEqual(
+                                    pendingDataIds,
+                                    selectedBooking,
+                                  )}
+                                  onChange={(e) => {
+                                    if (e.target.checked) {
+                                      setSelectedBooking(pendingDataIds);
+                                    } else {
+                                      setSelectedBooking([]);
+                                    }
+                                  }}
+                                />
+                              ) : (
+                                ""
+                              )}
+                            </Table.Th>
+                            <Table.Th className="whitespace-nowrap border">
+                              SR.NO.
+                            </Table.Th>
+                            <Table.Th className="whitespace-nowrap border">
+                              BATCH NO.
+                            </Table.Th>
+                            <Table.Th className="whitespace-nowrap border">
+                              Courier Service
+                            </Table.Th>
+                            <Table.Th className="whitespace-nowrap border">
+                              Booking Type
+                            </Table.Th>
+                            <Table.Th className="whitespace-nowrap border">
+                              BATCH DATE
+                            </Table.Th>
+                            <Table.Th className="whitespace-nowrap border">
+                              NO. OF AWBs
+                            </Table.Th>
+                            <Table.Th className="whitespace-nowrap border">
+                              STATUS
+                            </Table.Th>
+                            <Table.Th className="whitespace-nowrap border">
+                              ACTION
+                            </Table.Th>
+                          </Table.Tr>
+                        </Table.Thead>
+                        <Table.Tbody>
+                          {bulkData?.map((data, index) => (
+                            <Table.Tr
+                              key={index}
+                              className={`text-left intro-x`}
+                            >
+                              <Table.Td className="border whitespace-nowrap text-center">
+                                {Number(data?.fail) > 0 ? (
+                                  <FormCheck.Input
+                                    id="checkbox"
+                                    type="checkbox"
+                                    checked={selectedBooking?.includes(
+                                      data?.booking_code,
+                                    )}
+                                    onChange={(e) => {
+                                      if (e.target.checked) {
+                                        setSelectedBooking((prev) => [
+                                          ...prev,
+                                          data?.booking_code,
+                                        ]);
+                                      } else {
+                                        setSelectedBooking((prev) =>
+                                          prev?.filter(
+                                            (id) => id !== data?.booking_code,
+                                          ),
+                                        );
+                                      }
+                                    }}
+                                  />
+                                ) : (
+                                  <Tippy content="This batch cannot be selected for bulk booking because its status is Pending or Success. Only Failed batches (that haven't been auto-completed) can be used for booking.">
+                                    <div className="text-center w-full flex justify-center">
+                                      <Lucide
+                                        icon="Info"
+                                        className="text-blue-500 stroke-2.5"
+                                      />
+                                    </div>
+                                  </Tippy>
+                                )}
+                              </Table.Td>
+                              <Table.Td className="border whitespace-nowrap text-right">
+                                {/* {search ? index + 1 : (page - 1) * 20 + (index + 1)}. */}
+                                {(page - 1) * 20 + (index + 1)}.
+                              </Table.Td>
+                              <Table.Td className="border whitespace-nowrap">
+                                {data?.booking_code || "-"}
+                              </Table.Td>
+                              <Table.Td className="border whitespace-nowrap">
+                                {productTypes?.find(
+                                  (item: any) =>
+                                    item?.product_id == data?.is_surface,
+                                )?.product_name || "N.A."}
+                              </Table.Td>
+                              <Table.Td className="border whitespace-nowrap">
+                                {data?.booking_type == 1
+                                  ? "International"
+                                  : "Domestic" || "N.A."}
+                              </Table.Td>
+                              <Table.Td className="border whitespace-nowrap">
+                                {data?.created_date
+                                  ? formatDate(data?.created_date)
+                                  : "N.A."}
+                              </Table.Td>
+                              <Table.Td className="border whitespace-nowrap text-right">
+                                {data?.total_bookings || "-"}
+                              </Table.Td>
+                              <Table.Td className="border whitespace-nowrap text-center">
+                                <p className="text-mustard">
+                                  Pending Booking : {data?.pending || 0}
+                                </p>
+                                <p className="text-red-500">
+                                  Failed Booking : {data?.fail || 0}
+                                </p>
+                                <p className="text-green-500">
+                                  Success Booking : {data?.success || 0}
+                                </p>
+                              </Table.Td>
+                              <Table.Td className="border whitespace-nowrap">
+                                <div className="flex justify-center items-center">
+                                  <Lucide
+                                    icon="Eye"
+                                    className="w-8 h-8 stroke-2.5 text-mustard cursor-pointer"
+                                    onClick={() => {
+                                      setSelectedBatch(data?.booking_code);
+                                      setShowForm(3);
+                                    }}
+                                  />
+                                </div>
+                              </Table.Td>
+                            </Table.Tr>
+                          ))}
+                        </Table.Tbody>
+                      </Table>
+                    </div>
+                  ) : isLoading ? (
+                    <IsLoading />
+                  ) : (
+                    <p className="text-gray-400 text-center">No Data Found!</p>
+                  )}
+
+                  {bulkData?.length > 0 && (
+                    <CommonPagination
+                      totalpages={totalpages}
+                      onPageChange={handlePagechange}
+                      page={page}
                     />
                   )}
-                </Button>
-              )}
-
-              <Button
-                className="bg-blue-500 hover:bg-blue-600 text-white mb-1 lg:mb-0 mr-1   md:w-auto"
-                onClick={() => {
-                  setShowForm(1);
-                  navigate("/franchisee/upload_bulk_booking");
-                }}
-              >
-                Upload Bulk Booking
-                <Lucide
-                  icon="Upload"
-                  className="w-4 h-4 stroke-2.5 text-white ml-2"
-                />
-              </Button>
-
-              <Button
-                className="bg-green-500 hover:bg-green-600 text-white mb-1 lg:mb-0  md:w-auto"
-                onClick={() => getData(true)}
-                disabled={downloadSpinner}
-              >
-                Download CSV
-                {downloadSpinner == true ? (
-                  <LoadingIcon
-                    icon="puff"
-                    color="white"
-                    className="w-5 h-5 ml-2 stroke-2.5 text-white"
-                  />
-                ) : (
-                  <Lucide
-                    icon="Download"
-                    className="w-4 h-4 stroke-2.5 text-white ml-2"
-                  />
-                )}
-              </Button>
+                </div>
+              </div>
             </div>
           </div>
-
-          <div className="flex justify-center w-full my-4 border-t border-slate-200 dark:border-darkmode-400"></div>
-
-          {bulkData?.length > 0 ? (
-            <div className="overflow-x-auto">
-              <Table className="table table-text-small mb-0 border">
-                <Table.Thead
-                  variant="dark"
-                  className="thead-primary table-sorting bg-mustard"
-                >
-                  <Table.Tr className="text-center ">
-                    <Table.Th className="whitespace-nowrap border">
-                      {pendingDataIds?.length > 0 ? (
-                        <FormCheck.Input
-                          id="checkbox"
-                          type="checkbox"
-                          checked={arraysEqual(pendingDataIds, selectedBooking)}
-                          onChange={(e) => {
-                            if (e.target.checked) {
-                              setSelectedBooking(pendingDataIds);
-                            } else {
-                              setSelectedBooking([]);
-                            }
-                          }}
-                        />
-                      ) : (
-                        ""
-                      )}
-                    </Table.Th>
-                    <Table.Th className="whitespace-nowrap border">
-                      SR.NO.
-                    </Table.Th>
-                    <Table.Th className="whitespace-nowrap border">
-                      BATCH NO.
-                    </Table.Th>
-                    <Table.Th className="whitespace-nowrap border">
-                      Courier Service
-                    </Table.Th>
-                    <Table.Th className="whitespace-nowrap border">
-                      Booking Type
-                    </Table.Th>
-                    <Table.Th className="whitespace-nowrap border">
-                      BATCH DATE
-                    </Table.Th>
-                    <Table.Th className="whitespace-nowrap border">
-                      NO. OF AWBs
-                    </Table.Th>
-                    <Table.Th className="whitespace-nowrap border">
-                      STATUS
-                    </Table.Th>
-                    <Table.Th className="whitespace-nowrap border">
-                      ACTION
-                    </Table.Th>
-                  </Table.Tr>
-                </Table.Thead>
-                <Table.Tbody>
-                  {bulkData?.map((data, index) => (
-                    <Table.Tr key={index} className={`text-left intro-x`}>
-                      <Table.Td className="border whitespace-nowrap text-center">
-                        {Number(data?.fail) > 0 ? (
-                          <FormCheck.Input
-                            id="checkbox"
-                            type="checkbox"
-                            checked={selectedBooking?.includes(
-                              data?.booking_code,
-                            )}
-                            onChange={(e) => {
-                              if (e.target.checked) {
-                                setSelectedBooking((prev) => [
-                                  ...prev,
-                                  data?.booking_code,
-                                ]);
-                              } else {
-                                setSelectedBooking((prev) =>
-                                  prev?.filter(
-                                    (id) => id !== data?.booking_code,
-                                  ),
-                                );
-                              }
-                            }}
-                          />
-                        ) : (
-                          <Tippy content="This batch cannot be selected for bulk booking because its status is Pending or Success. Only Failed batches (that haven't been auto-completed) can be used for booking.">
-                            <div className="text-center w-full flex justify-center">
-                              <Lucide
-                                icon="Info"
-                                className="text-blue-500 stroke-2.5"
-                              />
-                            </div>
-                          </Tippy>
-                        )}
-                      </Table.Td>
-                      <Table.Td className="border whitespace-nowrap text-right">
-                        {/* {search ? index + 1 : (page - 1) * 20 + (index + 1)}. */}
-                        {(page - 1) * 20 + (index + 1)}.
-                      </Table.Td>
-                      <Table.Td className="border whitespace-nowrap">
-                        {data?.booking_code || "-"}
-                      </Table.Td>
-                      <Table.Td className="border whitespace-nowrap">
-                        {productTypes?.find(
-                          (item: any) => item?.product_id == data?.is_surface,
-                        )?.product_name || "N.A."}
-                      </Table.Td>
-                      <Table.Td className="border whitespace-nowrap">
-                        {data?.booking_type == 1
-                          ? "International"
-                          : "Domestic" || "N.A."}
-                      </Table.Td>
-                      <Table.Td className="border whitespace-nowrap">
-                        {data?.created_date
-                          ? formatDate(data?.created_date)
-                          : "N.A."}
-                      </Table.Td>
-                      <Table.Td className="border whitespace-nowrap text-right">
-                        {data?.total_bookings || "-"}
-                      </Table.Td>
-                      <Table.Td className="border whitespace-nowrap text-center">
-                        <p className="text-mustard">
-                          Pending Booking : {data?.pending || 0}
-                        </p>
-                        <p className="text-red-500">
-                          Failed Booking : {data?.fail || 0}
-                        </p>
-                        <p className="text-green-500">
-                          Success Booking : {data?.success || 0}
-                        </p>
-                      </Table.Td>
-                      <Table.Td className="border whitespace-nowrap">
-                        <div className="flex justify-center items-center">
-                          <Lucide
-                            icon="Eye"
-                            className="w-8 h-8 stroke-2.5 text-mustard cursor-pointer"
-                            onClick={() => {
-                              setSelectedBatch(data?.booking_code);
-                              setShowForm(3);
-                            }}
-                          />
-                        </div>
-                      </Table.Td>
-                    </Table.Tr>
-                  ))}
-                </Table.Tbody>
-              </Table>
-            </div>
-          ) : isLoading ? (
-            <IsLoading />
-          ) : (
-            <p className="text-gray-400 text-center">No Data Found!</p>
-          )}
-
-          {bulkData?.length > 0 && (
-            <CommonPagination
-              totalpages={totalpages}
-              onPageChange={handlePagechange}
-              page={page}
-            />
-          )}
-        </div>
+        </>
       ) : (
         <Batchwiselist
           setShowForm={setShowForm}

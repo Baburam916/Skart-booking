@@ -11,11 +11,13 @@ import {
   get90DaysBeforeDate,
   useDebounce,
 } from "../../../utils";
-import { Box, Download, FileText } from "lucide-react";
+import { Box, Download, FileText, ListChecks, User } from "lucide-react";
 import CommonPagination from "../Pagination";
 import { Rto_listing_api } from "../../../AllServices/config.service";
 import { useFranchisee } from "../../../ContextProvider/FranchiseeContext";
 import IsLoading from "../../../components/isLoading/isLoading";
+import AOS from "aos";
+import "aos/dist/aos.css";
 
 const main = () => {
   const today = new Date().toISOString().split("T")[0];
@@ -106,179 +108,229 @@ const main = () => {
     getData();
   }, [fromDate, toDate, debouncedSearch, page]);
 
+  useEffect(() => {
+    AOS.init({
+      duration: 1000,
+      once: true,
+      offset: 100,
+    });
+  }, []);
   return (
-    <div className="w-full max-w-8xl  p-3 px-2 lg:p-6 lg:px-10 bg-white rounded-lg shadow-lg  mt-8 mb-16 z-[0] relative">
-      <div className="grid  sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4  xl:grid-cols-5  items-end gap-6 w-full">
-        <div className="w-full">
-          <h1 className="text-2xl font-bold ">R.T.O. List</h1>
-        </div>
-        <div className="w-full">
-          <FormLabel htmlFor="modal-form-5">
-            FROM DATE <span className="text-red-500">*</span>
-          </FormLabel>
-          <FormInput
-            id="modal-form-5"
-            type="date"
-            value={fromDate}
-            max={toDate}
-            onChange={(e) => setFromDate(e.target.value)}
-          />
-        </div>
-        <div className="w-full">
-          <FormLabel htmlFor="modal-form-5">
-            TO DATE <span className="text-red-500">*</span>
-          </FormLabel>
-          <FormInput
-            id="modal-form-5"
-            type="date"
-            value={toDate}
-            min={fromDate}
-            max={today}
-            onChange={(e) => setToDate(e.target.value)}
-          />
-        </div>
-
-        <FormInput
-          type="text"
-          placeholder="Enter AWB No."
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value.replace(/\s/g, ""));
-            setPage(1);
-          }}
-        />
-        <Button
-          className=" rounded-lg bg-green-500 hover:bg-green-600 text-white ml-4 p-2"
-          onClick={handleDownload}
-          disabled={downloadSpinner}
+    <>
+      <div className="w-full mt-2 mb-4">
+        <div
+          className="mt-1 w-full bg-white rounded-[10px]  border border-white"
+          data-aos="fade-up"
         >
-          DOWNLOAD{" "}
-          {downloadSpinner ? (
-            <LoadingIcon
-              icon="puff"
-              color="white"
-              className="w-5 h-5 ml-2 stroke-2.5 text-white"
-            />
-          ) : (
-            <Download className="ml-2" />
-          )}
-        </Button>
-      </div>
+          <div className=" w-full py-2  px-3 border-b border-white commonGradientBooking  rounded-t-[10px]">
+            <div className="block lg:flex items-center justify-between w-full z-[4]  relative">
+              <div>
+                <div className="flex items-center gap-2 mb-2 lg:mb-0">
+                  <i className=" w-[25px] h-[25px]  rounded-lg flex items-center justify-center bg-mustard">
+                    <ListChecks className="w-[17px]  text-[#fff] " />
+                  </i>
+                  <h4 className="text-[16px] font-medium text-white ">
+                    R.T.O. List
+                  </h4>
+                </div>
+              </div>
 
-      <div className="flex justify-center w-full my-4 border-t border-slate-200 dark:border-darkmode-400"></div>
-
-      <div className="">
-        {isLoading ? (
-          <IsLoading />
-        ) : bookingData?.length > 0 ? (
-          <>
-            <div className="overflow-x-auto">
-              <Table className="table table-text-small mb-0 border">
-                <Table.Thead
-                  variant="dark"
-                  className="thead-primary table-sorting bg-mustard"
-                >
-                  <Table.Tr className="text-center ">
-                    <Table.Th className="whitespace-nowrap border">
-                      SR.NO.
-                    </Table.Th>
-                    <Table.Th className="whitespace-nowrap border">
-                      R.T.O. AIRWAYBILL
-                    </Table.Th>
-                    <Table.Th className="whitespace-nowrap border">
-                      R.T.O DATE
-                    </Table.Th>
-                    <Table.Th className="whitespace-nowrap border">
-                      BOOKING AIRWAYBILL
-                    </Table.Th>
-                    <Table.Th className="whitespace-nowrap border">
-                      DISPATCH LABEL
-                    </Table.Th>
-                    <Table.Th className="whitespace-nowrap border">
-                      INVOICE PDF
-                    </Table.Th>
-                  </Table.Tr>
-                </Table.Thead>
-                <Table.Tbody>
-                  {bookingData?.map((item, index) => (
-                    <Table.Tr key={index} className={`text-left intro-x`}>
-                      <Table.Td className="border whitespace-nowrap text-right">
-                        {search ? index + 1 : (page - 1) * 20 + (index + 1)}.
-                      </Table.Td>
-                      <Table.Td className="border whitespace-nowrap">
-                        <p
-                          className="text-mustard font-bold cursor-pointer underline underline-offset-4 hover:no-underline"
-                          onClick={() => {
-                            if (item?.new_airwaybilno) {
-                              handleTrack(item?.new_airwaybilno);
-                            }
-                          }}
-                        >
-                          {item?.new_airwaybilno || "-"}
-                        </p>
-                      </Table.Td>
-                      <Table.Td className="border whitespace-nowrap">
-                        {formatDate(item?.created_date)}
-                      </Table.Td>
-                      <Table.Td className="border whitespace-nowrap text-right">
-                        <p
-                          className="text-mustard font-bold cursor-pointer underline underline-offset-4 hover:no-underline"
-                          onClick={() => {
-                            if (item?.airwaybilno) {
-                              handleTrack(item?.airwaybilno);
-                            }
-                          }}
-                        >
-                          {item?.airwaybilno || "-"}
-                        </p>
-                      </Table.Td>
-                      <Table.Td className="border whitespace-nowrap">
-                        <div className="flex justify-center">
-                          <Box
-                            className="stroke-2.5 text-mustard cursor-pointer"
-                            onClick={() =>
-                              downloadAttachment(
-                                item?.booked_data?.dispatch_url,
-                                item?.booked_data?.airwaybilno
-                              )
-                            }
-                          />
-                        </div>
-                      </Table.Td>
-                      <Table.Td className="border whitespace-nowrap">
-                        <div className="flex justify-center">
-                          <FileText
-                            className="stroke-2.5 text-mustard cursor-pointer"
-                            onClick={() =>
-                              downloadAttachment(
-                                item?.booked_data?.invoice_url,
-                                item?.booked_data?.airwaybilno
-                              )
-                            }
-                          />
-                        </div>
-                      </Table.Td>
-                    </Table.Tr>
-                  ))}
-                </Table.Tbody>
-              </Table>
+              <div className="flex items-center"></div>
             </div>
-            {totalpages > 1 && (
-              <CommonPagination
-                totalpages={totalpages}
-                onPageChange={handlePagechange}
-                page={page}
+          </div>
+
+          <div className="p-2 lg:p-3 bg-[#fff9ed] ">
+            <div
+              className="grid  grid-cols-12 items-end gap-2 w-full"
+              data-aos="fade-up"
+            >
+              <div className="col-span-12 lg:col-span-2">
+                <FormLabel htmlFor="modal-form-5" className="mb-0">
+                  FROM DATE <span className="text-red-500">*</span>
+                </FormLabel>
+                <FormInput
+                  id="modal-form-5"
+                  type="date"
+                  value={fromDate}
+                  max={toDate}
+                  onChange={(e) => setFromDate(e.target.value)}
+                />
+              </div>
+              <div className="col-span-12 lg:col-span-2">
+                <FormLabel htmlFor="modal-form-5" className="mb-0">
+                  TO DATE <span className="text-red-500">*</span>
+                </FormLabel>
+                <FormInput
+                  id="modal-form-5"
+                  type="date"
+                  value={toDate}
+                  min={fromDate}
+                  max={today}
+                  onChange={(e) => setToDate(e.target.value)}
+                />
+              </div>
+
+
+         <div className="col-span-12 lg:col-span-2">
+                <FormLabel htmlFor="modal-form-5" className="mb-0">
+               AWB No 
+                </FormLabel>
+              <FormInput
+                type="text"
+                placeholder="Enter AWB No."
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value.replace(/\s/g, ""));
+                  setPage(1);
+                }}
               />
-            )}
-          </>
-        ) : (
-          <>
-            {" "}
-            <p className="mt-4 text-gray-400 text-center">No Data Found!</p>
-          </>
-        )}
+  </div>
+
+                   <div className="col-span-12 lg:col-span-2">  <Button
+                className=" rounded-md bg-green-500 hover:bg-green-600 text-white border-none px-3 py-2"
+                onClick={handleDownload}
+                disabled={downloadSpinner}
+              >
+                DOWNLOAD{" "}
+                {downloadSpinner ? (
+                  <LoadingIcon
+                    icon="puff"
+                    color="white"
+                    className="w-5 h-5 ml-2 stroke-2.5 text-white"
+                  />
+                ) : (
+                  <Download className="ml-1 w-[14px] h-[14px]" />
+                )}
+              </Button>
+            </div></div>
+          </div>
+
+          <div className="p-2  lg:p-6">
+            <div className="w-full relative" data-aos="fade-up">
+              <div className="">
+                {isLoading ? (
+                  <IsLoading />
+                ) : bookingData?.length > 0 ? (
+                  <>
+                    <div className="overflow-x-auto">
+                      <Table className="table table-text-small mb-0 border">
+                        <Table.Thead
+                          variant="dark"
+                          className="thead-primary table-sorting bg-mustard"
+                        >
+                          <Table.Tr className="text-center ">
+                            <Table.Th className="whitespace-nowrap border">
+                              SR.NO.
+                            </Table.Th>
+                            <Table.Th className="whitespace-nowrap border">
+                              R.T.O. AIRWAYBILL
+                            </Table.Th>
+                            <Table.Th className="whitespace-nowrap border">
+                              R.T.O DATE
+                            </Table.Th>
+                            <Table.Th className="whitespace-nowrap border">
+                              BOOKING AIRWAYBILL
+                            </Table.Th>
+                            <Table.Th className="whitespace-nowrap border">
+                              DISPATCH LABEL
+                            </Table.Th>
+                            <Table.Th className="whitespace-nowrap border">
+                              INVOICE PDF
+                            </Table.Th>
+                          </Table.Tr>
+                        </Table.Thead>
+                        <Table.Tbody>
+                          {bookingData?.map((item, index) => (
+                            <Table.Tr
+                              key={index}
+                              className={`text-left intro-x`}
+                            >
+                              <Table.Td className="border whitespace-nowrap text-right">
+                                {search
+                                  ? index + 1
+                                  : (page - 1) * 20 + (index + 1)}
+                                .
+                              </Table.Td>
+                              <Table.Td className="border whitespace-nowrap">
+                                <p
+                                  className="text-mustard font-bold cursor-pointer underline underline-offset-4 hover:no-underline"
+                                  onClick={() => {
+                                    if (item?.new_airwaybilno) {
+                                      handleTrack(item?.new_airwaybilno);
+                                    }
+                                  }}
+                                >
+                                  {item?.new_airwaybilno || "-"}
+                                </p>
+                              </Table.Td>
+                              <Table.Td className="border whitespace-nowrap">
+                                {formatDate(item?.created_date)}
+                              </Table.Td>
+                              <Table.Td className="border whitespace-nowrap text-right">
+                                <p
+                                  className="text-mustard font-bold cursor-pointer underline underline-offset-4 hover:no-underline"
+                                  onClick={() => {
+                                    if (item?.airwaybilno) {
+                                      handleTrack(item?.airwaybilno);
+                                    }
+                                  }}
+                                >
+                                  {item?.airwaybilno || "-"}
+                                </p>
+                              </Table.Td>
+                              <Table.Td className="border whitespace-nowrap">
+                                <div className="flex justify-center">
+                                  <Box
+                                    className="stroke-2.5 text-mustard cursor-pointer"
+                                    onClick={() =>
+                                      downloadAttachment(
+                                        item?.booked_data?.dispatch_url,
+                                        item?.booked_data?.airwaybilno,
+                                      )
+                                    }
+                                  />
+                                </div>
+                              </Table.Td>
+                              <Table.Td className="border whitespace-nowrap">
+                                <div className="flex justify-center">
+                                  <FileText
+                                    className="stroke-2.5 text-mustard cursor-pointer"
+                                    onClick={() =>
+                                      downloadAttachment(
+                                        item?.booked_data?.invoice_url,
+                                        item?.booked_data?.airwaybilno,
+                                      )
+                                    }
+                                  />
+                                </div>
+                              </Table.Td>
+                            </Table.Tr>
+                          ))}
+                        </Table.Tbody>
+                      </Table>
+                    </div>
+                    {totalpages > 1 && (
+                      <CommonPagination
+                        totalpages={totalpages}
+                        onPageChange={handlePagechange}
+                        page={page}
+                      />
+                    )}
+                  </>
+                ) : (
+                  <>
+                    {" "}
+                    <p className="mt-4 text-gray-400 text-center">
+                      No Data Found!
+                    </p>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 

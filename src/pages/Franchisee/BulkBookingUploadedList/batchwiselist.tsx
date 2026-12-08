@@ -16,6 +16,7 @@ import { getBatchWiseListing } from "../../../AllServices/config.service";
 import CommonModal from "../../../components/CommonModal";
 import Table from "../../../base-components/Table";
 import IsLoading from "../../../components/isLoading/isLoading";
+import { User } from "lucide-react";
 
 const Batchwiselist = ({
   setShowForm,
@@ -183,8 +184,18 @@ const Batchwiselist = ({
 
   return (
     <>
+
+
+ <div className="w-full mt-2 mb-4">
+        <div className="mt-1 w-full bg-white rounded-[10px]  border border-white">
+          <div className=" w-full py-2  px-3 border-b border-white commonGradientBooking  rounded-t-[10px]">
+            <div className="block lg:flex items-center justify-between w-full z-[4]  relative">
+              <div>
+                <div className="flex items-center gap-2 mb-2 lg:mb-0">
+                 
+                 
       <div
-        className="p-2 my-2 cursor-pointer rounded-full shadow-lg mr-4 w-8 bg-white"
+        className="p-2  cursor-pointer rounded-full shadow-lg  w-8 bg-white"
         onClick={() => {
           setShowForm(2);
           prevListing();
@@ -192,15 +203,20 @@ const Batchwiselist = ({
       >
         <Lucide icon="ArrowLeft" className="w-4 h-4 stroke-2.5 text-mustard" />
       </div>
-      <div className="w-full max-w-8xl  p-3 px-2 lg:p-6 lg:px-10  bg-white rounded-lg shadow-lg  mt-8 mb-16  z-[0] relative">
-        <div className="w-full grid grid-cols-1 md:grid-cols-2 items-end gap-8">
-          <h1 className="text-2xl font-bold text-left lg:whitespace-nowrap">
-            BATCH No : {selectedBatch}
-          </h1>
+
+                  <h4 className="text-[16px] font-medium text-white ">
+                   BATCH No : {selectedBatch}
+                  </h4>
+                </div>
+              </div>
+
+              <div className="flex items-center">
+
+
           {bookingData?.length > 0 && (
             <div className="flex justify-end  w-full md:w-auto">
               <Button
-                className="bg-green-500 hover:bg-green-600 text-white  w-full md:w-auto"
+                className="bg-green-500 hover:bg-green-600 text-white  w-full border-none h-[35px]"
                 onClick={() => getData(true)}
                 disabled={downloadSpinner}
               >
@@ -209,7 +225,7 @@ const Batchwiselist = ({
                   <LoadingIcon
                     icon="puff"
                     color="white"
-                    className="w-5 h-5 ml-2 stroke-2.5 text-white"
+                    className="w-4 h-4 ml-2 stroke-2.5 text-white"
                   />
                 ) : (
                   <Lucide
@@ -220,9 +236,15 @@ const Batchwiselist = ({
               </Button>
             </div>
           )}
-        </div>
 
-        <div className="flex justify-center w-full my-4 border-t border-slate-200 dark:border-darkmode-400"></div>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-2  lg:p-6">
+	
+      <div className="w-full z-[0] relative">
+  
 
         {bookingData?.length > 0 ? (
           <div className="overflow-x-auto">
@@ -513,6 +535,28 @@ const Batchwiselist = ({
           />
         )}
       </div>
+		  </div>
+        </div>
+      </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     </>
   );
 };

@@ -11,6 +11,9 @@ import {
 import { Send, User, Package, Mail } from "lucide-react";
 import IsLoading from "../../../components/isLoading/isLoading";
 
+import AOS from "aos";
+import "aos/dist/aos.css";
+
 const options = [
   {
     id: "send-shipper-mail",
@@ -18,7 +21,8 @@ const options = [
     label: "Send mail to Shipper",
     sub: "Sender",
     icon: User,
-    description: "An automated email will be sent to the shipper upon successful creation of an import booking.",
+    description:
+      "An automated email will be sent to the shipper upon successful creation of an import booking.",
   },
   {
     id: "send-consignee-mail",
@@ -26,14 +30,18 @@ const options = [
     label: "Send mail to Consignee",
     sub: "Receiver",
     icon: User,
-    description: "An automated email will be sent to the consignee upon successful creation of an import booking.",
+    description:
+      "An automated email will be sent to the consignee upon successful creation of an import booking.",
   },
 ];
 
 const main = () => {
   const { showAlert } = useAlert();
   const { franchiseeId } = useFranchisee();
-  const [values, setValues] = useState({ sendShipperMail: 0, sendConsigneeMail: 0 });
+  const [values, setValues] = useState({
+    sendShipperMail: 0,
+    sendConsigneeMail: 0,
+  });
   const [isLoading, setIsLoading] = useState(false);
   const [updateSpinner, setUpdateSpinner] = useState(false);
 
@@ -50,7 +58,7 @@ const main = () => {
       } else {
         showAlert(
           res?.data?.message || res?.response?.data?.message || res?.message,
-          "error"
+          "error",
         );
       }
     } catch {
@@ -74,7 +82,7 @@ const main = () => {
       } else {
         showAlert(
           res?.data?.message || res?.response?.data?.message || res?.message,
-          "error"
+          "error",
         );
       }
     } catch {
@@ -92,87 +100,129 @@ const main = () => {
     fetchData();
   }, []);
 
+  useEffect(() => {
+    AOS.init({
+      duration: 1000,
+      once: true,
+      offset: 100,
+    });
+  }, []);
+
   return (
-    <div className="w-full max-w-8xl mx-auto mt-8  p-3 px-2 lg:p-6 lg:px-10 mb-16 bg-white rounded-lg shadow-lg z-[0] relative">
-      <div className="flex items-center gap-3 mb-1">
-        <Mail className="w-6 h-6 text-mustard stroke-2" />
-        <h1 className="text-2xl font-bold">Import Email</h1>
-      </div>
-      <p className="text-sm text-gray-400 mb-4 ml-9">
-        Configure which parties receive email notifications for shipments.
-      </p>
+    <>
+      <div className="w-full mt-2 mb-4">
+        <div
+          className="mt-1 w-full bg-white rounded-[10px]  border border-white"
+          data-aos="fade-up"
+        >
+          <div className=" w-full py-2  px-3 border-b border-white commonGradientBooking  rounded-t-[10px]">
+            <div className="block lg:flex items-center justify-between w-full z-[4]  relative">
+              <div>
+                <div className="flex items-center gap-2 mb-2 lg:mb-0">
+                  <i className=" w-[25px] h-[25px]  rounded-lg flex items-center justify-center bg-mustard">
+                    <Mail className="w-[17px]  text-[#fff] " />
+                  </i>
+                  <aside>
+                    {" "}
+                    <h4 className="text-[16px] font-medium text-white ">
+                      Import Email
+                    </h4>
+                    <p className="text-sm text-white">
+                      Configure which parties receive email notifications for
+                      shipments.
+                    </p>
+                  </aside>
+                </div>
+              </div>
 
-      <div className="flex justify-center w-full mb-6 border-t border-slate-200 dark:border-darkmode-400"></div>
+              <div className="flex items-center"></div>
+            </div>
+          </div>
 
-      {isLoading ? (
-        <IsLoading />
-      ) : (
-        <>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-            {options.map(({ id, key, label, sub, icon: Icon, description }) => {
-              const checked = !!values[key];
-              return (
-                <label
-                  key={id}
-                  htmlFor={id}
-                  className={`cursor-pointer rounded-xl border-2 p-2 lg:p-5 transition-all duration-200 flex gap-4 items-start ${
-                    checked
-                      ? "border-mustard bg-amber-50 shadow-md"
-                      : "border-gray-200 bg-gray-50 hover:border-gray-300"
-                  }`}
-                >
-                  <div
-                    className={`mt-0.5 flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
-                      checked ? "bg-mustard text-white" : "bg-gray-200 text-gray-500"
-                    }`}
-                  >
-                    <Icon className="w-5 h-5" />
+          <div className="p-2  lg:p-6">
+            <div className="w-full relative">
+              {isLoading ? (
+                <IsLoading />
+              ) : (
+                <>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                    {options.map(
+                      ({ id, key, label, sub, icon: Icon, description }) => {
+                        const checked = !!values[key];
+                        return (
+                          <label
+                          
+                            key={id}
+                            htmlFor={id}
+                            className={`cursor-pointer rounded-xl border-2 p-2 lg:p-5 transition-all duration-200 flex gap-4 items-start ${
+                              checked
+                                ? "border-mustard bg-amber-50 shadow-md"
+                                : "border-gray-200 bg-gray-50 hover:border-gray-300"
+                            }`}
+                          >
+                            <div
+                              className={`mt-0.5 flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
+                                checked
+                                  ? "bg-mustard text-white"
+                                  : "bg-gray-200 text-gray-500"
+                              }`}
+                            >
+                              <Icon className="w-5 h-5" />
+                            </div>
+
+                            <div className="flex-1">
+                              <div className="flex items-center justify-between">
+                                <div>
+                                  <p className="font-semibold text-gray-800 leading-tight">
+                                    {label}
+                                  </p>
+                                  <p className="text-xs text-gray-400 mt-0.5">
+                                    {sub}
+                                  </p>
+                                </div>
+                                <FormCheck>
+                                  <FormCheck.Input
+                                    id={id}
+                                    type="checkbox"
+                                    checked={checked}
+                                    onChange={() => toggle(key)}
+                                    className="w-4 h-4 accent-mustard cursor-pointer"
+                                  />
+                                </FormCheck>
+                              </div>
+                              <p className="text-sm text-gray-500 mt-2">
+                                {description}
+                              </p>
+                            </div>
+                          </label>
+                        );
+                      },
+                    )}
                   </div>
 
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="font-semibold text-gray-800 leading-tight">
-                          {label}
-                        </p>
-                        <p className="text-xs text-gray-400 mt-0.5">{sub}</p>
-                      </div>
-                      <FormCheck>
-                        <FormCheck.Input
-                          id={id}
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => toggle(key)}
-                          className="w-4 h-4 accent-mustard cursor-pointer"
+                  <div className="flex justify-end" data-aos="fade-up">
+                    <Button
+                      className="bg-mustard text-white px-6 border-none"
+                      onClick={handleUpdate}
+                      disabled={updateSpinner}
+                    >
+                      UPDATE
+                      {updateSpinner && (
+                        <LoadingIcon
+                          icon="puff"
+                          color="white"
+                          className="w-5 h-5 ml-2 stroke-2.5 text-white"
                         />
-                      </FormCheck>
-                    </div>
-                    <p className="text-sm text-gray-500 mt-2">{description}</p>
+                      )}
+                    </Button>
                   </div>
-                </label>
-              );
-            })}
-          </div>
-
-          <div className="flex justify-end">
-            <Button
-              className="bg-mustard text-white px-6"
-              onClick={handleUpdate}
-              disabled={updateSpinner}
-            >
-              UPDATE
-              {updateSpinner && (
-                <LoadingIcon
-                  icon="puff"
-                  color="white"
-                  className="w-5 h-5 ml-2 stroke-2.5 text-white"
-                />
+                </>
               )}
-            </Button>
+            </div>
           </div>
-        </>
-      )}
-    </div>
+        </div>
+      </div>
+    </>
   );
 };
 

@@ -21,6 +21,10 @@ import LoadingGif from "../../../assets/images/icons/loading.gif";
 import ErrorGif from "../../../assets/images/icons/error.gif";
 import OdaFinder from "./odaFinder";
 import { indianFormat } from "../../../utils";
+
+import AOS from "aos";
+import "aos/dist/aos.css";
+
 import {
   Map,
   MapPin,
@@ -599,12 +603,21 @@ const main = () => {
     getCurrencyApi().then((res) => setCurrencyData(res?.data?.data || []));
   }, []);
 
+
+useEffect(() => {
+  AOS.init({
+    duration: 1000,
+    once: true,
+    offset: 100,
+  });
+}, []);
+
   return (
     <>
       {toggleUI ? (
         <OdaFinder setToggleUI={setToggleUI} setActiveTab={setActiveTab} />
       ) : (
-        <div className="w-full mt-5">
+        <div className="w-full mt-5" data-aos="fade-up">
           <div className="h-auto grid grid-cols-12 gap-2 pb-8 mb-8">
             <Disclosure as="div" className=" col-span-12 lg:col-span-6">
               {({ open }) => (

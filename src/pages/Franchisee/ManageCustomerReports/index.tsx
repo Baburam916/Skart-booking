@@ -8,16 +8,15 @@ import {
 } from "../../../AllServices/config.service";
 import { useAlert } from "../../../ContextProvider/AlertContext";
 import CommonPagination from "../Pagination";
-import {
-  convertJSONtoCSV,
-  getCurrentDate,
-  indianFormat,
-} from "../../../utils";
+import { convertJSONtoCSV, getCurrentDate, indianFormat } from "../../../utils";
 import LoadingIcon from "../../../base-components/LoadingIcon";
 import Button from "../../../base-components/Button";
 import { useFranchisee } from "../../../ContextProvider/FranchiseeContext";
 import Lucide from "../../../base-components/Lucide";
 import IsLoading from "../../../components/isLoading/isLoading";
+import { User } from "lucide-react";
+import AOS from "aos";
+import "aos/dist/aos.css";
 
 const Index: React.FC = () => {
   const { franchiseeId, currencyId, isOverseas } = useFranchisee();
@@ -36,7 +35,7 @@ const Index: React.FC = () => {
     const day = String(date.getDate()).padStart(2, "0");
     return `${year}-${month}-${day}`;
   };
-  
+
   const today = new Date();
   const lastMonth = new Date(today);
   lastMonth.setMonth(today.getMonth() - 1);
@@ -44,7 +43,6 @@ const Index: React.FC = () => {
   const [fromDate, setFromDate] = useState(formatDate(lastMonth));
   const [toDate, setToDate] = useState(formatDate(today));
   const [exportSpinner, setExportSpinner] = useState(false);
-
 
   const handlePagechange = (e: number) => {
     setPage(e);
@@ -61,7 +59,7 @@ const Index: React.FC = () => {
           fromDate,
           toDate,
           page - 1,
-          20
+          20,
         );
 
         if (response?.status == 200) {
@@ -75,14 +73,15 @@ const Index: React.FC = () => {
         } else if (response?.response?.data?.status == 500) {
           setReportData([]);
           showAlert(response?.response?.data?.message, "error");
-        } else if (response?.status == 204) showAlert("No Data Found!", "warning")
-         else {
+        } else if (response?.status == 204)
+          showAlert("No Data Found!", "warning");
+        else {
           setReportData([]);
           showAlert(
             response?.data?.message ||
               response?.response?.data?.message ||
               response?.message,
-            "error"
+            "error",
           );
         }
       } catch (error) {
@@ -108,16 +107,16 @@ const Index: React.FC = () => {
       return;
     }
     return data?.map((data: any, index: number) => ({
-      "S.No.": index +1,
+      "S.No.": index + 1,
       "First Name": data?.shipper_name,
       "Email Id": data?.email_id,
       "Contact No": data?.mobile_no,
-      "City": data?.city_name,
-      "State": data?.state,
-      "Pincode": data?.pincode,
+      City: data?.city_name,
+      State: data?.state,
+      Pincode: data?.pincode,
       "Bookings(No)": data?.booked_count,
-      "Bookings Amount": data?.booked_value
-    }))
+      "Bookings Amount": data?.booked_value,
+    }));
   };
 
   const downloadData = async () => {
@@ -133,15 +132,15 @@ const Index: React.FC = () => {
       setExportSpinner(true);
       const res = await downloadCustomerReport(
         "booking",
-          franchiseeId,
-          fromDate,
-          toDate,
+        franchiseeId,
+        fromDate,
+        toDate,
       );
       if (res?.status == 200) {
         if (res?.data?.data?.length > 0) {
           convertJSONtoCSV(
             formatData(res?.data?.data || []),
-            `customer_report.csv`
+            `customer_report.csv`,
           );
         } else {
           showAlert("No Data Found", "warning");
@@ -149,7 +148,7 @@ const Index: React.FC = () => {
       } else {
         showAlert(
           res?.data?.message || res?.response?.data?.message || res?.message,
-          "warning"
+          "warning",
         );
       }
     } catch (error) {
@@ -166,161 +165,213 @@ const Index: React.FC = () => {
   }, [page]);
 
   useEffect(() => {
-    getData()
-  }, [])
+    getData();
+  }, []);
+
+  useEffect(() => {
+    AOS.init({
+      duration: 1000,
+      once: true,
+      offset: 100,
+    });
+  }, []);
   return (
-    <div className="w-full max-w-8xl mx-auto p-3 px-2 lg:p-6 lg:px-10 mt-2  lg:mt-8  bg-white rounded-lg shadow-lg z-[0] relative">
-      <div className="grid  sm:grid-cols-1 md:grid-cols-3 lg:grid-cols-4  xl:grid-cols-5  items-end gap-2 lg:gap-8 w-full">
-        <div className="w-full">
-          <h1 className="text-2xl font-bold ">Customer Report </h1>
-        </div>
-        <div className="w-full">
-          <FormLabel htmlFor="modal-form-5">
-            START DATE <span className="text-red-500">*</span>
-          </FormLabel>
-          <FormInput
-            id="modal-form-5"
-            type="date"
-            value={fromDate}
-            max={toDate}
-            onChange={(e) => setFromDate(e.target.value)}
-          />
-        </div>{" "}
-        <div className="w-full">
-          <FormLabel htmlFor="modal-form-5">
-            END DATE <span className="text-red-500">*</span>
-          </FormLabel>
-          <FormInput
-            id="modal-form-5"
-            type="date"
-            value={toDate}
-            min={fromDate}
-            disabled={!fromDate}
-            max={getCurrentDate()}
-            onChange={(e) => setToDate(e.target.value)}
-          />
-        </div>
-        <div className="flex w-full items-end">
-          <Button
-            rounded
-            className="w-full  bg-mustard text-white  rounded-md"
-            disabled={isLoading || (!fromDate && !toDate)}
-            onClick={getData}
-          >
-            SUBMIT
-            {isLoading && (
-              <LoadingIcon
-                icon="puff"
-                color="white"
-                className="w-5 h-5 ml-2 stroke-2.5 text-white"
-              />
-            )}
-          </Button>
-        </div>
-        <div className="w-full">
-          <Button
-            className="w-full  bg-green-500 text-white"
-            disabled={ (reportData?.length < 1) || exportSpinner || (!fromDate && !toDate)}
-            onClick={downloadData}
-          >
-            <Lucide
-              icon="Download"
-              className="w-4 h-4 mr-2 text-white stroke-2.5"
-            />{" "}
-            Export CSV
-            {exportSpinner && (
-              <LoadingIcon
-                icon="puff"
-                color="white"
-                className="w-5 h-5 ml-2 stroke-2.5 text-white"
-              />
-             )} 
-          </Button>
+    <>
+      <div className="w-full mt-2 mb-4">
+        <div
+          className="mt-1 w-full bg-white rounded-[10px]  border border-white"
+          data-aos="fade-up"
+        >
+          <div className=" w-full py-2  px-3 border-b border-white commonGradientBooking  rounded-t-[10px]">
+            <div className="block lg:flex items-center justify-between w-full z-[4]  relative">
+              <div>
+                <div className="flex items-center gap-2 mb-2 lg:mb-0">
+                  <i className=" w-[25px] h-[25px]  rounded-lg flex items-center justify-center bg-mustard">
+                    <User className="w-[17px]  text-[#fff] " />
+                  </i>
+                  <h4 className="text-[16px] font-medium text-white ">
+                    Customer Report CDG
+                  </h4>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-2 lg:p-3 bg-[#fff9ed]  w-full" data-aos="fade-up">
+            <div className="grid  grid-cols-12 gap-2 w-full items-end">
+              <div className="col-span-12 lg:col-span-3">
+                <FormLabel htmlFor="modal-form-5" className="mb-0">
+                  START DATE <span className="text-red-500">*</span>
+                </FormLabel>
+                <FormInput
+                  id="modal-form-5"
+                  type="date"
+                  value={fromDate}
+                  max={toDate}
+                  onChange={(e) => setFromDate(e.target.value)}
+                />
+              </div>{" "}
+              <div className="col-span-12 lg:col-span-3">
+                <FormLabel htmlFor="modal-form-5" className="mb-0">
+                  END DATE <span className="text-red-500">*</span>
+                </FormLabel>
+                <FormInput
+                  id="modal-form-5"
+                  type="date"
+                  value={toDate}
+                  min={fromDate}
+                  disabled={!fromDate}
+                  max={getCurrentDate()}
+                  onChange={(e) => setToDate(e.target.value)}
+                />
+              </div>
+              <div className="col-span-12 lg:col-span-3">
+                <div className="flex w-full gap-2">
+                  <div className="flex ">
+                    <Button
+                      rounded
+                      className="px-3 py-2 bg-mustard text-white  rounded-md border-none"
+                      disabled={isLoading || (!fromDate && !toDate)}
+                      onClick={getData}
+                    >
+                      SUBMIT
+                      {isLoading && (
+                        <LoadingIcon
+                          icon="puff"
+                          color="white"
+                          className="w-5 h-5 ml-2 stroke-2.5 text-white"
+                        />
+                      )}
+                    </Button>
+                  </div>
+                  <div className="">
+                    <Button
+                      className="px-3 py-2 bg-green-500 text-white  border-none"
+                      disabled={
+                        reportData?.length < 1 ||
+                        exportSpinner ||
+                        (!fromDate && !toDate)
+                      }
+                      onClick={downloadData}
+                    >
+                      <Lucide
+                        icon="Download"
+                        className="w-4 h-4 mr-2 text-white stroke-2.5"
+                      />{" "}
+                      Export CSV
+                      {exportSpinner && (
+                        <LoadingIcon
+                          icon="puff"
+                          color="white"
+                          className="w-5 h-5 ml-2 stroke-2.5 text-white"
+                        />
+                      )}
+                    </Button>
+                  </div>
+                </div>
+              </div>{" "}
+            </div>{" "}
+          </div>
+
+          <div className="p-2  lg:p-6">
+            <div className="w-full  relative" data-aos="fade-up">
+              {reportData?.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <Table className="table table-text-small mb-0 border">
+                    <Table.Thead className="thead-primary table-sorting bg-mustard">
+                      <Table.Tr className="text-center text-white">
+                        <Table.Th className="whitespace-nowrap border">
+                          SR.NO.
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          FIRST NAME
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          EMAIL ID
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          CONTACT NO
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          CITY
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          STATE
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          PINCODE
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          BOOKINGS(NO)
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          BOOKINGS{" "}
+                          {isOverseas && currencyId
+                            ? `(${
+                                (
+                                  currencyData?.find(
+                                    (item) => item?.id == currencyId,
+                                  ) ??
+                                  currencyData?.find((item) => item?.id == 24)
+                                )?.symbol || " "
+                              })`
+                            : "(₹)"}
+                        </Table.Th>
+                      </Table.Tr>
+                    </Table.Thead>
+                    <Table.Tbody>
+                      {reportData?.map((data, index) => (
+                        <Table.Tr key={index} className={`text-left intro-x `}>
+                          <Table.Td className="border text-right">
+                            {(page - 1) * 20 + (index + 1)}.
+                          </Table.Td>
+                          <Table.Td className="border">
+                            {data?.shipper_name}
+                          </Table.Td>
+                          <Table.Td className="border">
+                            {data?.email_id}
+                          </Table.Td>
+                          <Table.Td className="border text-right">
+                            {data?.mobile_no}
+                          </Table.Td>
+                          <Table.Td className="border">
+                            {data?.city_name}
+                          </Table.Td>
+                          <Table.Td className="border">{data?.state}</Table.Td>
+                          <Table.Td className="border text-right">
+                            {data?.pincode}
+                          </Table.Td>
+                          <Table.Td className="border text-right">
+                            {data?.booked_count}
+                          </Table.Td>
+                          <Table.Td className="border text-right">
+                            {indianFormat(data?.booked_value)}
+                          </Table.Td>
+                        </Table.Tr>
+                      ))}
+                    </Table.Tbody>
+                  </Table>
+                </div>
+              ) : isLoading ? (
+                <IsLoading />
+              ) : (
+                <p className="text-gray-400 text-center">No Data Found!</p>
+              )}
+
+              {/* BEGIN: Pagination */}
+              {reportData?.length > 0 && (
+                <CommonPagination
+                  totalpages={totalpages}
+                  onPageChange={handlePagechange}
+                  page={page}
+                />
+              )}
+              {/* END: Pagination */}
+            </div>
+          </div>
         </div>
       </div>
-
-      <div className="flex justify-center w-full my-4 border-t border-slate-200 dark:border-darkmode-400"></div>
-
-      {reportData?.length > 0 ? (
-        <div className="overflow-x-auto">
-          <Table className="table table-text-small mb-0 border">
-            <Table.Thead className="thead-primary table-sorting bg-mustard">
-              <Table.Tr className="text-center text-white">
-                <Table.Th className="whitespace-nowrap border">SR.NO.</Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  FIRST NAME
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  EMAIL ID
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  CONTACT NO
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">CITY</Table.Th>
-                <Table.Th className="whitespace-nowrap border">STATE</Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  PINCODE
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  BOOKINGS(NO)
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  BOOKINGS{" "}
-                  {isOverseas && currencyId
-                    ? `(${
-                        (
-                          currencyData?.find(
-                            (item) => item?.id == currencyId
-                          ) ?? currencyData?.find((item) => item?.id == 24)
-                        )?.symbol || " "
-                      })`
-                    : "(₹)"}
-                </Table.Th>
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {reportData?.map((data, index) => (
-                <Table.Tr key={index} className={`text-left intro-x `}>
-                  <Table.Td className="border text-right">
-                    {(page - 1) * 20 + (index + 1)}.
-                  </Table.Td>
-                  <Table.Td className="border">{data?.shipper_name}</Table.Td>
-                  <Table.Td className="border">{data?.email_id}</Table.Td>
-                  <Table.Td className="border text-right">
-                    {data?.mobile_no}
-                  </Table.Td>
-                  <Table.Td className="border">{data?.city_name}</Table.Td>
-                  <Table.Td className="border">{data?.state}</Table.Td>
-                  <Table.Td className="border text-right">
-                    {data?.pincode}
-                  </Table.Td>
-                  <Table.Td className="border text-right">
-                    {data?.booked_count}
-                  </Table.Td>
-                  <Table.Td className="border text-right">
-                    {indianFormat(data?.booked_value)}
-                  </Table.Td>
-                </Table.Tr>
-              ))}
-            </Table.Tbody>
-          </Table>
-        </div>
-      ) : isLoading ? (
-        <IsLoading />
-      ) : (
-        <p className="text-gray-400 text-center">No Data Found!</p>
-      )}
-
-      {/* BEGIN: Pagination */}
-      {reportData?.length > 0 && (
-        <CommonPagination
-          totalpages={totalpages}
-          onPageChange={handlePagechange}
-          page={page}
-        />
-      )}
-      {/* END: Pagination */}
-    </div>
+    </>
   );
 };
 

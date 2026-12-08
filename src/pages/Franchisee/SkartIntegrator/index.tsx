@@ -8,7 +8,10 @@ import {
 } from "../../../AllServices/config.service";
 import { useAlert } from "../../../ContextProvider/AlertContext";
 import LoadingIcon from "../../../base-components/LoadingIcon";
-import { Truck, Plane, Settings, Save } from "lucide-react";
+import { Truck, Plane, Settings, Save, User, FileCog } from "lucide-react";
+
+import AOS from "aos";
+import "aos/dist/aos.css";
 
 import kgs from "../../../assets/images/kgs.png";
 
@@ -20,7 +23,13 @@ type RadioPillProps = {
   icon: React.ReactNode;
 };
 
-const RadioPill = ({ value, checked, onChange, label, icon }: RadioPillProps) => (
+const RadioPill = ({
+  value,
+  checked,
+  onChange,
+  label,
+  icon,
+}: RadioPillProps) => (
   <button
     type="button"
     onClick={() => onChange(value)}
@@ -30,14 +39,18 @@ const RadioPill = ({ value, checked, onChange, label, icon }: RadioPillProps) =>
         : "bg-white border-slate-200 text-slate-400 hover:border-amber-300"
     }`}
   >
-    <span className={checked ? "text-[#fdc04b]" : "text-slate-400"}>{icon}</span>
+    <span className={checked ? "text-[#fdc04b]" : "text-slate-400"}>
+      {icon}
+    </span>
     <span>{label}</span>
     <span
       className={`ml-1 w-4 h-4 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
         checked ? "border-[#fdc04b]" : "border-slate-300"
       }`}
     >
-      {checked && <span className="w-2 h-2 rounded-full bg-[#fdc04b] inline-block" />}
+      {checked && (
+        <span className="w-2 h-2 rounded-full bg-[#fdc04b] inline-block" />
+      )}
     </span>
   </button>
 );
@@ -106,9 +119,7 @@ const index = () => {
         getData();
       } else {
         showAlert(
-          res?.data?.message ||
-            res?.response?.data?.message ||
-            res?.message,
+          res?.data?.message || res?.response?.data?.message || res?.message,
           "error",
         );
       }
@@ -160,172 +171,239 @@ const index = () => {
   const isDisabled =
     !confirm || spinner || (!courierChanged && !commercialChanged);
 
+  useEffect(() => {
+    AOS.init({
+      duration: 1000,
+      once: true,
+      offset: 100,
+    });
+  }, []);
   return (
-    <div className="lg:w-[860px] m-auto w-full">
+    <>
+      <div className="lg:w-[860px] m-auto w-full mt-4" data-aos="fade-up">
+        <div className="w-full mt-2 mb-4">
+          <div className="mt-1 w-full bg-white rounded-[10px]  border border-white">
+            <div className=" w-full py-3  px-3 border-b border-white commonGradientBooking  rounded-t-[10px]">
+              <div className="block lg:flex items-center justify-between w-full z-[4]  relative">
+                <div>
+                  <div className="flex items-center gap-2 mb-2 lg:mb-0">
+                    <i className=" w-[25px] h-[25px]  rounded-lg flex items-center justify-center bg-mustard">
+                      <FileCog className="w-[17px]  text-[#fff] " />
+                    </i>
+                    <h4 className="text-[16px] font-medium text-white ">
+                      {" "}
+                      integrator
+                    </h4>
+                  </div>
+                </div>
 
-<div className="w-full text-center text-[20px] lg:text-[24px] font-medium uppercase mt-8 lg:mb-4 mb-2" >integrator</div>
-
-      <div className="p-2 lg:p-6 w-full bg-white rounded-2xl shadow-lg overflow-hidden">
-        {/* Two-column section */}
-        <div className="flex flex-col gap-5 lg:flex-row mb-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
-          {/* Courier */}
-          <div className="flex-1  border border-[#fff3e5] rounded-[12px]">
-            {/* Card header */}
-
-            <div className="flex items-center gap-3 p-3 bg-[#fff9ed] rounded-t-xl border-b border-[#fff3e5]">
-              <div className="w-11 h-11 rounded-xl bg-[#ffebc5] flex items-center justify-center flex-shrink-0">
-                <Truck className="w-6 h-6 text-[#e9ac36]" />
-              </div>
-              <div>
-                <p className="text-base font-bold text-[#3a3a3a] leading-tight">Courier</p>
-                <p className="text-xs text-[#fdc04b] font-medium">Chargeable weight</p>
-              </div>
-            </div>
-   <div className="p-4">
-            {/* Weight settings */}
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-3">
-              Chargeable Weight Settings
-            </p>
-            <div className="flex flex-wrap gap-2 mb-6">
-              <RadioPill
-                value="1"
-                checked={vendor === "1"}
-                onChange={setVendor}
-                label="sKart Express"
-                icon={<Truck className="w-4 h-4" />}
-              />
-              <RadioPill
-                value="2"
-                checked={vendor === "2"}
-                onChange={setVendor}
-                label="Integrator"
-                icon={<Settings className="w-4 h-4" />}
-              />
-            </div>
-
-            {/* Threshold */}
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-2">
-              Threshold Limit (Kgs)
-            </p>
-         
-                     <div className="relative w-full border border-[#E5E7EB] rounded-[8px] flex ">
-                              
-                              <i className="border-r border-[#E4E4E4] bg-[#FBFBFB] w-[45px] h-[38px] flex items-center justify-center rounded-l-[7px]">
-                               <img src={kgs} className="w-[24px] opacity-50" alt=""/></i>
-                              <div className="w-full">
-            <FormSelect
-          className="border-0 rounded-r-[9px] rounded-l-[0px] shadow-none outline-none border-none focus:outline-none focus:ring-0 focus:border-none h-[38px]"
-              aria-label="Courier threshold limit"
-              value={Threshold}
-              onChange={(e) => setThreshold(e.target.value.replace(/[^0-9.]/g, ""))}
-            >
-              <option value="">Select Limit</option>
-              <option value="1.00">1</option>
-              <option value="2.00">2</option>
-              <option value="3.00">3</option>
-            </FormSelect>
-          </div>   </div>
-</div>   </div>   
-          {/* Commercial */}
-          <div className="flex-1  !border !border-[#fff3e5] rounded-[12px]">
-            {/* Card header */}
-            <div className="flex items-center gap-3 border-b border-[#fff3e5]  p-3 bg-[#fff9ed] rounded-t-xl">
-              <div className="w-11 h-11 rounded-xl bg-[#ffebc5] flex items-center justify-center flex-shrink-0">
-                <Plane className="w-6 h-6 text-[#e9ac36]" />
-              </div>
-              <div>
-                <p className="text-base font-bold text-[#3a3a3a]  leading-tight">Commercial</p>
-                <p className="text-xs text-[#fdc04b] font-medium">Chargeable weight</p>
+                <div className="flex items-center"></div>
               </div>
             </div>
 
-<div className="p-4">
-            {/* Weight settings */}
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-3">
-              Chargeable Weight Settings
-            </p>
-            <div className="flex flex-wrap gap-2 mb-6">
-              <RadioPill
-                value="1"
-                checked={vendor2 === "1"}
-                onChange={setVendor2}
-                label="sKart Express"
-                icon={<Truck className="w-4 h-4" />}
-              />
-              <RadioPill
-                value="2"
-                checked={vendor2 === "2"}
-                onChange={setVendor2}
-                label="Integrator"
-                icon={<Settings className="w-4 h-4" />}
-              />
+            <div className="p-2  lg:p-6">
+              <div className="w-full overflow-hidden">
+                {/* Two-column section */}
+                <div
+                  className="flex flex-col gap-5 lg:flex-row mb-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-100"
+                  data-aos="fade-up"
+                >
+                  {/* Courier */}
+                  <div className="flex-1  border border-[#fff3e5] rounded-[12px]">
+                    {/* Card header */}
+                    <div className="flex items-center gap-3 p-3 bg-[#fff9ed] rounded-t-xl border-b border-[#fff3e5]">
+                      <div className="w-11 h-11 rounded-xl bg-[#ffebc5] flex items-center justify-center flex-shrink-0">
+                        <Truck className="w-6 h-6 text-[#e9ac36]" />
+                      </div>
+                      <div>
+                        <p className="text-base font-bold text-[#3a3a3a] leading-tight">
+                          Courier
+                        </p>
+                        <p className="text-xs text-[#fdc04b] font-medium">
+                          Chargeable weight
+                        </p>
+                      </div>
+                    </div>
+                    <div className="p-4">
+                      {/* Weight settings */}
+                      <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-3">
+                        Chargeable Weight Settings
+                      </p>
+                      <div className="flex flex-wrap gap-2 mb-6">
+                        <RadioPill
+                          value="1"
+                          checked={vendor === "1"}
+                          onChange={setVendor}
+                          label="sKart Express"
+                          icon={<Truck className="w-4 h-4" />}
+                        />
+                        <RadioPill
+                          value="2"
+                          checked={vendor === "2"}
+                          onChange={setVendor}
+                          label="Integrator"
+                          icon={<Settings className="w-4 h-4" />}
+                        />
+                      </div>
+
+                      {/* Threshold */}
+                      <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-2">
+                        Threshold Limit (Kgs)
+                      </p>
+
+                      <div className="relative w-full border border-[#E5E7EB] rounded-[8px] flex ">
+                        <i className="border-r border-[#E4E4E4] bg-[#FBFBFB] w-[45px] h-[38px] flex items-center justify-center rounded-l-[7px]">
+                          <img
+                            src={kgs}
+                            className="w-[24px] opacity-50"
+                            alt=""
+                          />
+                        </i>
+                        <div className="w-full">
+                          <FormSelect
+                            className="border-0 rounded-r-[9px] rounded-l-[0px] shadow-none outline-none border-none focus:outline-none focus:ring-0 focus:border-none h-[38px]"
+                            aria-label="Courier threshold limit"
+                            value={Threshold}
+                            onChange={(e) =>
+                              setThreshold(
+                                e.target.value.replace(/[^0-9.]/g, ""),
+                              )
+                            }
+                          >
+                            <option value="">Select Limit</option>
+                            <option value="1.00">1</option>
+                            <option value="2.00">2</option>
+                            <option value="3.00">3</option>
+                          </FormSelect>
+                        </div>{" "}
+                      </div>
+                    </div>{" "}
+                  </div>
+                  {/* Commercial */}
+                  <div className="flex-1  !border !border-[#fff3e5] rounded-[12px]">
+                    {/* Card header */}
+                    <div className="flex items-center gap-3 border-b border-[#fff3e5]  p-3 bg-[#fff9ed] rounded-t-xl">
+                      <div className="w-11 h-11 rounded-xl bg-[#ffebc5] flex items-center justify-center flex-shrink-0">
+                        <Plane className="w-6 h-6 text-[#e9ac36]" />
+                      </div>
+                      <div>
+                        <p className="text-base font-bold text-[#3a3a3a]  leading-tight">
+                          Commercial
+                        </p>
+                        <p className="text-xs text-[#fdc04b] font-medium">
+                          Chargeable weight
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="p-4">
+                      {/* Weight settings */}
+                      <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-3">
+                        Chargeable Weight Settings
+                      </p>
+                      <div className="flex flex-wrap gap-2 mb-6">
+                        <RadioPill
+                          value="1"
+                          checked={vendor2 === "1"}
+                          onChange={setVendor2}
+                          label="sKart Express"
+                          icon={<Truck className="w-4 h-4" />}
+                        />
+                        <RadioPill
+                          value="2"
+                          checked={vendor2 === "2"}
+                          onChange={setVendor2}
+                          label="Integrator"
+                          icon={<Settings className="w-4 h-4" />}
+                        />
+                      </div>
+
+                      {/* Threshold */}
+                      <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-2">
+                        Threshold Limit (Kgs)
+                      </p>
+
+                      <div className="relative w-full border border-[#E5E7EB] rounded-[8px] flex ">
+                        <i className="border-r border-[#E4E4E4] bg-[#FBFBFB] w-[45px] h-[38px] flex items-center justify-center rounded-l-[7px]">
+                          <img
+                            src={kgs}
+                            className="w-[24px] opacity-50"
+                            alt=""
+                          />
+                        </i>
+                        <div className="w-full">
+                          <FormSelect
+                            className="border-0 rounded-r-[9px] rounded-l-[0px] shadow-none outline-none border-none focus:outline-none focus:ring-0 focus:border-none h-[38px]"
+                            aria-label="Commercial threshold limit"
+                            value={Threshold2}
+                            onChange={(e) =>
+                              setThreshold2(
+                                e.target.value.replace(/[^0-9.]/g, ""),
+                              )
+                            }
+                          >
+                            <option value="">Select Limit</option>
+                            <option value="1.00">1</option>
+                            <option value="2.00">2</option>
+                            <option value="3.00">3</option>
+                          </FormSelect>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Footer: Terms & Conditions + Update button */}
+                <div
+                  className="flex flex-col sm:flex-row items-center justify-between gap-4 px-0 pt-5 pb-2 border-t border-slate-100"
+                  data-aos="fade-up"
+                >
+                  <label className="flex items-center gap-2 text-sm text-slate-600 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      className="w-4 h-4 rounded accent-amber-500 cursor-pointer"
+                      checked={confirm}
+                      disabled={spinner}
+                      onChange={(e) => setConfirm(e.target.checked)}
+                    />
+                    I agree to the{" "}
+                    <Link
+                      className="text-[#fdc04b] font-semibold hover:underline"
+                      to=""
+                      target="_blank"
+                    >
+                      Terms and Conditions
+                    </Link>
+                  </label>
+
+                  <button
+                    type="button"
+                    onClick={handleUpdateAll}
+                    disabled={isDisabled}
+                    className={`flex items-center gap-2 px-6 py-2.5 rounded-lg text-sm font-semibold transition-all ${
+                      isDisabled
+                        ? "bg-[#fdc04b] text-white cursor-not-allowed"
+                        : "bg-[#fdc04b] hover:bg-amber-500 text-white cursor-pointer"
+                    }`}
+                  >
+                    {spinner ? (
+                      <LoadingIcon
+                        icon="puff"
+                        color="white"
+                        className="w-4 h-4 stroke-2.5"
+                      />
+                    ) : (
+                      <Save className="w-4 h-4" />
+                    )}
+                    Update settings
+                  </button>
+                </div>
+              </div>
             </div>
-
-            {/* Threshold */}
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-2">
-              Threshold Limit (Kgs)
-            </p>
-
-                     <div className="relative w-full border border-[#E5E7EB] rounded-[8px] flex ">
-                              
-                              <i className="border-r border-[#E4E4E4] bg-[#FBFBFB] w-[45px] h-[38px] flex items-center justify-center rounded-l-[7px]">
-                               <img src={kgs} className="w-[24px] opacity-50" alt=""/></i>
-                              <div className="w-full">
-
-            <FormSelect
-           className="border-0 rounded-r-[9px] rounded-l-[0px] shadow-none outline-none border-none focus:outline-none focus:ring-0 focus:border-none h-[38px]"
-              aria-label="Commercial threshold limit"
-              value={Threshold2}
-              onChange={(e) => setThreshold2(e.target.value.replace(/[^0-9.]/g, ""))}
-            >
-              <option value="">Select Limit</option>
-              <option value="1.00">1</option>
-              <option value="2.00">2</option>
-              <option value="3.00">3</option>
-            </FormSelect>
-          </div></div></div>
-        </div></div>
-
-        {/* Footer: Terms & Conditions + Update button */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-0 pt-5 pb-2 border-t border-slate-100">
-          <label className="flex items-center gap-2 text-sm text-slate-600 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              className="w-4 h-4 rounded accent-amber-500 cursor-pointer"
-              checked={confirm}
-              disabled={spinner}
-              onChange={(e) => setConfirm(e.target.checked)}
-            />
-            I agree to the{" "}
-            <Link
-              className="text-[#fdc04b] font-semibold hover:underline"
-              to="" 
-              target="_blank"
-            >
-              Terms and Conditions
-            </Link>
-          </label>
-
-          <button
-            type="button"
-            onClick={handleUpdateAll}
-            disabled={isDisabled}
-            className={`flex items-center gap-2 px-6 py-2.5 rounded-lg text-sm font-semibold transition-all ${
-              isDisabled
-                ? "bg-[#fdc04b] text-white cursor-not-allowed"
-                : "bg-[#fdc04b] hover:bg-amber-500 text-white cursor-pointer"
-            }`}
-          >
-            {spinner ? (
-              <LoadingIcon icon="puff" color="white" className="w-4 h-4 stroke-2.5" />
-            ) : (
-              <Save className="w-4 h-4" />
-            )}
-            Update settings
-          </button>
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

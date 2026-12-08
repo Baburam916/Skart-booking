@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import Table from "../../../base-components/Table";
-import { Edit, FileText } from "lucide-react";
+import { Edit, FileText, List, User } from "lucide-react";
 import {
   approveSpotEnquiryApi,
   getCountryApi,
@@ -24,6 +24,9 @@ import Modal from "../../../components/Modal";
 import { FormInput } from "../../../base-components/Form";
 import CommonPagination from "../Pagination";
 import IsLoading from "../../../components/isLoading/isLoading";
+import AOS from "aos";
+import "aos/dist/aos.css";
+
 const Index: React.FC = () => {
   const { showAlert } = useAlert();
   const navigate = useNavigate();
@@ -80,7 +83,7 @@ const Index: React.FC = () => {
         franchiseeId,
         debouncedSearch.trim(),
         20,
-        page - 1
+        page - 1,
       );
       // console.log(response, "spot");
 
@@ -93,9 +96,9 @@ const Index: React.FC = () => {
       } else {
         showAlert(
           response?.data?.message ||
-          response?.response?.data?.message ||
-          response?.message,
-          "error"
+            response?.response?.data?.message ||
+            response?.message,
+          "error",
         );
       }
     } catch (error) {
@@ -123,11 +126,11 @@ const Index: React.FC = () => {
     // console.log(data, "single");
 
     const selectedCountry = countryData.find(
-      (item) => item.country_id == data?.dest_country_id
+      (item) => item.country_id == data?.dest_country_id,
     );
 
     const originCountry = countryData.find(
-      (item) => item.country_id == data?.org_country_id
+      (item) => item.country_id == data?.org_country_id,
     );
 
     const booking = {
@@ -179,11 +182,11 @@ const Index: React.FC = () => {
     // console.log("Booking");
 
     const selectedCountry = countryData.find(
-      (item) => item.country_id == data?.dest_country_id
+      (item) => item.country_id == data?.dest_country_id,
     );
 
     const originCountry = countryData.find(
-      (item) => item.country_id == data?.org_country_id
+      (item) => item.country_id == data?.org_country_id,
     );
 
     const booking = {
@@ -218,10 +221,10 @@ const Index: React.FC = () => {
       shipment_dimension: data?.shipment_dimensions || [],
       ...(data?.shipment_type == 4
         ? {
-          cargo_type: data?.cargo_type,
-          clearance_type: data?.clearence_type,
-          incoterm: data?.incoterm,
-        }
+            cargo_type: data?.cargo_type,
+            clearance_type: data?.clearence_type,
+            incoterm: data?.incoterm,
+          }
         : {}),
       import_booking: data?.import_booking || 1,
       origin_country: originCountry?.country_name,
@@ -230,11 +233,9 @@ const Index: React.FC = () => {
       ...(data?.import_booking == "2"
         ? { import_booking_type: data?.import_booking_type || "" }
         : {}),
-      ...(
-        ["PPX", "GPX", "DPX"].includes(data?.courier_vendor_code)
-          ? { aramex_service_type: data?.courier_vendor_code }
-          : {}
-      )
+      ...(["PPX", "GPX", "DPX"].includes(data?.courier_vendor_code)
+        ? { aramex_service_type: data?.courier_vendor_code }
+        : {}),
     };
 
     navigate("/franchisee/booking/book_courier_franchisee", {
@@ -302,7 +303,7 @@ const Index: React.FC = () => {
     getCountryData();
     getCurrencyApi().then((res) => setCurrencyData(res?.data?.data));
     getShipmentTypesApi().then((res) =>
-      setShipmentTypes(res?.data?.data || [])
+      setShipmentTypes(res?.data?.data || []),
     );
   }, []);
 
@@ -310,283 +311,335 @@ const Index: React.FC = () => {
     getData();
   }, [page, debouncedSearch.trim()]);
 
+  useEffect(() => {
+    AOS.init({
+      duration: 1000,
+      once: true,
+      offset: 100,
+    });
+  }, []);
+
   return (
-    <div className="w-full max-w-8xl  p-3 px-2 lg:p-6 lg:px-10 bg-white rounded-lg shadow-lg  mt-8 mb-16 z-[0] relative">
-      <div className="grid  sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-2  xl:grid-cols-2  items-end gap-3 lg:gap-8 w-full">
-        <div className="w-full">
-          <h1 className="text-2xl font-bold text-left whitespace-nowrap">
-            Spot Pricing Enquiry List
-          </h1>
-        </div>
-        <div className="block lg:flex w-full items-end">
-          <FormInput
-            type="text"
-            placeholder="Enter Enquiry ID"
-            value={search}
-            className="w-full lg:w-2/3"
-            onChange={(e) => {
-              setSearch(e.target.value.replace(/\s/g, ""));
-              setPage(1);
-            }}
-          />
-          <Button
-            className="w-1/3 rounded-lg bg-red-500 hover:bg-red-600 text-white lg:ml-4 mt-3 lg:mt-0"
-            onClick={() => {
-              setSearch("");
-              setPage(1);
-            }}
-          >
-            RESET
-          </Button>
-        </div>
-      </div>
+    <>
+      <div className="w-full mt-2 mb-4">
+        <div
+          className="mt-1 w-full bg-white rounded-[10px]  border border-white"
+          data-aos="fade-up"
+        >
+          <div className=" w-full py-2  px-3 border-b border-white commonGradientBooking  rounded-t-[10px]">
+            <div className="block lg:flex items-center justify-between w-full z-[4]  relative">
+              <div>
+                <div className="flex items-center gap-2 mb-2 lg:mb-0">
+                  <i className=" w-[25px] h-[25px]  rounded-lg flex items-center justify-center bg-mustard">
+                    <List className="w-[17px]  text-[#fff] " />
+                  </i>
+                  <h4 className="text-[16px] font-medium text-white ">
+                    Spot Pricing Enquiry List
+                  </h4>
+                </div>
+              </div>
 
-      <div className="flex justify-center w-full my-4 border-t border-slate-200 dark:border-darkmode-400"></div>
+              <div className="flex items-center" data-aos="fade-up">
+                <div className="">
+                  <div className="block lg:flex w-full items-end">
+                    <FormInput
+                      type="text"
+                      placeholder="Enter Enquiry ID"
+                      value={search}
+                      className="w-full lg:w-[300px] border-none h-[34px]"
+                      onChange={(e) => {
+                        setSearch(e.target.value.replace(/\s/g, ""));
+                        setPage(1);
+                      }}
+                    />
+                    <Button
+                      className="w-1/3 rounded-md border-none bg-red-500 hover:bg-red-600 text-white lg:ml-4 mt-3 lg:mt-0 h-[34px]"
+                      onClick={() => {
+                        setSearch("");
+                        setPage(1);
+                      }}
+                    >
+                      RESET
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
 
-      {spotData?.length > 0 ? (
-        <div className="overflow-x-auto">
-          <Table className="table table-text-small mb-0 border">
-            <Table.Thead className="thead-primary table-sorting bg-mustard">
-              <Table.Tr className="text-center text-white">
-                <Table.Th className="whitespace-nowrap border">SR.NO.</Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  ENQUIRY ID
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  ENQUIRY DATE
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">ORIGIN</Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  DESTINATION
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">WEIGHT</Table.Th>
-                <Table.Th className="whitespace-nowrap border">VENDOR</Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  SHIPMENT TYPE
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  QUOTED BY
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  DOCUMENTS
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  QUOTED PRICE{" "}
-                  {isOverseas && currencyId
-                    ? `(${(
-                      currencyData?.find(
-                        (item) => item?.id == currencyId
-                      ) ?? currencyData?.find((item) => item?.id == 24)
-                    )?.symbol || " "
-                    })`
-                    : "(₹)"}
-                </Table.Th>
-                {/* <Table.Th className="whitespace-nowrap border">
+          <div className="p-2  lg:p-6" data-aos="fade-up">
+            <div className="w-full  z-[0] relative">
+              {spotData?.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <Table className="table table-text-small mb-0 border">
+                    <Table.Thead className="thead-primary table-sorting bg-mustard">
+                      <Table.Tr className="text-center text-white">
+                        <Table.Th className="whitespace-nowrap border">
+                          SR.NO.
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          ENQUIRY ID
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          ENQUIRY DATE
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          ORIGIN
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          DESTINATION
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          WEIGHT
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          VENDOR
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          SHIPMENT TYPE
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          QUOTED BY
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          DOCUMENTS
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          QUOTED PRICE{" "}
+                          {isOverseas && currencyId
+                            ? `(${
+                                (
+                                  currencyData?.find(
+                                    (item) => item?.id == currencyId,
+                                  ) ??
+                                  currencyData?.find((item) => item?.id == 24)
+                                )?.symbol || " "
+                              })`
+                            : "(₹)"}
+                        </Table.Th>
+                        {/* <Table.Th className="whitespace-nowrap border">
                   OVERSEAS CURRENCY PRICE
                 </Table.Th> */}
-                <Table.Th className="whitespace-nowrap border">
-                  RATE VALID TILL
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  AIRWAYBILL NO.
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">ACTION</Table.Th>
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {spotData?.map((data, index) => (
-                <Table.Tr
-                  key={index}
-                  className={`text-left intro-x capitalize `}
-                >
-                  <Table.Td className="border whitespace-nowrap text-right">
-                    {search ? index + 1 : (page - 1) * 20 + (index + 1)}.
-                  </Table.Td>
-                  <Table.Td className="border whitespace-nowrap">
-                    {data?.booking_no || "-"}
-                  </Table.Td>
-                  <Table.Td className="border whitespace-nowrap">
-                    {formatDate(data?.created_date) || "-"}
-                  </Table.Td>
-                  <Table.Td className="border whitespace-nowrap">
-                    {data?.org_city || "-"}
-                  </Table.Td>
-                  <Table.Td className="border whitespace-nowrap">
-                    {data?.org_country_id == "97" &&
-                      data?.dest_country_id == "97"
-                      ? data?.dest_city
-                      : countryData?.find(
-                        (item) => item.country_id == data?.dest_country_id
-                      )?.country_name ||
-                      data?.dest_city ||
-                      "N.A."}
-                  </Table.Td>
-                  <Table.Td className="border whitespace-nowrap text-right">
-                    {Number(data?.weight) || "-"}{" "}
-                    {data?.weight_unit ? `(${data.weight_unit})` : ""}
-                  </Table.Td>
-                  <Table.Td className="border whitespace-nowrap">
-                    {productTypes?.find(
-                      (item) => item.product_id == data?.courier_id
-                    )?.product_name || "-"}
-                  </Table.Td>
-                  <Table.Td className="border whitespace-nowrap">
-                    {shipmentTypes?.find(
-                      (item) =>
-                        item?.booking_shipment_type_id == data?.shipment_type
-                    )?.shipment_type || "-"}
-                  </Table.Td>
-                  <Table.Td className="border whitespace-nowrap">
-                    {data?.quoted_by || "-"}
-                  </Table.Td>
-                  <Table.Td className="border whitespace-nowrap">
-                    {data?.proforma_url ||
-                      data?.house_draft ||
-                      data?.house_pdf ? (
-                      <div className="flex justify-around gap-4 ">
-                        {data?.proforma_url ? (
-                          <div className="items-center">
-                            <FileText
-                              className="cursor-pointer text-mustard stroke-2.5 m-auto"
-                              onClick={() =>
-                                downloadAttachment(
-                                  data?.proforma_url,
-                                  "Proforma Invoice"
-                                )
-                              }
-                            />
-                            <p>Proforma Invoice</p>
-                          </div>
-                        ) : null}
-                        {data?.house_draft ? (
-                          <div className="items-center">
-                            <FileText
-                              className="cursor-pointer text-mustard stroke-2.5 m-auto"
-                              onClick={() =>
-                                downloadAttachment(
-                                  data?.house_draft,
-                                  "House Draft"
-                                )
-                              }
-                            />
-                            <p>House Draft</p>
-                          </div>
-                        ) : null}
-                        {data?.house_pdf ? (
-                          <div className="items-center">
-                            <FileText
-                              className="cursor-pointer text-mustard stroke-2.5 m-auto"
-                              onClick={() =>
-                                downloadAttachment(data?.house_pdf, "House Pdf")
-                              }
-                            />
-                            <p>House Pdf</p>
-                          </div>
-                        ) : null}
-                      </div>
-                    ) : (
-                      <div className="text-gray-400 text-center">
-                        Documents Not Available
-                      </div>
-                    )}
-                  </Table.Td>
-                  <Table.Td className="border whitespace-nowrap lowercase text-right">
-                    {indianFormat(data?.spot_price) || "-"}{" "}
-                    {data?.price_type == "1"
-                      ? "(a)"
-                      : data?.price_type == "2"
-                        ? "(k)"
-                        : ""}
-                  </Table.Td>
-                  {/* <Table.Td className="border whitespace-nowrap lowercase text-right">
+                        <Table.Th className="whitespace-nowrap border">
+                          RATE VALID TILL
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          AIRWAYBILL NO.
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          ACTION
+                        </Table.Th>
+                      </Table.Tr>
+                    </Table.Thead>
+                    <Table.Tbody>
+                      {spotData?.map((data, index) => (
+                        <Table.Tr
+                          key={index}
+                          className={`text-left intro-x capitalize `}
+                        >
+                          <Table.Td className="border whitespace-nowrap text-right">
+                            {search ? index + 1 : (page - 1) * 20 + (index + 1)}
+                            .
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap">
+                            {data?.booking_no || "-"}
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap">
+                            {formatDate(data?.created_date) || "-"}
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap">
+                            {data?.org_city || "-"}
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap">
+                            {data?.org_country_id == "97" &&
+                            data?.dest_country_id == "97"
+                              ? data?.dest_city
+                              : countryData?.find(
+                                  (item) =>
+                                    item.country_id == data?.dest_country_id,
+                                )?.country_name ||
+                                data?.dest_city ||
+                                "N.A."}
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap text-right">
+                            {Number(data?.weight) || "-"}{" "}
+                            {data?.weight_unit ? `(${data.weight_unit})` : ""}
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap">
+                            {productTypes?.find(
+                              (item) => item.product_id == data?.courier_id,
+                            )?.product_name || "-"}
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap">
+                            {shipmentTypes?.find(
+                              (item) =>
+                                item?.booking_shipment_type_id ==
+                                data?.shipment_type,
+                            )?.shipment_type || "-"}
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap">
+                            {data?.quoted_by || "-"}
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap">
+                            {data?.proforma_url ||
+                            data?.house_draft ||
+                            data?.house_pdf ? (
+                              <div className="flex justify-around gap-4 ">
+                                {data?.proforma_url ? (
+                                  <div className="items-center">
+                                    <FileText
+                                      className="cursor-pointer text-mustard stroke-2.5 m-auto"
+                                      onClick={() =>
+                                        downloadAttachment(
+                                          data?.proforma_url,
+                                          "Proforma Invoice",
+                                        )
+                                      }
+                                    />
+                                    <p>Proforma Invoice</p>
+                                  </div>
+                                ) : null}
+                                {data?.house_draft ? (
+                                  <div className="items-center">
+                                    <FileText
+                                      className="cursor-pointer text-mustard stroke-2.5 m-auto"
+                                      onClick={() =>
+                                        downloadAttachment(
+                                          data?.house_draft,
+                                          "House Draft",
+                                        )
+                                      }
+                                    />
+                                    <p>House Draft</p>
+                                  </div>
+                                ) : null}
+                                {data?.house_pdf ? (
+                                  <div className="items-center">
+                                    <FileText
+                                      className="cursor-pointer text-mustard stroke-2.5 m-auto"
+                                      onClick={() =>
+                                        downloadAttachment(
+                                          data?.house_pdf,
+                                          "House Pdf",
+                                        )
+                                      }
+                                    />
+                                    <p>House Pdf</p>
+                                  </div>
+                                ) : null}
+                              </div>
+                            ) : (
+                              <div className="text-gray-400 text-center">
+                                Documents Not Available
+                              </div>
+                            )}
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap lowercase text-right">
+                            {indianFormat(data?.spot_price) || "-"}{" "}
+                            {data?.price_type == "1"
+                              ? "(a)"
+                              : data?.price_type == "2"
+                                ? "(k)"
+                                : ""}
+                          </Table.Td>
+                          {/* <Table.Td className="border whitespace-nowrap lowercase text-right">
                     {data?.franchisee_currency || ""}
                     {"  "}
                     {indianFormat(data?.spot_price_foreign_currency) || "0.00"}
                   </Table.Td> */}
-                  <Table.Td className="border whitespace-nowrap">
-                    {formatDate(data?.valid_till) || "N.A."}
-                  </Table.Td>
-                  <Table.Td className="border whitespace-nowrap">
-                    {data?.airwaybilno || "N.A."}
-                  </Table.Td>
-                  <Table.Td className="px-8 flex justify-center">
-                    {data?.valid_till &&
-                      currentDate > new Date(data?.valid_till) ? (
-                      <p className="text-base  text-gray-500 whitespace-nowrap">
-                        Rate Expired
-                      </p>
-                    ) : data?.shipment_type != 8 && (data?.booking_status == 1 ||
-                      data?.booking_status == 3 ||
-                      data?.booking_status == 6) ? (
-                      <Button
-                        rounded
-                        className="w-24 text-base  text-white bg-green-500"
-                        onClick={() => {
-                          setSpotId(data?.id);
-                          setOpen(true);
-                        }}
-                      >
-                        APPROVE
-                      </Button>
-                    ) : data?.booking_status == 2 ? (
-                      <p className="text-base   text-red-500">REJECTED</p>
-                    ) : data?.booking_status == 5 ? (
-                      <p className=" text-green-500 text-base ">BOOKED</p>
-                    ) : data?.booking_status == 4 &&
-                      data?.shipment_type != 5 &&
-                      data?.shipment_type != 8 ? (
-                      <Button
-                        rounded
-                        size="sm"
-                        className="w-20  text-base text-white bg-green-500"
-                        onClick={() => handleBooking(data)}
-                      >
-                        BOOK
-                      </Button>
-                    ) : data?.booking_status == 0 &&
-                      data?.shipment_type != 5 &&
-                      data?.shipment_type != 8 ? (
-                      <Edit
-                        className="cursor-pointer text-mustard stroke-2.5"
-                        onClick={() => handleEdit(data)}
-                      />
-                    ) : data?.booking_status == 0 &&
-                      data?.shipment_type == 5 ? (
-                      <p className="text-base  whitespace-nowrap text-mustard">
-                        PENDING FOR APPROVAL
-                      </p>
-                    ) : (
-                      "N.A."
-                    )}
-                  </Table.Td>
-                </Table.Tr>
-              ))}
-            </Table.Tbody>
-          </Table>
+                          <Table.Td className="border whitespace-nowrap">
+                            {formatDate(data?.valid_till) || "N.A."}
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap">
+                            {data?.airwaybilno || "N.A."}
+                          </Table.Td>
+                          <Table.Td className="px-8 flex justify-center">
+                            {data?.valid_till &&
+                            currentDate > new Date(data?.valid_till) ? (
+                              <p className="text-base  text-gray-500 whitespace-nowrap">
+                                Rate Expired
+                              </p>
+                            ) : data?.shipment_type != 8 &&
+                              (data?.booking_status == 1 ||
+                                data?.booking_status == 3 ||
+                                data?.booking_status == 6) ? (
+                              <Button
+                                rounded
+                                className="w-24 text-base  text-white bg-green-500"
+                                onClick={() => {
+                                  setSpotId(data?.id);
+                                  setOpen(true);
+                                }}
+                              >
+                                APPROVE
+                              </Button>
+                            ) : data?.booking_status == 2 ? (
+                              <p className="text-base   text-red-500">
+                                REJECTED
+                              </p>
+                            ) : data?.booking_status == 5 ? (
+                              <p className=" text-green-500 text-base ">
+                                BOOKED
+                              </p>
+                            ) : data?.booking_status == 4 &&
+                              data?.shipment_type != 5 &&
+                              data?.shipment_type != 8 ? (
+                              <Button
+                                rounded
+                                size="sm"
+                                className="w-20  text-base text-white bg-green-500"
+                                onClick={() => handleBooking(data)}
+                              >
+                                BOOK
+                              </Button>
+                            ) : data?.booking_status == 0 &&
+                              data?.shipment_type != 5 &&
+                              data?.shipment_type != 8 ? (
+                              <Edit
+                                className="cursor-pointer text-mustard stroke-2.5"
+                                onClick={() => handleEdit(data)}
+                              />
+                            ) : data?.booking_status == 0 &&
+                              data?.shipment_type == 5 ? (
+                              <p className="text-base  whitespace-nowrap text-mustard">
+                                PENDING FOR APPROVAL
+                              </p>
+                            ) : (
+                              "N.A."
+                            )}
+                          </Table.Td>
+                        </Table.Tr>
+                      ))}
+                    </Table.Tbody>
+                  </Table>
+                </div>
+              ) : isLoading ? (
+                <IsLoading />
+              ) : (
+                <p className="text-gray-400 text-center">No Data Found!</p>
+              )}
+
+              <Modal
+                open={open}
+                setOpen={setOpen}
+                title="Confirm"
+                size="md"
+                description={description}
+                footer={footer}
+              />
+
+              {spotData?.length > 0 && (
+                <CommonPagination
+                  totalpages={totalpages}
+                  onPageChange={handlePagechange}
+                  page={page}
+                />
+              )}
+            </div>
+          </div>
         </div>
-      ) : isLoading ? (
-        <IsLoading />
-      ) : (
-        <p className="text-gray-400 text-center">No Data Found!</p>
-      )}
-
-      <Modal
-        open={open}
-        setOpen={setOpen}
-        title="Confirm"
-        size="md"
-        description={description}
-        footer={footer}
-      />
-
-      {spotData?.length > 0 && (
-        <CommonPagination
-          totalpages={totalpages}
-          onPageChange={handlePagechange}
-          page={page}
-        />
-      )}
-    </div>
+      </div>
+    </>
   );
 };
 

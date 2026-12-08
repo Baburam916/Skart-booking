@@ -1,5 +1,10 @@
 import React, { useState, useEffect } from "react";
-import { formatDate, indianFormat, indianFormat2, useDebounce } from "../../../utils";
+import {
+  formatDate,
+  indianFormat,
+  indianFormat2,
+  useDebounce,
+} from "../../../utils";
 import { useAlert } from "../../../ContextProvider/AlertContext";
 import { useFranchisee } from "../../../ContextProvider/FranchiseeContext";
 import {
@@ -8,14 +13,7 @@ import {
   commonputrequest,
 } from "../../../AllServices/services";
 import Button from "../../../base-components/Button";
-import {
-  Download,
-  File,
-  Plus,
-  Search,
-  Upload,
-  X,
-} from "lucide-react";
+import { Download, File, Plus, Search, Upload, X } from "lucide-react";
 import { ExportToXLSX } from "../../../components/ExportToXLSX/ExportToXLSX";
 import {
   FormInput,
@@ -32,6 +30,10 @@ import { unparse } from "papaparse";
 import Table from "../../../base-components/Table";
 import Tippy from "../../../base-components/Tippy";
 import CommonTable from "../../../components/CommonTable/CommonTable";
+import { User } from "lucide-react";
+import AOS from "aos";
+import "aos/dist/aos.css";
+import { FileText } from "lucide-react";
 
 const intfranchiseedata = {
   franchisee_id: "",
@@ -383,7 +385,10 @@ function FranchiseeTDSReceivable() {
     formData.append("tds_amount", pickdataforEdit?.tds_amount);
     formData.append("utrn_date", pickdataforEdit?.utrn_date);
     formData.append("remarks", pickdataforEdit?.remarks);
-    formData.append("franchisee_remarks", pickdataforEdit?.franchisee_remarks || "");
+    formData.append(
+      "franchisee_remarks",
+      pickdataforEdit?.franchisee_remarks || "",
+    );
     formData.append("tds_section_id", selectedTdsSectionId);
     formData.append("challan", createChallanFile);
 
@@ -1192,152 +1197,192 @@ function FranchiseeTDSReceivable() {
     getaddcharg("auto");
   }, [debouncedSearchTerm]);
 
-
+  useEffect(() => {
+    AOS.init({
+      duration: 1000,
+      once: true,
+      offset: 100,
+    });
+  }, []);
   return (
-    <div>
-      <div className="mt-3  w-full py-5 sm:py-8  px-3 sm:px-5 bg-white rounded-lg shadow-lg">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-2">
-          <div className="relative flex font-bold text-lg">TDS Recoverable</div>
-
-          <div className="flex flex-wrap items-center gap-2 md:ml-5">
-            <div className="w-full sm:w-auto">
-              <FormInput
-                placeholder="Search by REF No"
-                className="w-full sm:w-52"
-                value={searchAll}
-                onChange={(e) => {
-                  setSearchAll(e.target.value);
-                  setCurrentPage(1);
-                }}
-              />
-            </div>
-            <button
-              onClick={() => {
-                setOpenModal(true);
-              }}
-              className="btnAnimation overflow-hidden  duration-200 h-[37px]  inline-flex items-center justify-center cursor-pointer  bg-mustard text-white text-xs py-1.5 px-3 rounded-lg hover:bg-yellow-250 transition uppercase"
+    <>
+      <div className="w-full mt-2 mb-4">
+        <div className="mt-1 w-full bg-white rounded-[10px]  border border-white" data-aos="fade-up">
+          <div className=" w-full py-2  px-3 border-b border-white commonGradientBooking  rounded-t-[10px]">
+            <div
+              className="block lg:flex items-center justify-between w-full z-[4]  relative"
+              data-aos="fade-up"
             >
-              <Plus className="mr-1 w-[14px] h-[14px]" /> Create
-            </button>
-            {additionalchargeslist?.length > 0 && (
-              <button
-                disabled={chargesloading}
-                onClick={() => csvDataForPrint()}
-                className="btnAnimation overflow-hidden  duration-200 h-[37px]  inline-flex items-center justify-center cursor-pointer  bg-success text-white text-xs py-1.5 px-3 rounded-lg hover:bg-yellow-250 transition uppercase"
-              >
-                <Download className="mr-1 w-[14px] h-[14px]" /> Download
-              </button>
-            )}
-          </div>
-        </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 mb-2">
-          {/* Status */}
-          <div className="flex flex-col">
-            <FormLabel>Status</FormLabel>
-            <FormSelect
-              value={selectStatus}
-              onChange={(e) => setSelectStatus(e.target.value)}
-            >
-              <option value="">Select one</option>
-              <option value={1}>Accept</option>
-              <option value={2}>Reject</option>
-            </FormSelect>
-          </div>
+              <div>
+                <div className="flex items-center gap-2 mb-2 lg:mb-0">
+                  <i className=" w-[25px] h-[25px]  rounded-lg flex items-center justify-center bg-mustard">
+                    <FileText className="w-[17px]  text-[#fff] " />
+                  </i>
+                  <h4 className="text-[16px] font-medium text-white ">
+                    TDS Recoverable
+                  </h4>
+                </div>
+              </div>
 
-          {/* From Date */}
-          <div className="flex flex-col">
-            <FormLabel>From Date</FormLabel>
-            <FormInput
-              type="date"
-              max={toDate}
-              value={fromDate}
-              onChange={(e) => setFromDate(e.target.value)}
-            />
-          </div>
-
-          {/* To Date */}
-          <div className="flex flex-col">
-            <FormLabel>To Date</FormLabel>
-            <FormInput
-              type="date"
-              value={toDate}
-              min={fromDate}
-              onChange={(e) => setToDate(e.target.value)}
-            />
-          </div>
-
-          {/* Buttons */}
-          <div className="flex flex-col mt-auto">
-            <div className="flex flex-col sm:flex-row gap-2 mt-auto">
-              <Button
-                variant="mustard"
-                onClick={() => {
-                  setCurrentPage(1);
-                  getaddcharg("manual");
-                }}
-                disabled={chargesloading}
-                className="w-full sm:w-[150px] p-2 bg-mustard text-white"
-              >
-                <Search className="mr-2 text-white" />
-                Search
-                {chargesloading && (
-                  <LoadingIcon icon="tail-spin" className="ml-2 w-4" />
-                )}
-              </Button>
-
-              <Button
-                onClick={() => getResetData()}
-                className="w-full sm:w-[150px] p-2.5 bg-red-400 text-white"
-              >
-                Reset <RxReset className="ml-2" />
-              </Button>
+              <div className="flex items-center" data-aos="fade-up">
+                <div className="flex flex-col sm:flex-row gap-2 items-center">
+                  <div className="flex flex-wrap items-center gap-2 md:ml-5">
+                    <div className="w-full sm:w-auto">
+                      <FormInput
+                        placeholder="Search by REF No"
+                        className="w-full h-[35px] border-none"
+                        value={searchAll}
+                        onChange={(e) => {
+                          setSearchAll(e.target.value);
+                          setCurrentPage(1);
+                        }}
+                      />
+                    </div>
+                    <button
+                      onClick={() => {
+                        setOpenModal(true);
+                      }}
+                      className="btnAnimation bg-blue-500 overflow-hidden  duration-200 h-[35px]  inline-flex items-center justify-center cursor-pointer   text-white text-xs py-1.5 px-3 rounded-lg hover:bg-yellow-250 transition uppercase"
+                    >
+                      <Plus className="mr-1 w-[14px] h-[14px]" /> Create
+                    </button>
+                    {additionalchargeslist?.length > 0 && (
+                      <button
+                        disabled={chargesloading}
+                        onClick={() => csvDataForPrint()}
+                        className="btnAnimation overflow-hidden  duration-200 h-[35px]  inline-flex items-center justify-center cursor-pointer  bg-success text-white text-xs py-1.5 px-3 rounded-lg hover:bg-yellow-250 transition uppercase"
+                      >
+                        <Download className="mr-1 w-[14px] h-[14px]" /> Download
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-        <div className="w-full UPLOtABLE">
-          <div className="overflow-x-auto pb-[20px]">
-            {additionalchargeslist?.length > 0 ? (
-              <CommonTable columns={columns} row={row} page={currentPage - 1} />
-            ) : (
-              <Nodatafound />
-            )}
+          <div className="p-2 lg:p-3 bg-[#fff9ed] " data-aos="fade-up">
+            <div className="grid grid-cols-12 gap-2 items-end">
+              {/* Status */}
+              <div className="col-span-12 lg:col-span-3">
+                <FormLabel className="mb-0">Status</FormLabel>
+                <FormSelect
+                  value={selectStatus}
+                  onChange={(e) => setSelectStatus(e.target.value)}
+                >
+                  <option value="">Select one</option>
+                  <option value={1}>Accept</option>
+                  <option value={2}>Reject</option>
+                </FormSelect>
+              </div>
+
+              {/* From Date */}
+              <div className="col-span-6 lg:col-span-3">
+                <FormLabel className="mb-0">From Date</FormLabel>
+                <FormInput
+                  type="date"
+                  max={toDate}
+                  value={fromDate}
+                  onChange={(e) => setFromDate(e.target.value)}
+                />
+              </div>
+
+              {/* To Date */}
+              <div className="col-span-6 lg:col-span-3">
+                <FormLabel className="mb-0">To Date</FormLabel>
+                <FormInput
+                  type="date"
+                  value={toDate}
+                  min={fromDate}
+                  onChange={(e) => setToDate(e.target.value)}
+                />
+              </div>
+
+              {/* Buttons */}
+              <div className="col-span-12 lg:col-span-3">
+                <div className="flex flex-row gap-2 mt-auto">
+                  <Button
+                    variant="mustard"
+                    onClick={() => {
+                      setCurrentPage(1);
+                      getaddcharg("manual");
+                    }}
+                    disabled={chargesloading}
+                    className="w-full p-2 border-none bg-mustard text-white px-2 py-1 h-[37px] text-[15px]"
+                  >
+                    Search{" "}
+                    <Search className="ml-1 w-[14px] h-[14px] text-white" />
+                    {chargesloading && (
+                      <LoadingIcon icon="tail-spin" className="ml-2 w-4" />
+                    )}
+                  </Button>
+
+                  <Button
+                    onClick={() => getResetData()}
+                    className="w-full border-none px-2 py-1 bg-red-400 text-white h-[37px] text-[15px]"
+                  >
+                    Reset <RxReset className="ml-1 w-[14px] h-[14px]" />
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-2  lg:p-6">
+            <div className="  w-full " data-aos="fade-up">
+              <div className="w-full UPLOtABLE">
+                <div className="overflow-x-auto pb-[20px]">
+                  {additionalchargeslist?.length > 0 ? (
+                    <CommonTable
+                      columns={columns}
+                      row={row}
+                      page={currentPage - 1}
+                    />
+                  ) : (
+                    <Nodatafound />
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-      {openModal && (
-        <CommonModal
-          open={openModal}
-          setOpen={setOpenModal}
-          title="CREATE"
-          description={modalDescription}
-          footer={footer}
-          size="md"
-          gridcolumns={1}
-        />
-      )}
 
-      {openChallanModal && (
-        <CommonModal
-          open={openChallanModal}
-          setOpen={setOpenChallanModal}
-          title="UPLOAD CHALLAN"
-          description={modalChallanDescription}
-          footer={footerChallan}
-          size="md"
-          gridcolumns={1}
-        />
-      )}
+      <div>
+        {openModal && (
+          <CommonModal
+            open={openModal}
+            setOpen={setOpenModal}
+            title="CREATE"
+            description={modalDescription}
+            footer={footer}
+            size="md"
+            gridcolumns={1}
+          />
+        )}
 
-      {additionalchargeslist?.length > 0 ? (
-        <CommonPagination
-          totalpages={+count}
-          onPageChange={onPageChange}
-          page={currentPage}
-        />
-      ) : (
-        ""
-      )}
-    </div>
+        {openChallanModal && (
+          <CommonModal
+            open={openChallanModal}
+            setOpen={setOpenChallanModal}
+            title="UPLOAD CHALLAN"
+            description={modalChallanDescription}
+            footer={footerChallan}
+            size="md"
+            gridcolumns={1}
+          />
+        )}
+
+        {additionalchargeslist?.length > 0 ? (
+          <CommonPagination
+            totalpages={+count}
+            onPageChange={onPageChange}
+            page={currentPage}
+          />
+        ) : (
+          ""
+        )}
+      </div>
+    </>
   );
 }
 

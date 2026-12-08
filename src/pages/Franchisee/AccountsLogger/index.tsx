@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { Menu as HeadlessMenu } from "@headlessui/react";
 import Table from "../../../base-components/Table";
 import Button from "../../../base-components/Button";
 import Lucide from "../../../base-components/Lucide";
@@ -24,6 +26,12 @@ import CommonPagination from "../Pagination";
 import { useAlert } from "../../../ContextProvider/AlertContext";
 import LoadingIcon from "../../../base-components/LoadingIcon";
 import IsLoading from "../../../components/isLoading/isLoading";
+import { Calendar, CalendarDays, User } from "lucide-react";
+import { UserCog } from "lucide-react";
+
+import AOS from "aos";
+import "aos/dist/aos.css";
+
 
 const main = () => {
   const { franchiseeId, isDirectCust, currencyId, isOverseas } =
@@ -103,10 +111,10 @@ const main = () => {
   };
 
   const formatData = (data: any) => {
-     if (!(data?.length > 0)) {
-       showAlert("No data available for download", "warning");
-       return;
-     }
+    if (!(data?.length > 0)) {
+      showAlert("No data available for download", "warning");
+      return;
+    }
     return data?.map((data: any, index: Number) => ({
       "Sr. No.": `${index + 1}.`,
       Date: formatDate(data?.entry_date) || "-",
@@ -119,18 +127,20 @@ const main = () => {
           maximumFractionDigits: 2,
         },
       ),
-      "Dr.": data?.transaction_type?.toUpperCase() === "DR"
-        ? parseFloat(data?.entry_amount).toLocaleString("en-IN", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          })
-        : "0.00",
-      "Cr.": data?.transaction_type?.toUpperCase() === "CR"
-        ? parseFloat(data?.entry_amount).toLocaleString("en-IN", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          })
-        : "0.00",
+      "Dr.":
+        data?.transaction_type?.toUpperCase() === "DR"
+          ? parseFloat(data?.entry_amount).toLocaleString("en-IN", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })
+          : "0.00",
+      "Cr.":
+        data?.transaction_type?.toUpperCase() === "CR"
+          ? parseFloat(data?.entry_amount).toLocaleString("en-IN", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })
+          : "0.00",
       "Closing Balance": parseFloat(data?.closing_balance).toLocaleString(
         "en-IN",
         {
@@ -155,12 +165,14 @@ const main = () => {
       "Transaction Type": data?.entry_type,
       "AWB No.": data?.airwaybilno,
       "Opening Balance": `="${parseFloat(data?.opening_balance).toFixed(2)}"`,
-      "Dr.": data?.transaction_type?.toUpperCase() === "DR"
-        ? `="${parseFloat(data?.entry_amount).toFixed(2)}"`
-        : `="0.00"`,
-      "Cr.": data?.transaction_type?.toUpperCase() === "CR"
-        ? `="${parseFloat(data?.entry_amount).toFixed(2)}"`
-        : `="0.00"`,
+      "Dr.":
+        data?.transaction_type?.toUpperCase() === "DR"
+          ? `="${parseFloat(data?.entry_amount).toFixed(2)}"`
+          : `="0.00"`,
+      "Cr.":
+        data?.transaction_type?.toUpperCase() === "CR"
+          ? `="${parseFloat(data?.entry_amount).toFixed(2)}"`
+          : `="0.00"`,
       "Closing Balance": `="${parseFloat(data?.closing_balance).toFixed(2)}"`,
       "UTR No/Chq No/NEFT":
         data?.utrn || data?.cheque_no || data?.bank_ref_no || "-",
@@ -260,255 +272,340 @@ const main = () => {
     getData();
   }, [fromDate, toDate, offset, debouncedSearch]);
 
+  // Export dropdown is rendered in a portal so the header's overflow:hidden doesn't clip it
+  const exportBtnRef = useRef<HTMLDivElement>(null);
+  const [exportMenuPos, setExportMenuPos] = useState({ top: 0, right: 0 });
+  const updateExportMenuPos = () => {
+    const rect = exportBtnRef.current?.getBoundingClientRect();
+    if (rect) {
+      setExportMenuPos({
+        top: rect.bottom + 4,
+        right: window.innerWidth - rect.right,
+      });
+    }
+  };
+
+  useEffect(() => {
+  AOS.init({
+    duration: 1000,
+    once: true,
+    offset: 100,
+  });
+}, []);
+
   return (
-    <div className="w-full max-w-8xl p-3 px-2 lg:p-6 lg:px-10 mt-2  lg:mt-8  bg-white rounded-lg shadow-lg    z-[0] relative">
-      <div className="grid  sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4  xl:grid-cols-5  items-end gap-8 w-full">
-        <div className="w-full">
-          <h1 className="text-2xl font-bold">
-            {isDirectCust ? "Dr/Cr Statement" : "Franchisee Logger"}
-          </h1>
-        </div>
+    <>
+      <div className="w-full mt-2 mb-4">
+        <div className="mt-1 w-full bg-white rounded-[10px]  border border-white" data-aos="fade-up">
+          <div className=" w-full py-2  px-3 border-b border-white commonGradientBooking  rounded-t-[10px]">
+            <div className="block lg:flex items-center justify-between w-full z-[4]  relative">
+              <div>
+                <div className="flex items-center gap-2 mb-2 lg:mb-0">
+                  <i className=" w-[25px] h-[25px]  rounded-lg flex items-center justify-center bg-mustard">
+                    <CalendarDays className="w-[17px]  text-[#fff] " />
+                  </i>
+                  <h4 className="text-[16px] font-medium text-white ">
+                    Franchisee Logger
+                  </h4>
+                </div>
+              </div>
+              <div className="flex items-center" data-aos="fade-up">
+                {logData.length > 0 && (
+                  <div
+                    ref={exportBtnRef}
+                    onMouseDown={updateExportMenuPos}
+                    onKeyDown={updateExportMenuPos}
+                    className="w-[100%] bg-[#fff] rounded-md"
+                    style={{ width: "100%" }}
+                  >
+                    <Menu className=" w-[100%] " style={{ width: "100%" }}>
+                      <Menu.Button
+                        as={Button}
+                        variant="outline-secondary"
+                        className="w-[100%] sm:w-auto"
+                        style={{ width: "100%" }}
+                      >
+                        <Lucide icon="FileText" className="w-4 h-4 mr-2" />{" "}
+                        Export
+                        <Lucide
+                          icon="ChevronDown"
+                          className="w-4 h-4 ml-auto sm:ml-2"
+                        />
+                      </Menu.Button>
+                      {createPortal(
+                        <HeadlessMenu.Items
+                          as="div"
+                          className="fixed z-[9999] w-40 p-2 shadow-[0px_3px_10px_#00000017] bg-white border-transparent rounded-md dark:bg-darkmode-600 dark:border-transparent"
+                          style={{
+                            top: exportMenuPos.top,
+                            right: exportMenuPos.right,
+                          }}
+                        >
+                          <Menu.Item
+                            className={"flex "}
+                            onClick={() => {
+                              const fileName = isDirectCust
+                                ? `Dr/Cr_Statement_${getTodayDate()}.xlsx`
+                                : `Logger_franchisee_${getTodayDate()}.xlsx`;
 
-        <div className="w-full">
-          <FormLabel htmlFor="modal-form-5">
-            FROM DATE <span className="text-red-500">*</span>
-          </FormLabel>
-          <FormInput
-            id="modal-form-5"
-            type="date"
-            value={fromDate}
-            min={get90DaysBeforeDate()}
-            max={toDate}
-            onChange={(e) => setFromDate(e.target.value)}
-          />
-        </div>
-        <div className="w-full">
-          <FormLabel htmlFor="modal-form-5">
-            TO DATE <span className="text-red-500">*</span>
-          </FormLabel>
-          <FormInput
-            id="modal-form-5"
-            type="date"
-            value={toDate}
-            min={fromDate}
-            max={getCurrentDate()}
-            onChange={(e) => setToDate(e.target.value)}
-          />
-        </div>
+                              convertJSONtoXLSX(
+                                formatData(printData),
+                                fileName,
+                              );
+                            }}
+                          >
+                            <Lucide icon="FileText" className="w-4 h-4 mr-2" />{" "}
+                            Export XLSX
+                          </Menu.Item>
+                          <Menu.Item
+                            className={"flex "}
+                            onClick={() => {
+                              const fileName = isDirectCust
+                                ? `Dr/Cr_Statement_${getTodayDate()}.csv`
+                                : `Logger_franchisee_${getTodayDate()}.csv`;
 
-        <div className="w-full flex">
-          <FormInput
-            type="text"
-            placeholder="Enter AWB No."
-            value={search}
-            className="w-2/3"
-            onChange={(e) => {
-              setSearch(e.target.value.replace(/\s/g, ""));
-              setPage(1);
-            }}
-          />
-          <Button
-            className="w-1/3 rounded-lg bg-red-500 hover:bg-red-600 text-white ml-2"
-            onClick={() => {
-              setSearch("");
-              setPage(1);
-            }}
-          >
-            RESET
-          </Button>
-        </div>
-        {logData.length > 0 && (
-          <div className="w-[100%]" style={{ width: "100%" }}>
-            <Menu className=" w-[100%] " style={{ width: "100%" }}>
-              <Menu.Button
-                as={Button}
-                variant="outline-secondary"
-                className="w-[100%] sm:w-auto"
-                style={{ width: "100%" }}
-              >
-                <Lucide icon="FileText" className="w-4 h-4 mr-2" /> Export
-                <Lucide
-                  icon="ChevronDown"
-                  className="w-4 h-4 ml-auto sm:ml-2"
-                />
-              </Menu.Button>
-              <Menu.Items className="w-40">
-                <Menu.Item
-                  className={"flex "}
-                  onClick={() => {
-                    const fileName = isDirectCust
-                      ? `Dr/Cr_Statement_${getTodayDate()}.xlsx`
-                      : `Logger_franchisee_${getTodayDate()}.xlsx`;
-
-                    convertJSONtoXLSX(formatData(printData), fileName);
-                  }}
-                >
-                  <Lucide icon="FileText" className="w-4 h-4 mr-2" /> Export
-                  XLSX
-                </Menu.Item>
-                <Menu.Item
-                  className={"flex "}
-                  onClick={() => {
-                    const fileName = isDirectCust
-                      ? `Dr/Cr_Statement_${getTodayDate()}.csv`
-                      : `Logger_franchisee_${getTodayDate()}.csv`;
-
-                    convertJSONtoCSV(formatCSVData(printData), fileName);
-                  }}
-                >
-                  <Lucide icon="FileText" className="w-4 h-4 mr-2" /> Export CSV
-                </Menu.Item>
-                <Menu.Item className={"flex "} onClick={generatePDF}>
-                  <Lucide icon="FileText" className="w-4 h-4 mr-2" /> Export Pdf
-                </Menu.Item>
-              </Menu.Items>
-            </Menu>
+                              convertJSONtoCSV(
+                                formatCSVData(printData),
+                                fileName,
+                              );
+                            }}
+                          >
+                            <Lucide icon="FileText" className="w-4 h-4 mr-2" />{" "}
+                            Export CSV
+                          </Menu.Item>
+                          <Menu.Item className={"flex "} onClick={generatePDF}>
+                            <Lucide icon="FileText" className="w-4 h-4 mr-2" />{" "}
+                            Export Pdf
+                          </Menu.Item>
+                        </HeadlessMenu.Items>,
+                        document.body,
+                      )}
+                    </Menu>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
-        )}
-      </div>
-      <div className="flex justify-center w-full my-4 border-t border-slate-200 dark:border-darkmode-400"></div>
 
-      {logData.length > 0 ? (
-        <div className="overflow-x-auto ">
-          <Table className="table table-text-small mb-0 border ">
-            <Table.Thead
-              variant="dark"
-              className="thead-primary table-sorting bg-mustard"
-            >
-              <Table.Tr className="text-center ">
-                <Table.Th className="whitespace-nowrap border">Sr.No.</Table.Th>
-                <Table.Th className="whitespace-nowrap border">Date</Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  Transaction Type
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  AWB No.
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  Opening Balance{" "}
-                  {isOverseas && currencyId
-                    ? `(${
-                        (
-                          currencyData?.find(
-                            (item) => item?.id == currencyId,
-                          ) ?? currencyData?.find((item) => item?.id == 24)
-                        )?.symbol || " "
-                      })`
-                    : "(₹)"}
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  Dr{" "}
-                  {isOverseas && currencyId
-                    ? `(${
-                        (
-                          currencyData?.find(
-                            (item) => item?.id == currencyId,
-                          ) ?? currencyData?.find((item) => item?.id == 24)
-                        )?.symbol || " "
-                      })`
-                    : "(₹)"}
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  Cr{" "}
-                  {isOverseas && currencyId
-                    ? `(${
-                        (
-                          currencyData?.find(
-                            (item) => item?.id == currencyId,
-                          ) ?? currencyData?.find((item) => item?.id == 24)
-                        )?.symbol || " "
-                      })`
-                    : "(₹)"}
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  Closing Balance{" "}
-                  {isOverseas && currencyId
-                    ? `(${
-                        (
-                          currencyData?.find(
-                            (item) => item?.id == currencyId,
-                          ) ?? currencyData?.find((item) => item?.id == 24)
-                        )?.symbol || " "
-                      })`
-                    : "(₹)"}
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  UTR No/ Chq No/NEFT
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  Remarks
-                </Table.Th>
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {logData?.map(
-                (data, index) =>
-                  data?.is_active == "1" && (
-                    <Table.Tr key={index} className={`text-left  intro-x`}>
-                      <Table.Td className="border whitespace-nowrap text-right">
-                        {(page - 1) * 20 + (index + 1)}.
-                      </Table.Td>
-                      <Table.Td className="border whitespace-nowrap ">
-                        {formatDate(data?.entry_date)}
-                      </Table.Td>
-                      <Table.Td className="border whitespace-nowrap">
-                        {data?.entry_type}
-                      </Table.Td>
-                      <Table.Td className="border whitespace-nowrap">
-                        {data?.airwaybilno || "N.A."}
-                      </Table.Td>
-                      <Table.Td className="border whitespace-nowrap text-right">
-                        {indianFormat(Number(data?.opening_balance))}
-                      </Table.Td>
-                      <Table.Td className="border whitespace-nowrap text-right">
-                        {data?.transaction_type?.toUpperCase() == "DR"
-                          ? indianFormat(Number(data?.entry_amount))
-                          : "0.00"}
-                      </Table.Td>
-                      <Table.Td className="border whitespace-nowrap text-right">
-                        {data?.transaction_type?.toUpperCase() == "CR"
-                          ? indianFormat(Number(data?.entry_amount))
-                          : "0.00"}
-                      </Table.Td>
-                      <Table.Td className="border whitespace-nowrap text-right">
-                        {indianFormat(Number(data?.closing_balance))}
-                      </Table.Td>
-                      <Table.Td className="border whitespace-nowrap">
-                        {data?.utrn !== "NULL" && data?.utrn
-                          ? data?.utrn
-                          : data?.cheque_no !== "NULL" && data?.cheque_no
-                            ? data?.cheque_no
-                            : data?.bank_ref_no !== "NULL" && data?.bank_ref_no
-                              ? data?.bank_ref_no
-                              : "-"}
-                      </Table.Td>
-                      <Table.Td className="border whitespace-nowrap">
-                        {data?.remarks == "NULL"
-                          ? "N.A."
-                          : !data?.remarks
-                            ? "N.A."
-                            : data?.remarks}
-                      </Table.Td>
-                    </Table.Tr>
-                  ),
+          <div className="p-2 lg:p-3 bg-[#fff9ed] ">
+            <div className="grid  grid-cols-12 items-end gap-2 w-full" data-aos="fade-up">
+              <div className="col-span-12 lg:col-span-3">
+                <FormLabel htmlFor="modal-form-5" className="mb-0">
+                  FROM DATE <span className="text-red-500">*</span>
+                </FormLabel>
+                <FormInput
+                  id="modal-form-5"
+                  type="date"
+                  value={fromDate}
+                  min={get90DaysBeforeDate()}
+                  max={toDate}
+                  className="w-full"
+                  onChange={(e) => setFromDate(e.target.value)}
+                />
+              </div>
+              <div className="col-span-12 lg:col-span-3">
+                <FormLabel htmlFor="modal-form-5" className="mb-0">
+                  TO DATE <span className="text-red-500">*</span>
+                </FormLabel>
+                <FormInput
+                  id="modal-form-5"
+                  type="date"
+                  value={toDate}
+                  className="w-full"
+                  min={fromDate}
+                  max={getCurrentDate()}
+                  onChange={(e) => setToDate(e.target.value)}
+                />
+              </div>
+
+              <div className="col-span-12 lg:col-span-3">
+                <FormInput
+                  type="text"
+                  placeholder="Enter AWB No."
+                  value={search}
+                  className="w-full"
+                  onChange={(e) => {
+                    setSearch(e.target.value.replace(/\s/g, ""));
+                    setPage(1);
+                  }}
+                />
+              </div>
+
+              <div className="col-span-12 lg:col-span-2">
+                {" "}
+                <Button
+                  className="w-1/3 rounded-lg bg-red-500 hover:bg-red-600 text-white ml-2 border-none"
+                  onClick={() => {
+                    setSearch("");
+                    setPage(1);
+                  }}
+                >
+                  RESET
+                </Button>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-2  lg:p-6">
+            <div className="w-full  z-[0] relative" data-aos="fade-up">
+              {logData.length > 0 ? (
+                <div className="overflow-x-auto ">
+                  <Table className="table table-text-small mb-0 border ">
+                    <Table.Thead
+                      variant="dark"
+                      className="thead-primary table-sorting bg-mustard"
+                    >
+                      <Table.Tr className="text-center ">
+                        <Table.Th className="whitespace-nowrap border">
+                          Sr.No.
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          Date
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          Transaction Type
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          AWB No.
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          Opening Balance{" "}
+                          {isOverseas && currencyId
+                            ? `(${
+                                (
+                                  currencyData?.find(
+                                    (item) => item?.id == currencyId,
+                                  ) ??
+                                  currencyData?.find((item) => item?.id == 24)
+                                )?.symbol || " "
+                              })`
+                            : "(₹)"}
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          Dr{" "}
+                          {isOverseas && currencyId
+                            ? `(${
+                                (
+                                  currencyData?.find(
+                                    (item) => item?.id == currencyId,
+                                  ) ??
+                                  currencyData?.find((item) => item?.id == 24)
+                                )?.symbol || " "
+                              })`
+                            : "(₹)"}
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          Cr{" "}
+                          {isOverseas && currencyId
+                            ? `(${
+                                (
+                                  currencyData?.find(
+                                    (item) => item?.id == currencyId,
+                                  ) ??
+                                  currencyData?.find((item) => item?.id == 24)
+                                )?.symbol || " "
+                              })`
+                            : "(₹)"}
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          Closing Balance{" "}
+                          {isOverseas && currencyId
+                            ? `(${
+                                (
+                                  currencyData?.find(
+                                    (item) => item?.id == currencyId,
+                                  ) ??
+                                  currencyData?.find((item) => item?.id == 24)
+                                )?.symbol || " "
+                              })`
+                            : "(₹)"}
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          UTR No/ Chq No/NEFT
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          Remarks
+                        </Table.Th>
+                      </Table.Tr>
+                    </Table.Thead>
+                    <Table.Tbody>
+                      {logData?.map(
+                        (data, index) =>
+                          data?.is_active == "1" && (
+                            <Table.Tr
+                              key={index}
+                              className={`text-left  intro-x`}
+                            >
+                              <Table.Td className="border whitespace-nowrap text-right">
+                                {(page - 1) * 20 + (index + 1)}.
+                              </Table.Td>
+                              <Table.Td className="border whitespace-nowrap ">
+                                {formatDate(data?.entry_date)}
+                              </Table.Td>
+                              <Table.Td className="border whitespace-nowrap">
+                                {data?.entry_type}
+                              </Table.Td>
+                              <Table.Td className="border whitespace-nowrap">
+                                {data?.airwaybilno || "N.A."}
+                              </Table.Td>
+                              <Table.Td className="border whitespace-nowrap text-right">
+                                {indianFormat(Number(data?.opening_balance))}
+                              </Table.Td>
+                              <Table.Td className="border whitespace-nowrap text-right">
+                                {data?.transaction_type?.toUpperCase() == "DR"
+                                  ? indianFormat(Number(data?.entry_amount))
+                                  : "0.00"}
+                              </Table.Td>
+                              <Table.Td className="border whitespace-nowrap text-right">
+                                {data?.transaction_type?.toUpperCase() == "CR"
+                                  ? indianFormat(Number(data?.entry_amount))
+                                  : "0.00"}
+                              </Table.Td>
+                              <Table.Td className="border whitespace-nowrap text-right">
+                                {indianFormat(Number(data?.closing_balance))}
+                              </Table.Td>
+                              <Table.Td className="border whitespace-nowrap">
+                                {data?.utrn !== "NULL" && data?.utrn
+                                  ? data?.utrn
+                                  : data?.cheque_no !== "NULL" &&
+                                      data?.cheque_no
+                                    ? data?.cheque_no
+                                    : data?.bank_ref_no !== "NULL" &&
+                                        data?.bank_ref_no
+                                      ? data?.bank_ref_no
+                                      : "-"}
+                              </Table.Td>
+                              <Table.Td className="border whitespace-nowrap">
+                                {data?.remarks == "NULL"
+                                  ? "N.A."
+                                  : !data?.remarks
+                                    ? "N.A."
+                                    : data?.remarks}
+                              </Table.Td>
+                            </Table.Tr>
+                          ),
+                      )}
+                    </Table.Tbody>
+                  </Table>
+                </div>
+              ) : isLoading ? (
+                <IsLoading />
+              ) : (
+                <p className="text-gray-400 text-center">No Data Found!</p>
               )}
-            </Table.Tbody>
-          </Table>
-        </div>
-      ) : isLoading ? (
-        <IsLoading />
-      ) : (
-        <p className="text-gray-400 text-center">No Data Found!</p>
-      )}
 
-      {logData.length > 0 && (
-        <CommonPagination
-          totalpages={totalpages}
-          onPageChange={handlePagechange}
-          page={page}
-        />
-      )}
-    </div>
+              {logData.length > 0 && (
+                <CommonPagination
+                  totalpages={totalpages}
+                  onPageChange={handlePagechange}
+                  page={page}
+                />
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
   );
 };
 

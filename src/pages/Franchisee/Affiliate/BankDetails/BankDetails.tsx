@@ -5,7 +5,10 @@ import Button from "../../../../base-components/Button";
 import { DELETE, POST, PUT, commongetrequest } from "../../../../AllServices/services";
 import { useAlert } from "../../../../ContextProvider/AlertContext";
 import { FormCheck, FormInput, FormLabel, FormSwitch } from "../../../../base-components/Form";
+import { Landmark, User } from "lucide-react";
 
+import AOS from "aos";
+import "aos/dist/aos.css";
 export default function AffiliateBank() {
 
   const [bankAccounts, setBankAccounts] = useState([]);
@@ -114,24 +117,54 @@ const {showAlert}=useAlert()
 
 
 
+useEffect(() => {
+  AOS.init({
+    duration: 1000,
+    once: true,
+    offset: 100,
+  });
+}, []);
 return (
-  <div title="Bank Details - sKart" className="bg-gray-100 text-gray-800">
-    <div className=" mx-auto px-2 lg:px-5">
-      <div className="block lg:flex justify-between items-center mb-6 mt-4">
-        <h1 className="text-3xl font-bold mb-2 ">Bank Details</h1>
+  <>
 
-        <Button
+
+ <div className="w-full mt-2 mb-4">
+        <div className="mt-1 w-full bg-white rounded-[10px]  border border-white" data-aos="fade-up" data-aos-delay="100">
+          <div className=" w-full py-2  px-3 border-b border-white commonGradientBooking  rounded-t-[10px]">
+            <div className="block lg:flex items-center justify-between w-full z-[4]  relative">
+              <div>
+                <div className="flex items-center gap-2 mb-2 lg:mb-0">
+                  <i className=" w-[25px] h-[25px]  rounded-lg flex items-center justify-center bg-mustard">
+                    <Landmark className="w-[17px]  text-[#fff] " />
+                  </i>
+                  <h4 className="text-[16px] font-medium text-white ">
+                  Bank Details
+                  </h4>
+                </div>
+              </div>
+
+              <div className="flex items-center">
+
+    <Button
           onClick={() => setShowAddModal(true)}
-          className="btn btn-primary bg-mustard text-white px-5 py-2 rounded-md flex items-center gap-2 hover:bg-mustard transition"
+          className="btn btn-primary bg-blue-500 border-none h-[32px] text-white px-2 py-2 rounded-md flex items-center gap-2 hover:bg-mustard transition"
         >
           <FiPlus size={16} />
           Add Bank Account
         </Button>
-      </div>
-      <div className="flex justify-center w-full my-4 border-t border-slate-200 dark:border-darkmode-400"></div>
+
+              </div>
+            </div>
+          </div>
+
+          <div className="p-2  lg:p-6" data-aos="fade-up" data-aos-delay="200">
+  <div title="Bank Details - sKart" className=" text-gray-800">
+    <div className=" mx-auto px-2 lg:px-5">
+
+    
 
       {bankAccounts.length === 0 ? (
-        <div className="bg-white rounded-lg shadow p-6">
+        <div className="">
           <div className="text-center py-10 text-gray-500">
             <p className="text-lg mb-2 font-medium">
               No bank accounts added yet
@@ -238,10 +271,16 @@ return (
           ))}
         </div>
       )}
+ </div>
+  </div>
+		  </div>
+        </div>
+      </div>
+
 
       {showAddModal && (
         <div
-          className="fixed inset-0 bg-black/50 flex justify-center items-center z-50"
+          className="fixed inset-0 bg-black/50 flex justify-center items-center z-50 top-0 left-0 w-full h-full"
           //   onClick={() => setShowAddModal(false)}
         >
           <div
@@ -329,8 +368,11 @@ return (
           </div>
         </div>
       )}
-    </div>
-  </div>
+   
+
+
+
+  </>
 );
 
 }

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { FormInput, FormLabel } from "../../../base-components/Form";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -23,6 +23,9 @@ import booking_plane from "../../../assets/images/booking_plane.png";
 import sport_truck from "../../../assets/images/sport_truck.png";
 import CalculatorExport from "../../../assets/images/calculator_export.png";
 import CalculatorImport from "../../../assets/images/calculator_import.png";
+
+import AOS from "aos";
+import "aos/dist/aos.css";
 
 axios.defaults.withCredentials = true;
 
@@ -443,8 +446,17 @@ const main = () => {
     setSelecteddata3import(intselecteddata3);
     setSelecteddestinationpincodedata(intoriginpincodedata);
   };
+
+useEffect(() => {
+  AOS.init({
+    duration: 1000,
+    once: true,
+    offset: 100,
+  });
+}, []);
+
   return (
-    <div className="w-full max-w-2xl mx-auto my-8 bg-white rounded-xl border border-[#e7e8ea]">
+    <div className="w-full max-w-2xl mx-auto my-8 bg-white rounded-xl border border-[#e7e8ea]" data-aos="fade-up">
       {/* Header */}
       <div className="serviceability-header  flex justify-between relative overflow-hidden items-center gap-3 px-3 sm:px-5 py-2 border-b border-[#e7e8ea] bg-[#F6F8FB] rounded-t-xl bg-[linear-gradient(155deg,_#FFF4E7_0%,_#fff_30%,_#fdfdfd_100%)]">
         <div className="sport_scooteranimate z-[0] "></div>
@@ -460,7 +472,7 @@ const main = () => {
           </h2>
         </div>
 
-        <div className="relative flex-1 min-w-0 h-[40px] hidden sm:block">
+        <div className="relative flex-1 min-w-0 h-[40px] hidden sm:block" data-aos="fade-up">
           <div className="cloud bookingPlan sportPlane">
             <img src={booking_plane} className="w-[60px]" />
           </div>
@@ -512,7 +524,7 @@ const main = () => {
       </div>
 
       {/* Tab pills + Upload Document */}
-      <div className="flex items-center justify-between px-3 sm:px-5 pt-4 pb-3 ">
+      <div className="flex items-center justify-between px-3 sm:px-5 pt-4 pb-3 " data-aos="fade-up">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between w-full pb-3 gap-3 border-b-[2px] border-[#f1f5f9] mb-4">
           <div className="flex gap-1 bg-[#f4f4f4] px-[5px] py-[5px] rounded-lg w-fit">
             <button

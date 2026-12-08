@@ -25,6 +25,10 @@ import {
 } from "../../../utils";
 import { useFranchisee } from "../../../ContextProvider/FranchiseeContext";
 import IsLoading from "../../../components/isLoading/isLoading";
+import { FileCheck, User } from "lucide-react";
+
+import AOS from "aos";
+import "aos/dist/aos.css";
 
 const Index: React.FC = () => {
   const {
@@ -73,7 +77,7 @@ const Index: React.FC = () => {
         startDate,
         endDate,
         page - 1,
-        20
+        20,
       );
       if (response?.data?.status == 200) {
         if (response?.data?.data?.length > 0) {
@@ -89,7 +93,7 @@ const Index: React.FC = () => {
           response?.data?.message ||
             response?.response?.data?.message ||
             response?.message,
-          "error"
+          "error",
         );
       }
     } catch (error) {
@@ -116,13 +120,13 @@ const Index: React.FC = () => {
         "booking",
         franchiseeId,
         startDate,
-        endDate
+        endDate,
       );
       if (res?.status == 200) {
         if (res?.data?.data?.length > 0) {
           convertJSONtoCSV(
             formatData(res?.data?.data || []),
-            `Booking_monthly_report_${getTodayDate()}.csv`
+            `Booking_monthly_report_${getTodayDate()}.csv`,
           );
         } else {
           showAlert("No Data Found", "warning");
@@ -130,7 +134,7 @@ const Index: React.FC = () => {
       } else {
         showAlert(
           res?.data?.message || res?.response?.data?.message || res?.message,
-          "warning"
+          "warning",
         );
       }
     } catch (error) {
@@ -212,11 +216,11 @@ const Index: React.FC = () => {
       "Delivery State": data?.state || "-",
       "Country Name":
         countryData?.find(
-          (elem) => elem?.country_id == data?.delivery_country_id
+          (elem) => elem?.country_id == data?.delivery_country_id,
         )?.country_name || "-",
       Status:
         dispatchData?.find(
-          (elem) => elem?.status_code == data?.dispatch_status_code
+          (elem) => elem?.status_code == data?.dispatch_status_code,
         )?.status || "-",
       Reference: data?.order_referenceno || "",
     }));
@@ -233,369 +237,425 @@ const Index: React.FC = () => {
     getData();
   }, [page]);
 
+  useEffect(() => {
+    AOS.init({
+      duration: 1000,
+      once: true,
+      offset: 100,
+    });
+  }, []);
+
   return (
-    <div className="w-full max-w-8xl mx-auto p-3 px-2 lg:p-6 lg:px-10 mt-2  lg:mt-8  bg-white rounded-lg shadow-lg z-[0] relative">
-      <div className="grid  sm:grid-cols-1 md:grid-cols-3 lg:grid-cols-4  xl:grid-cols-5  items-end gap-2 lg:gap-8 w-full">
-        <div className="w-full">
-          <h1 className="text-2xl font-bold ">Invoice</h1>
-        </div>
-        <div className="w-full">
-          <FormLabel htmlFor="modal-form-5">
-            START DATE <span className="text-red-500">*</span>
-          </FormLabel>
-          <FormInput
-            id="modal-form-5"
-            type="date"
-            value={fromDate}
-            max={toDate}
-            onChange={(e) => setFromDate(e.target.value)}
-          />
-        </div>{" "}
-        <div className="w-full">
-          <FormLabel htmlFor="modal-form-5">
-            END DATE <span className="text-red-500">*</span>
-          </FormLabel>
-          <FormInput
-            id="modal-form-5"
-            type="date"
-            value={toDate}
-            min={fromDate}
-            max={getCurrentDate()}
-            onChange={(e) => {
-              setToDate(e.target.value);
-            }}
-          />
-        </div>
-        <div className="flex w-full items-end">
-          <Button
-            className=" w-full bg-mustard text-white"
-            disabled={spinner || (!fromDate && !toDate)}
-            onClick={() => {
-              setSpinner(true);
-              getData();
-            }}
-          >
-            <Lucide
-              icon="Search"
-              className="w-4 h-4 mr-2 text-white stroke-2.5"
-            />
-            Search
-            {spinner && (
-              <LoadingIcon
-                icon="puff"
-                color="white"
-                className="w-5 h-5 ml-2 stroke-2.5 text-white"
-              />
-            )}
-          </Button>
-        </div>
-        <div className="w-full">
-          <Button
-            className="w-full  bg-green-500 text-white"
-            disabled={exportSpinner || (!fromDate && !toDate)}
-            onClick={downloadData}
-          >
-            <Lucide
-              icon="Download"
-              className="w-4 h-4 mr-2 text-white stroke-2.5"
-            />{" "}
-            Export CSV
-            {exportSpinner && (
-              <LoadingIcon
-                icon="puff"
-                color="white"
-                className="w-5 h-5 ml-2 stroke-2.5 text-white"
-              />
-            )}
-          </Button>
+    <>
+      <div className="w-full mt-2 mb-4">
+        <div
+          className="mt-1 w-full bg-white rounded-[10px]  border border-white"
+          data-aos="fade-up"
+        >
+          <div className=" w-full py-2  px-3 border-b border-white commonGradientBooking  rounded-t-[10px]">
+            <div className="block lg:flex items-center justify-between w-full z-[4]  relative">
+              <div>
+                <div className="flex items-center gap-2 mb-2 lg:mb-0">
+                  <i className=" w-[25px] h-[25px]  rounded-lg flex items-center justify-center bg-mustard">
+                    <FileCheck className="w-[17px]  text-[#fff] " />
+                  </i>
+                  <h4 className="text-[16px] font-medium text-white ">
+                    Invoice
+                  </h4>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-2 lg:p-3 bg-[#fff9ed]  w-full">
+            <div
+              className="grid  grid-cols-12 gap-2 w-full items-end"
+              data-aos="fade-up"
+            >
+              <div className="col-span-6 lg:col-span-3">
+                <FormLabel htmlFor="modal-form-5" className="mb-0">
+                  START DATE <span className="text-red-500">*</span>
+                </FormLabel>
+                <FormInput
+                  id="modal-form-5"
+                  type="date"
+                  value={fromDate}
+                  max={toDate}
+                  onChange={(e) => setFromDate(e.target.value)}
+                />
+              </div>{" "}
+              <div className="col-span-6 lg:col-span-3">
+                <FormLabel htmlFor="modal-form-5" className="mb-0">
+                  END DATE <span className="text-red-500">*</span>
+                </FormLabel>
+                <FormInput
+                  id="modal-form-5"
+                  type="date"
+                  value={toDate}
+                  min={fromDate}
+                  max={getCurrentDate()}
+                  onChange={(e) => {
+                    setToDate(e.target.value);
+                  }}
+                />
+              </div>
+              <div className="col-span-12 lg:col-span-3">
+                <div className="flex w-full gap-2">
+                  <div className="flex  items-end">
+                    <Button
+                      className=" w-full bg-mustard text-white border-none"
+                      disabled={spinner || (!fromDate && !toDate)}
+                      onClick={() => {
+                        setSpinner(true);
+                        getData();
+                      }}
+                    >
+                      <Lucide
+                        icon="Search"
+                        className="w-4 h-4 mr-2 text-white stroke-2.5"
+                      />
+                      Search
+                      {spinner && (
+                        <LoadingIcon
+                          icon="puff"
+                          color="white"
+                          className="w-5 h-5 ml-2 stroke-2.5 text-white"
+                        />
+                      )}
+                    </Button>
+                  </div>
+                  <div className="">
+                    <Button
+                      className="w-full  bg-green-500 text-white border-none"
+                      disabled={exportSpinner || (!fromDate && !toDate)}
+                      onClick={downloadData}
+                    >
+                      <Lucide
+                        icon="Download"
+                        className="w-4 h-4 mr-2 text-white stroke-2.5"
+                      />{" "}
+                      Export CSV
+                      {exportSpinner && (
+                        <LoadingIcon
+                          icon="puff"
+                          color="white"
+                          className="w-5 h-5 ml-2 stroke-2.5 text-white"
+                        />
+                      )}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>{" "}
+          </div>
+
+          <div className="p-2  lg:p-6">
+            <div className="w-full] relative">
+              {bookingData?.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <Table className="table table-text-small mb-0 border">
+                    <Table.Thead className="thead-primary table-sorting bg-mustard">
+                      <Table.Tr className="text-center text-white">
+                        <Table.Th className="whitespace-nowrap border">
+                          BOOKING DATE
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          VENDOR NAME
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          AWB No. (Reference No.)
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          Skart AWB No.
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          Destination
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          D/S
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          PKG
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          WEIGHT
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          STATUS
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          AMOUNT{" "}
+                          {isOverseas && currencyId
+                            ? `(${
+                                (
+                                  currencyData?.find(
+                                    (item) => item?.id == currencyId,
+                                  ) ??
+                                  currencyData?.find((item) => item?.id == 24)
+                                )?.symbol || " "
+                              })`
+                            : "(₹)"}
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          FSC{" "}
+                          {isOverseas && currencyId
+                            ? `(${
+                                (
+                                  currencyData?.find(
+                                    (item) => item?.id == currencyId,
+                                  ) ??
+                                  currencyData?.find((item) => item?.id == 24)
+                                )?.symbol || " "
+                              })`
+                            : "(₹)"}
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          OTHER{" "}
+                          {isOverseas && currencyId
+                            ? `(${
+                                (
+                                  currencyData?.find(
+                                    (item) => item?.id == currencyId,
+                                  ) ??
+                                  currencyData?.find((item) => item?.id == 24)
+                                )?.symbol || " "
+                              })`
+                            : "(₹)"}
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          SUB TOTAL{" "}
+                          {isOverseas && currencyId
+                            ? `(${
+                                (
+                                  currencyData?.find(
+                                    (item) => item?.id == currencyId,
+                                  ) ??
+                                  currencyData?.find((item) => item?.id == 24)
+                                )?.symbol || " "
+                              })`
+                            : "(₹)"}
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          GST{" "}
+                          {isOverseas && currencyId
+                            ? `(${
+                                (
+                                  currencyData?.find(
+                                    (item) => item?.id == currencyId,
+                                  ) ??
+                                  currencyData?.find((item) => item?.id == 24)
+                                )?.symbol || " "
+                              })`
+                            : "(₹)"}
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          TOTAL{" "}
+                          {isOverseas && currencyId
+                            ? `(${
+                                (
+                                  currencyData?.find(
+                                    (item) => item?.id == currencyId,
+                                  ) ??
+                                  currencyData?.find((item) => item?.id == 24)
+                                )?.symbol || " "
+                              })`
+                            : "(₹)"}
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          AWB LABEL
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          PROFORMA INVOICE
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          SHIPPER INVOICE
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          AUTHORITY
+                        </Table.Th>
+                      </Table.Tr>
+                    </Table.Thead>
+                    <Table.Tbody>
+                      {bookingData?.map((data, index) => (
+                        <Table.Tr
+                          key={index}
+                          className={`text-LEFT intro-x capitalize`}
+                        >
+                          <Table.Td className="border whitespace-nowrap">
+                            {formatDate(data?.booking_date)}
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap">
+                            {productTypes.find(
+                              (item) => item.product_id == data?.courier_id,
+                            )?.product_name || "-"}
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap">
+                            {data?.airwaybilno || "-"}
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap">
+                            {data?.skyway_airwaybilno || "-"}
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap">
+                            {data?.consignee_data?.city} (
+                            {countryData?.find(
+                              (elem) =>
+                                elem?.country_id == data?.delivery_country_id,
+                            )?.country_name || "N.A."}
+                            )
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap">
+                            {data?.booking_shipment_type_id == 1
+                              ? "Non-Document"
+                              : data?.booking_shipment_type_id == 2
+                                ? "Document"
+                                : data?.booking_shipment_type_id == 4
+                                  ? "Commercial"
+                                  : "N.A." || "N.A."}
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap text-right">
+                            {data?.number_of_pieces}
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap text-right">
+                            {data?.chargeable_weight}
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap">
+                            {dispatchData?.find(
+                              (elem) =>
+                                elem?.status_code == data?.dispatch_status_code,
+                            )?.status || "-"}
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap text-right">
+                            {data?.selling_data?.base_amount
+                              ? indianFormat(data?.selling_data?.base_amount)
+                              : "0.00"}
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap text-right">
+                            {data?.selling_data?.fsc_amount
+                              ? indianFormat(data?.selling_data?.fsc_amount)
+                              : "0.00"}
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap text-right">
+                            {data?.selling_data?.other_amount
+                              ? indianFormat(data?.selling_data?.other_amount)
+                              : "0.00"}
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap text-right">
+                            {data?.selling_data?.sub_amount
+                              ? indianFormat(data?.selling_data?.sub_amount)
+                              : "0.00"}
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap text-right">
+                            {data?.selling_data?.gst
+                              ? indianFormat(data?.selling_data?.gst)
+                              : "0.00"}
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap text-right">
+                            {data?.selling_data?.total_amount
+                              ? indianFormat(data?.selling_data?.total_amount)
+                              : "0.00"}
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap">
+                            {data?.awb_lebel && data?.awb_lebel !== "null" ? (
+                              <Button
+                                variant="linkedin"
+                                size="sm"
+                                className="h-8 whitespace-nowrap"
+                                onClick={() =>
+                                  downloadAttachment(
+                                    data?.awb_lebel,
+                                    `Dispatch_Label_${data?.airwaybilno}`,
+                                  )
+                                }
+                              >
+                                AWB Label
+                              </Button>
+                            ) : (
+                              "N.A."
+                            )}
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap">
+                            {data?.invoice_url &&
+                            data?.invoice_url != "null" ? (
+                              <Button
+                                size="sm"
+                                className="h-8 whitespace-nowrap bg-mustard text-white"
+                                onClick={() =>
+                                  downloadAttachment(
+                                    data?.invoice_url,
+                                    `invoice_${data?.airwaybilno}`,
+                                  )
+                                }
+                              >
+                                Invoice
+                              </Button>
+                            ) : (
+                              "N.A."
+                            )}
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap">
+                            {data?.shipper_invoice &&
+                            data?.shipper_invoice != "null" ? (
+                              <Button
+                                size="sm"
+                                className="h-8 whitespace-nowrap bg-mustard text-white"
+                                onClick={() =>
+                                  downloadAttachment(
+                                    data?.shipper_invoice,
+                                    `shipper_invoice_${data?.airwaybilno}`,
+                                  )
+                                }
+                              >
+                                Shipper Invoice
+                              </Button>
+                            ) : (
+                              "N.A."
+                            )}
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap">
+                            {data?.auth_letter &&
+                            data?.auth_letter != "null" ? (
+                              <Button
+                                variant="linkedin"
+                                size="sm"
+                                className="h-8 whitespace-nowrap"
+                                onClick={() =>
+                                  downloadAttachment(
+                                    data?.auth_letter,
+                                    `Authority_Letter_${data?.airwaybilno}`,
+                                  )
+                                }
+                              >
+                                Authority Letter
+                              </Button>
+                            ) : (
+                              "N.A."
+                            )}
+                          </Table.Td>
+                        </Table.Tr>
+                      ))}
+                    </Table.Tbody>
+                  </Table>
+                </div>
+              ) : isLoading ? (
+                <IsLoading />
+              ) : (
+                <p className="text-gray-400 text-center">No Data Found!</p>
+              )}
+
+              {/* BEGIN: Pagination */}
+              {bookingData?.length > 0 && (
+                <CommonPagination
+                  totalpages={totalpages}
+                  onPageChange={handlePagechange}
+                  page={page}
+                />
+              )}
+              {/* END: Pagination */}
+            </div>
+          </div>
         </div>
       </div>
-
-      <div className="flex justify-center w-full my-4 border-t border-slate-200 dark:border-darkmode-400"></div>
-
-      {bookingData?.length > 0 ? (
-        <div className="overflow-x-auto">
-          <Table className="table table-text-small mb-0 border">
-            <Table.Thead className="thead-primary table-sorting bg-mustard">
-              <Table.Tr className="text-center text-white">
-                <Table.Th className="whitespace-nowrap border">
-                  BOOKING DATE
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  VENDOR NAME
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  AWB No. (Reference No.)
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  Skart AWB No.
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  Destination
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">D/S</Table.Th>
-                <Table.Th className="whitespace-nowrap border">PKG</Table.Th>
-                <Table.Th className="whitespace-nowrap border">WEIGHT</Table.Th>
-                <Table.Th className="whitespace-nowrap border">STATUS</Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  AMOUNT{" "}
-                  {isOverseas && currencyId
-                    ? `(${
-                        (
-                          currencyData?.find(
-                            (item) => item?.id == currencyId
-                          ) ?? currencyData?.find((item) => item?.id == 24)
-                        )?.symbol || " "
-                      })`
-                    : "(₹)"}
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  FSC{" "}
-                  {isOverseas && currencyId
-                    ? `(${
-                        (
-                          currencyData?.find(
-                            (item) => item?.id == currencyId
-                          ) ?? currencyData?.find((item) => item?.id == 24)
-                        )?.symbol || " "
-                      })`
-                    : "(₹)"}
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  OTHER{" "}
-                  {isOverseas && currencyId
-                    ? `(${
-                        (
-                          currencyData?.find(
-                            (item) => item?.id == currencyId
-                          ) ?? currencyData?.find((item) => item?.id == 24)
-                        )?.symbol || " "
-                      })`
-                    : "(₹)"}
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  SUB TOTAL{" "}
-                  {isOverseas && currencyId
-                    ? `(${
-                        (
-                          currencyData?.find(
-                            (item) => item?.id == currencyId
-                          ) ?? currencyData?.find((item) => item?.id == 24)
-                        )?.symbol || " "
-                      })`
-                    : "(₹)"}
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  GST{" "}
-                  {isOverseas && currencyId
-                    ? `(${
-                        (
-                          currencyData?.find(
-                            (item) => item?.id == currencyId
-                          ) ?? currencyData?.find((item) => item?.id == 24)
-                        )?.symbol || " "
-                      })`
-                    : "(₹)"}
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  TOTAL{" "}
-                  {isOverseas && currencyId
-                    ? `(${
-                        (
-                          currencyData?.find(
-                            (item) => item?.id == currencyId
-                          ) ?? currencyData?.find((item) => item?.id == 24)
-                        )?.symbol || " "
-                      })`
-                    : "(₹)"}
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  AWB LABEL
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  PROFORMA INVOICE
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  SHIPPER INVOICE
-                </Table.Th>
-                <Table.Th className="whitespace-nowrap border">
-                  AUTHORITY
-                </Table.Th>
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {bookingData?.map((data, index) => (
-                <Table.Tr
-                  key={index}
-                  className={`text-LEFT intro-x capitalize`}
-                >
-                  <Table.Td className="border whitespace-nowrap">
-                    {formatDate(data?.booking_date)}
-                  </Table.Td>
-                  <Table.Td className="border whitespace-nowrap">
-                    {productTypes.find(
-                      (item) => item.product_id == data?.courier_id
-                    )?.product_name || "-"}
-                  </Table.Td>
-                  <Table.Td className="border whitespace-nowrap">
-                    {data?.airwaybilno || "-"}
-                  </Table.Td>
-                  <Table.Td className="border whitespace-nowrap">
-                    {data?.skyway_airwaybilno || "-"}
-                  </Table.Td>
-                  <Table.Td className="border whitespace-nowrap">
-                    {data?.consignee_data?.city} (
-                    {countryData?.find(
-                      (elem) => elem?.country_id == data?.delivery_country_id
-                    )?.country_name || "N.A."}
-                    )
-                  </Table.Td>
-                  <Table.Td className="border whitespace-nowrap">
-                    {data?.booking_shipment_type_id == 1
-                      ? "Non-Document"
-                      : data?.booking_shipment_type_id == 2
-                      ? "Document"
-                      : data?.booking_shipment_type_id == 4
-                      ? "Commercial"
-                      : "N.A." || "N.A."}
-                  </Table.Td>
-                  <Table.Td className="border whitespace-nowrap text-right">
-                    {data?.number_of_pieces}
-                  </Table.Td>
-                  <Table.Td className="border whitespace-nowrap text-right">
-                    {data?.chargeable_weight}
-                  </Table.Td>
-                  <Table.Td className="border whitespace-nowrap">
-                    {dispatchData?.find(
-                      (elem) => elem?.status_code == data?.dispatch_status_code
-                    )?.status || "-"}
-                  </Table.Td>
-                  <Table.Td className="border whitespace-nowrap text-right">
-                    {data?.selling_data?.base_amount
-                      ? indianFormat(data?.selling_data?.base_amount)
-                      : "0.00"}
-                  </Table.Td>
-                  <Table.Td className="border whitespace-nowrap text-right">
-                    {data?.selling_data?.fsc_amount
-                      ? indianFormat(data?.selling_data?.fsc_amount)
-                      : "0.00"}
-                  </Table.Td>
-                  <Table.Td className="border whitespace-nowrap text-right">
-                    {data?.selling_data?.other_amount
-                      ? indianFormat(data?.selling_data?.other_amount)
-                      : "0.00"}
-                  </Table.Td>
-                  <Table.Td className="border whitespace-nowrap text-right">
-                    {data?.selling_data?.sub_amount
-                      ? indianFormat(data?.selling_data?.sub_amount)
-                      : "0.00"}
-                  </Table.Td>
-                  <Table.Td className="border whitespace-nowrap text-right">
-                    {data?.selling_data?.gst
-                      ? indianFormat(data?.selling_data?.gst)
-                      : "0.00"}
-                  </Table.Td>
-                  <Table.Td className="border whitespace-nowrap text-right">
-                    {data?.selling_data?.total_amount
-                      ? indianFormat(data?.selling_data?.total_amount)
-                      : "0.00"}
-                  </Table.Td>
-                  <Table.Td className="border whitespace-nowrap">
-                    {data?.awb_lebel && data?.awb_lebel !== "null" ? (
-                      <Button
-                        variant="linkedin"
-                        size="sm"
-                        className="h-8 whitespace-nowrap"
-                        onClick={() =>
-                          downloadAttachment(
-                            data?.awb_lebel,
-                            `Dispatch_Label_${data?.airwaybilno}`
-                          )
-                        }
-                      >
-                        AWB Label
-                      </Button>
-                    ) : (
-                      "N.A."
-                    )}
-                  </Table.Td>
-                  <Table.Td className="border whitespace-nowrap">
-                    {data?.invoice_url && data?.invoice_url != "null" ? (
-                      <Button
-                        size="sm"
-                        className="h-8 whitespace-nowrap bg-mustard text-white"
-                        onClick={() =>
-                          downloadAttachment(
-                            data?.invoice_url,
-                            `invoice_${data?.airwaybilno}`
-                          )
-                        }
-                      >
-                        Invoice
-                      </Button>
-                    ) : (
-                      "N.A."
-                    )}
-                  </Table.Td>
-                  <Table.Td className="border whitespace-nowrap">
-                    {data?.shipper_invoice &&
-                    data?.shipper_invoice != "null" ? (
-                      <Button
-                        size="sm"
-                        className="h-8 whitespace-nowrap bg-mustard text-white"
-                        onClick={() =>
-                          downloadAttachment(
-                            data?.shipper_invoice,
-                            `shipper_invoice_${data?.airwaybilno}`
-                          )
-                        }
-                      >
-                        Shipper Invoice
-                      </Button>
-                    ) : (
-                      "N.A."
-                    )}
-                  </Table.Td>
-                  <Table.Td className="border whitespace-nowrap">
-                    {data?.auth_letter && data?.auth_letter != "null" ? (
-                      <Button
-                        variant="linkedin"
-                        size="sm"
-                        className="h-8 whitespace-nowrap"
-                        onClick={() =>
-                          downloadAttachment(
-                            data?.auth_letter,
-                            `Authority_Letter_${data?.airwaybilno}`
-                          )
-                        }
-                      >
-                        Authority Letter
-                      </Button>
-                    ) : (
-                      "N.A."
-                    )}
-                  </Table.Td>
-                </Table.Tr>
-              ))}
-            </Table.Tbody>
-          </Table>
-        </div>
-      ) : isLoading ? (
-        <IsLoading />
-      ) : (
-        <p className="text-gray-400 text-center">No Data Found!</p>
-      )}
-
-      {/* BEGIN: Pagination */}
-      {bookingData?.length > 0 && (
-        <CommonPagination
-          totalpages={totalpages}
-          onPageChange={handlePagechange}
-          page={page}
-        />
-      )}
-      {/* END: Pagination */}
-    </div>
+    </>
   );
 };
 

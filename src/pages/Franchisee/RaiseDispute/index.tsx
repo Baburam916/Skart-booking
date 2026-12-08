@@ -1,6 +1,13 @@
 import React, { useState, useEffect } from "react";
 import Button from "../../../base-components/Button";
-import { Download, PlusCircle, RefreshCcw, Search } from "lucide-react";
+import {
+  Contact,
+  Download,
+  PlusCircle,
+  RefreshCcw,
+  Search,
+  User,
+} from "lucide-react";
 import {
   FormInput,
   FormLabel,
@@ -17,6 +24,8 @@ import CommonModal from "../../../components/CommonModal";
 import { createDispute } from "../../../AllServices/config.service";
 import CommonPagination from "../Pagination";
 import { convertJSONtoCSV, indianFormat } from "../../../utils";
+import AOS from "aos";
+import "aos/dist/aos.css";
 
 const intfranchiseedata = {
   franchisee_id: "",
@@ -67,7 +76,7 @@ function main() {
       const res = await commongetrequest("booking/disputes/lookups");
       if (res?.status === 200 || res?.status === 204) {
         setDisputeRaisedForLookup(
-          res?.data?.data?.dispute_raised_for_lookup || []
+          res?.data?.data?.dispute_raised_for_lookup || [],
         );
         setDisputePriority(res?.data?.data?.dispute_priority_lookup);
         setDisputeStatus(res?.data?.data?.dispute_status_lookup);
@@ -82,7 +91,7 @@ function main() {
   const getCategoryName = (id: number | string | null) => {
     if (!id) return "";
     const found = disputeCategory.find(
-      (item: any) => Number(item.id) === Number(id)
+      (item: any) => Number(item.id) === Number(id),
     );
     return found?.name || "";
   };
@@ -161,7 +170,7 @@ function main() {
     try {
       setAllLoading(true);
       const res = await commongetrequest(
-        `booking/disputes?page=${page}&limit=${limit}&ticket_no=${ticketNo}&from_date=${startMonth}&to_date=${endMonth}&priority_id=${priorityType}&status_id=${statusType}`
+        `booking/disputes?page=${page}&limit=${limit}&ticket_no=${ticketNo}&from_date=${startMonth}&to_date=${endMonth}&priority_id=${priorityType}&status_id=${statusType}`,
       );
 
       if (res?.status === 200 || res?.status === 204) {
@@ -202,7 +211,7 @@ function main() {
       setDownloadisLoading(true);
 
       const res = await commongetrequest(
-        `booking/disputes?ticket_no=${ticketNo}&from_date=${startMonth}&to_date=${endMonth}&priority_id=${priorityType}&status_id=${statusType}`
+        `booking/disputes?ticket_no=${ticketNo}&from_date=${startMonth}&to_date=${endMonth}&priority_id=${priorityType}&status_id=${statusType}`,
       );
 
       if (res?.status === 200 || res?.status === 204) {
@@ -440,7 +449,7 @@ function main() {
             </FormLabel>
             <FormInput
               type="file"
-              className="bg-white border-2 border-gray-700"
+              className=" p-2  bg-[#f6f6f6] border border-[#eee] h-[40px] rounded-md w-full"
               // accept=".csv"
               onChange={handleFileChange}
             />
@@ -517,65 +526,80 @@ function main() {
     }).format(date);
   };
 
+  useEffect(() => {
+    AOS.init({
+      duration: 1000,
+      once: true,
+      offset: 100,
+    });
+  }, []);
   return (
     <>
-      <div>
-        <div className="min-[685px]  block lg:flex justify-between p-2 border-b-2 rounded-md">
-          <div className="mb-1 lg:mb-0">
-            <h2 className="text-2xl mt-1 font-bold text-primary ">
-              Raise Query
-            </h2>
-          </div>
-          <div className="flex justify-start lg:justify-end space-x-2">
-            <div>
-              <Button
-                className="p-2 bg-success text-white"
-                onClick={() => setOpenModal(true)}
-              >
-                <PlusCircle className="pr-1" /> Raise Query
-              </Button>
-            </div>
-            <div>
-              {/* <Button
-                className="p-2 bg-success text-white"
-                onClick={() => handledownload()}
-              >
-                <Download className="pr-1" /> Download
-              </Button> */}
+      <div className="w-full mt-2 mb-4">
+        <div
+          className="mt-1 w-full bg-white rounded-[10px]  border border-white"
+          data-aos="fade-up"
+        >
+          <div className=" w-full py-2  px-3 border-b border-white commonGradientBooking  rounded-t-[10px]">
+            <div className="block lg:flex items-center justify-between w-full z-[4]  relative">
+              <div>
+                <div className="flex items-center gap-2 mb-2 lg:mb-0">
+                  <i className=" w-[25px] h-[25px]  rounded-lg flex items-center justify-center bg-mustard">
+                    <Contact className="w-[17px]  text-[#fff] " />
+                  </i>
+                  <h4 className="text-[16px] font-medium text-white ">
+                    Raise Query
+                  </h4>
+                </div>
+              </div>
 
-              <Button
-                className="p-2 mr-1 text-white"
-                variant="success"
-                disabled={downloadisLoading}
-                onClick={getDownloadData}
-              >
-                <Download className="mr-1" />
-                {downloadisLoading ? "Loading..." : "Download"}
-              </Button>
+              <div className="flex items-center" data-aos="fade-up">
+                <div className="gap-2 flex items-center ">
+                  <div>
+                    <Button
+                      className="p-2 bg-success text-white border-none h-[32px]"
+                      onClick={() => setOpenModal(true)}
+                    >
+                      <PlusCircle className="pr-1 w-[17px] h-[17px]" /> Raise
+                      Query
+                    </Button>
+                  </div>
+                  <div>
+                    <Button
+                      className="p-2  text-white border-none h-[32px]"
+                      variant="success"
+                      disabled={downloadisLoading}
+                      onClick={getDownloadData}
+                    >
+                      <Download className="mr-1 w-[15px] h-[15px]" />
+                      {downloadisLoading ? "Loading..." : "Download"}
+                    </Button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div className="bg-white shadow-lg my-4 rounded-md">
-          <div className="grid lg:grid-cols-6 md:grid-cols-3 sm:grid-cols-2 gap-4  mt-5 mb-2 p-4  m-auto items-end">
-            <div>
-              <FormLabel className="whitespace-nowrap">
-                STATUS:
-                {/* <span className="text-red-400">*</span> */}
-              </FormLabel>
-              <FormSelect
-                value={statusType}
-                onChange={(e) => setStatusType(e.target.value)}
-              >
-                <option value="">Select Status</option>
-                {disputeStatus.map((item: any) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name}
-                  </option>
-                ))}
-              </FormSelect>
-            </div>
-            {/* <div>
+          <div className="p-2 lg:p-3 bg-[#fff9ed] " data-aos="fade-up">
+            <div className="grid grid-cols-12 gap-2  m-auto items-end">
+              <div className="col-span-12 lg:col-span-3">
+                <FormLabel className="whitespace-nowrap">
+                  STATUS:
+                  {/* <span className="text-red-400">*</span> */}
+                </FormLabel>
+                <FormSelect
+                  value={statusType}
+                  onChange={(e) => setStatusType(e.target.value)}
+                >
+                  <option value="">Select Status</option>
+                  {disputeStatus.map((item: any) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name}
+                    </option>
+                  ))}
+                </FormSelect>
+              </div>
+              {/* <div>
               <FormLabel className="whitespace-nowrap">
                 CATEGORY:
               </FormLabel>
@@ -592,8 +616,7 @@ function main() {
               </FormSelect>
             </div> */}
 
-
-            {/* <div>
+              {/* <div>
               <FormLabel className="whitespace-nowrap">
                 Raised For:
               </FormLabel>
@@ -609,155 +632,170 @@ function main() {
                 ))}
               </FormSelect>
             </div> */}
-            <div>
-              <FormLabel>TICKET NO.</FormLabel>
-              <FormInput
-                type="text"
-                value={ticketNo}
-                placeholder="Enter Ticket No..."
-                onChange={(e) => setTicketNo(e.target.value)}
-              />
+              <div className="col-span-12 lg:col-span-2">
+                <FormLabel>TICKET NO.</FormLabel>
+                <FormInput
+                  type="text"
+                  value={ticketNo}
+                  placeholder="Enter Ticket No..."
+                  onChange={(e) => setTicketNo(e.target.value)}
+                />
+              </div>
+              <div className="col-span-6 lg:col-span-2">
+                <FormLabel>START DATE:</FormLabel>
+                <FormInput
+                  type="date"
+                  value={startMonth}
+                  max={new Date().toISOString().slice(0, 7)}
+                  onChange={(e) => setStartMonth(e.target.value)}
+                />
+              </div>
+              <div className="col-span-6 lg:col-span-2">
+                <FormLabel>END DATE:</FormLabel>
+                <FormInput
+                  type="date"
+                  value={endMonth}
+                  min={startMonth || ""}
+                  max={new Date().toISOString().slice(0, 7)}
+                  onChange={(e) => setEndMonth(e.target.value)}
+                />
+              </div>
+              <div className="col-span-12 lg:col-span-2">
+                <div className="gap-2 flex items-center ">
+                  <Button
+                    className="bg-mustard text-white px-4 py-2 rounded-md  border-none "
+                    onClick={handleSearch}
+                  >
+                    {" "}
+                    <Search className="mr-1 w-[14px] h-[14px]" /> Search{" "}
+                  </Button>
+                  <Button
+                    className="bg-red-400 text-white px-4 py-2 rounded-md  border-none"
+                    onClick={handleReset}
+                  >
+                    <RefreshCcw className="mr-1 w-[14px] h-[14px]" /> Reset
+                  </Button>
+                </div>
+              </div>
             </div>
-            <div>
-              <FormLabel>START DATE:</FormLabel>
-              <FormInput
-                type="date"
-                value={startMonth}
-                max={new Date().toISOString().slice(0, 7)}
-                onChange={(e) => setStartMonth(e.target.value)}
-              />
+          </div>
+
+          <div className="p-2  lg:p-6" data-aos="fade-up">
+            <div className="bg-white w-full overflow-x-auto ">
+              {allLoading ? (
+                <LoadingIcon />
+              ) : (
+                <Table sm hover>
+                  {/* Table headers */}
+                  <Table.Thead className="bg-mustard text-white">
+                    <Table.Tr>
+                      <Table.Th className="text-right whitespace-nowrap">
+                        S.NO.
+                      </Table.Th>
+                      <Table.Th className="text-left whitespace-nowrap">
+                        INVOICE NO / AWB NO
+                      </Table.Th>
+                      <Table.Th className="text-right whitespace-nowrap">
+                        QUERY AMOUNT
+                      </Table.Th>
+                      <Table.Th className="text-left whitespace-nowrap">
+                        TICKET NO
+                      </Table.Th>
+                      <Table.Th className="text-left whitespace-nowrap">
+                        RAISED ON
+                      </Table.Th>
+                      <Table.Th className="text-left whitespace-nowrap">
+                        CATEGORY
+                      </Table.Th>
+                      <Table.Th className="text-left whitespace-nowrap">
+                        DESCRIPTION
+                      </Table.Th>
+                      <Table.Th className="text-left whitespace-nowrap">
+                        STATUS
+                      </Table.Th>
+                      <Table.Th className="text-left whitespace-nowrap">
+                        PRIORITY
+                      </Table.Th>
+                      <Table.Th className="text-center whitespace-nowrap">
+                        ATTACHMENT
+                      </Table.Th>
+                      <Table.Th className="text-center whitespace-nowrap">
+                        CREDIT NOTE
+                      </Table.Th>
+                    </Table.Tr>
+                  </Table.Thead>
+                  <Table.Tbody>
+                    {getDisputeall?.length >= 1 &&
+                      getDisputeall?.map((item: any, index: any) => (
+                        <Table.Tr key={index} className="intro-x">
+                          <Table.Td className="text-right">
+                            {(page - 1) * 10 + index + 1}
+                          </Table.Td>
+                          <Table.Td className="text-left whitespace-nowrap">
+                            {item?.unique_string || ""}
+                          </Table.Td>
+                          <Table.Td className="text-right whitespace-nowrap">
+                            {indianFormat(
+                              Number(item?.dispute_amount || "").toFixed(2),
+                            )}
+                          </Table.Td>
+                          <Table.Td className="text-left whitespace-nowrap">
+                            {item?.ticket_no || ""}
+                          </Table.Td>
+                          <Table.Td className="text-left whitespace-nowrap">
+                            {formatInputDate(item?.created_at || "")}
+                          </Table.Td>
+                          <Table.Td className="text-left whitespace-nowrap">
+                            {getCategoryName(item?.category_id || "")}
+                          </Table.Td>
+                          <Table.Td className="text-left whitespace-nowrap">
+                            {item?.description || ""}
+                          </Table.Td>
+                          <Table.Td className="text-left whitespace-nowrap">
+                            {item?.status || ""}
+                          </Table.Td>
+                          <Table.Td className="text-left whitespace-nowrap">
+                            {item?.priority || ""}
+                          </Table.Td>
+                          <Table.Td className="text-center whitespace-nowrap">
+                            {item?.attachment ? (
+                              <div className="flex justify-center">
+                                <Link
+                                  target="_blank"
+                                  to={`${item?.attachment}`}
+                                >
+                                  <FileText className="text-mustard" />
+                                </Link>
+                              </div>
+                            ) : (
+                              ""
+                            )}
+                          </Table.Td>
+                          <Table.Td className="text-center whitespace-nowrap">
+                            {item?.credit_note ? (
+                              <div className="flex justify-center">
+                                <Link
+                                  target="_blank"
+                                  to={`${item?.credit_note}?${Math.random()}`}
+                                >
+                                  <FileText className="text-mustard" />
+                                </Link>
+                              </div>
+                            ) : (
+                              ""
+                            )}
+                          </Table.Td>
+                        </Table.Tr>
+                      ))}
+                  </Table.Tbody>
+                </Table>
+              )}
             </div>
-            <div>
-              <FormLabel>END DATE:</FormLabel>
-              <FormInput
-                type="date"
-                value={endMonth}
-                min={startMonth || ""}
-                max={new Date().toISOString().slice(0, 7)}
-                onChange={(e) => setEndMonth(e.target.value)}
-              />
-            </div>
-            <Button
-              className="bg-mustard text-white px-4 py-2 rounded-md "
-              onClick={handleSearch}
-            >
-              {" "}
-              <Search className="mr-2" /> Search{" "}
-            </Button>
-            <Button
-              className="bg-red-400 text-white px-4 py-2 rounded-md "
-              onClick={handleReset}
-            >
-              <RefreshCcw className="mr-2" /> Reset
-            </Button>
           </div>
         </div>
+      </div>
 
-        <div className="bg-white w-full rounded-md shadow-lg overflow-auto">
-          {allLoading ? (
-            <LoadingIcon />
-          ) : (
-            <Table sm hover>
-              {/* Table headers */}
-              <Table.Thead className="bg-mustard text-white">
-                <Table.Tr>
-                  <Table.Th className="text-right whitespace-nowrap">
-                    S.NO.
-                  </Table.Th>
-                  <Table.Th className="text-left whitespace-nowrap">
-                    INVOICE NO / AWB NO
-                  </Table.Th>
-                  <Table.Th className="text-right whitespace-nowrap">
-                    QUERY AMOUNT
-                  </Table.Th>
-                  <Table.Th className="text-left whitespace-nowrap">
-                    TICKET NO
-                  </Table.Th>
-                  <Table.Th className="text-left whitespace-nowrap">
-                    RAISED ON
-                  </Table.Th>
-                  <Table.Th className="text-left whitespace-nowrap">
-                    CATEGORY
-                  </Table.Th>
-                  <Table.Th className="text-left whitespace-nowrap">
-                    DESCRIPTION
-                  </Table.Th>
-                  <Table.Th className="text-left whitespace-nowrap">
-                    STATUS
-                  </Table.Th>
-                  <Table.Th className="text-left whitespace-nowrap">
-                    PRIORITY
-                  </Table.Th>
-                  <Table.Th className="text-center whitespace-nowrap">
-                    ATTACHMENT
-                  </Table.Th>
-                  <Table.Th className="text-center whitespace-nowrap">
-                    CREDIT NOTE
-                  </Table.Th>
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {getDisputeall?.length >= 1 &&
-                  getDisputeall?.map((item: any, index: any) => (
-                    <Table.Tr key={index} className="intro-x">
-                      <Table.Td className="text-right">
-                        {(page - 1) * 10 + index + 1}
-                      </Table.Td>
-                      <Table.Td className="text-left whitespace-nowrap">
-                        {item?.unique_string || ""}
-                      </Table.Td>
-                      <Table.Td className="text-right whitespace-nowrap">
-                        {indianFormat(Number(item?.dispute_amount || "").toFixed(2))}
-                      </Table.Td>
-                      <Table.Td className="text-left whitespace-nowrap">
-                        {item?.ticket_no || ""}
-                      </Table.Td>
-                      <Table.Td className="text-left whitespace-nowrap">
-                        {formatInputDate(item?.created_at || "")}
-                      </Table.Td>
-                      <Table.Td className="text-left whitespace-nowrap">
-                        {getCategoryName(item?.category_id || "")}
-                      </Table.Td>
-                      <Table.Td className="text-left whitespace-nowrap">
-                        {item?.description || ""}
-                      </Table.Td>
-                      <Table.Td className="text-left whitespace-nowrap">
-                        {item?.status || ""}
-                      </Table.Td>
-                      <Table.Td className="text-left whitespace-nowrap">
-                        {item?.priority || ""}
-                      </Table.Td>
-                      <Table.Td className="text-center whitespace-nowrap">
-                        {item?.attachment ? (
-                          <div className="flex justify-center">
-                            <Link target="_blank" to={`${item?.attachment}`}>
-                              <FileText className="text-mustard" />
-                            </Link>
-                          </div>
-                        ) : (
-                          ""
-                        )}
-                      </Table.Td>
-                      <Table.Td className="text-center whitespace-nowrap">
-                        {item?.credit_note ? (
-                          <div className="flex justify-center">
-                            <Link
-                              target="_blank"
-                              to={`${item?.credit_note}?${Math.random()}`}
-                            >
-                              <FileText className="text-mustard" />
-                            </Link>
-                          </div>
-                        ) : (
-                          ""
-                        )}
-                      </Table.Td>
-                    </Table.Tr>
-                  ))}
-              </Table.Tbody>
-            </Table>
-          )}
-        </div>
+      <div>
         {getDisputeall?.length == 0 ? (
           <p className="text-gray-400 text-center">No Data Found!</p>
         ) : (

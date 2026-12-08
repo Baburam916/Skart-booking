@@ -8,7 +8,6 @@ import arrowdashboard from "../../../assets/images/arrowdashboard.png";
 import logonew from "../../../assets/images/logonew.gif";
 import logonew2 from "../../../assets/images/logo_skart-latest2.gif";
 
-
 import { useFranchisee } from "../../../ContextProvider/FranchiseeContext";
 import Button from "../../../base-components/Button";
 import Lucide from "../../../base-components/Lucide";
@@ -24,6 +23,9 @@ import { Upload } from "lucide-react";
 import { Download } from "lucide-react";
 import { useAppSelector } from "../../../stores/hooks";
 import { selectDarkMode } from "../../../stores/darkModeSlice";
+
+import AOS from "aos";
+import "aos/dist/aos.css";
 
 const main = () => {
   const { showAlert } = useAlert();
@@ -54,9 +56,9 @@ const main = () => {
           used_awbs: res?.data?.used_awbs || 0,
           pending_awbs:
             Number(res?.data?.total_awbs || 0) -
-            (Number(res?.data?.unused_awbs || 0) +
-              Number(res?.data?.used_awbs || 0) +
-              Number(res?.data?.pending || 0)) || 0,
+              (Number(res?.data?.unused_awbs || 0) +
+                Number(res?.data?.used_awbs || 0) +
+                Number(res?.data?.pending || 0)) || 0,
           progress_awbs: res?.data?.pending || 0,
         }));
         setUsedAWB(res?.data?.report || []);
@@ -77,7 +79,7 @@ const main = () => {
       } else {
         showAlert(
           res?.data?.message || res?.response?.data?.message || res?.message,
-          "error"
+          "error",
         );
       }
     } catch (error) {
@@ -135,7 +137,7 @@ const main = () => {
         if (res?.data?.data?.length > 0) {
           convertJSONtoCSV(
             formatData(res?.data?.data),
-            `Bulk_Booking_Format_${getTodayDate()}.csv`
+            `Bulk_Booking_Format_${getTodayDate()}.csv`,
           );
           getData();
         } else {
@@ -146,7 +148,7 @@ const main = () => {
       } else {
         showAlert(
           res?.data?.message || res?.response?.data?.message || res?.message,
-          "error"
+          "error",
         );
       }
     } catch (error) {
@@ -161,6 +163,16 @@ const main = () => {
       getData();
     }
   }, []);
+
+
+useEffect(() => {
+  AOS.init({
+    duration: 1000,
+    once: true,
+    offset: 100,
+  });
+}, []);
+
 
   return (
     <>
@@ -202,7 +214,7 @@ const main = () => {
                     onClick={() =>
                       convertJSONtoCSV(
                         formatData([{}]),
-                        `Bulk_Booking_Format_${getTodayDate()}.csv`
+                        `Bulk_Booking_Format_${getTodayDate()}.csv`,
                       )
                     }
                   >
@@ -215,21 +227,20 @@ const main = () => {
                 </div>
 
                 <div className="flex items-center w-full sm:w-auto">
-
                   <Link
                     to="/franchisee/upload_bulk_booking"
                     state={{ showForm: 1 }}
-                    className="text-white bg-blue-500 w-full sm:w-auto flex items-center justify-center space-x-2 p-2 font-medium rounded-md">
+                    className="text-white bg-blue-500 w-full sm:w-auto flex items-center justify-center space-x-2 p-2 font-medium rounded-md"
+                  >
                     Upload Bulk Booking
                     <Upload className=" w-[15px] h-[15px] text-[#fff] ml-2" />
                   </Link>
-
                 </div>
               </div>
 
               <div className="w-full">
                 <div className=" grid grid-cols-12 gap-x-2 ">
-                  <div className=" col-span-12 md:col-span-4 mb-2 ">
+                  <div className=" col-span-12 md:col-span-4 mb-2 " data-aos="fade-up">
                     <div className=" relative bg-white rounded-lg border border-[#fff] mb-2  shadow-sm">
                       <div className=" relative flex    w-full px-4 mt-4  ">
                         <figure className="bg-[#FFF5DF] rounded-[8px] p-2 w-[56px]">
@@ -277,7 +288,7 @@ const main = () => {
                     </div>
                   </div>
 
-                  <div className=" col-span-12  md:col-span-4 mb-2 ">
+                  <div className=" col-span-12  md:col-span-4 mb-2 " data-aos="fade-up">
                     <div className=" relative bg-white rounded-lg border border-[#fff] mb-2  shadow-sm">
                       <div className=" relative flex    w-full px-4 mt-4  ">
                         <figure className="bg-[#E1F8E0] rounded-[8px] p-2 w-[56px]">
@@ -310,15 +321,12 @@ const main = () => {
                           onClick={() =>
                             convertJSONtoCSV(
                               formatDownloadData(usedAWB),
-                              `Used_AWB_${getTodayDate()}.csv`
+                              `Used_AWB_${getTodayDate()}.csv`,
                             )
                           }
                         >
-
-
                           <Download className="w-[15px] h-[13px]  text-[#fff] stroke-[3] " />
                         </Tippy>
-
                       </div>
 
                       <div className=" relative flex  justify-between  w-full px-3 mt-4  py-[9px] bg-[#E2EFE1] border-t border-[#E2EFE1] rounded-b-[6px]">
@@ -337,7 +345,6 @@ const main = () => {
                               />
                             )}{" "}
                           </span>
-
                           <Tippy
                             as="div"
                             className="cursor-pointer bg-[#4ed746] border-none p-[2px] w-[26px] h-[26px] rounded-full flex justify-center items-center ml-[6px] hover:bg-[#faca15] hover:text-[#fff] "
@@ -345,20 +352,18 @@ const main = () => {
                             onClick={() =>
                               convertJSONtoCSV(
                                 formatDownloadData(unusedAWB),
-                                `Unused_AWB_${getTodayDate()}.csv`
+                                `Unused_AWB_${getTodayDate()}.csv`,
                               )
                             }
                           >
-
                             <Download className="w-[15px] h-[13px]  text-white stroke-[3]" />
                           </Tippy>
-
                         </h3>
                       </div>
                     </div>
                   </div>
 
-                  <div className=" col-span-12  md:col-span-4 mb-2 ">
+                  <div className=" col-span-12  md:col-span-4 mb-2 " data-aos="fade-up">
                     <div className=" relative bg-white rounded-lg border border-[#fff] mb-2  shadow-sm">
                       <div className=" relative flex    w-full px-4 mt-4  ">
                         <figure className="bg-[#F1F5F9] rounded-[8px] p-2 w-[56px]">
@@ -416,24 +421,22 @@ const main = () => {
           )}
 
           <div
-            className={`mt-3  w-full md:py-8 py-2 px-2 md:px-5 bg-white rounded-lg shadow-lg`}
+            className={`mt-3  w-full md:py-8 py-2 px-2 md:px-5 bg-white rounded-lg shadow-lg`} data-aos="fade-up"
           >
-            <div className=" w-full bloxk  md:flex">
+            <div className=" w-full bloxk  md:flex"  >
               <div className={" w-full md:w-[30%] "}>
-
-
-
                 <div className="pr-0 md:pr-9 ">
                   <figure className="bg-[#f9f5ed] rounded-2xl px-3  py-[20px]  md:py-[70px] text-center">
-                    <img alt="Avatar" className="w-[330px] m-auto" src={darkMode ? logonew2 : logonew} />
+                    <img
+                      alt="Avatar"
+                      className="w-[330px] m-auto"
+                      src={darkMode ? logonew2 : logonew}
+                    />
                   </figure>
                 </div>
-
-
-
               </div>
               {
-                <div className=" md:w-[70%]  w-full mt-3 md:mt-0  ">
+                <div className=" md:w-[70%]  w-full mt-3 md:mt-0  " data-aos="fade-up">
                   <div className=" w-full ">
                     <div className="text-mustard md:text-3xl text-xl uppercase font-bold mb-3">
                       KAVACH Features
@@ -443,7 +446,8 @@ const main = () => {
                     <ul className="list-none space-y-2 text-base">
                       <li
                         style={{ "--icon": `url(${arrowdashboard})` }}
-                        className="mb-2 pl-[31px] bg-no-repeat bg-[position:4px_4px] bg-[image:var(--icon)] brightness-[2]">
+                        className="mb-2 pl-[31px] bg-no-repeat bg-[position:4px_4px] bg-[image:var(--icon)] brightness-[2]"
+                      >
                         <strong className="font-bold text-md">
                           Introducing KAVACH :
                         </strong>{" "}
@@ -454,7 +458,8 @@ const main = () => {
                       </li>
                       <li
                         style={{ "--icon": `url(${arrowdashboard})` }}
-                        className="mb-2 pl-[31px] bg-no-repeat bg-[position:4px_4px] bg-[image:var(--icon)] brightness-[2]">
+                        className="mb-2 pl-[31px] bg-no-repeat bg-[position:4px_4px] bg-[image:var(--icon)] brightness-[2]"
+                      >
                         <strong className="font-bold text-md">
                           Coverage of Additional Charges
                         </strong>{" "}
@@ -471,8 +476,10 @@ const main = () => {
                       </li>
                       <li
                         style={{ "--icon": `url(${arrowdashboard})` }}
-                        className="mb-2 pl-[31px] bg-no-repeat bg-[position:4px_4px] bg-[image:var(--icon)] brightness-[2]">
-                        <strong className="font-bold text-md">Subscription-based Model :{" "}
+                        className="mb-2 pl-[31px] bg-no-repeat bg-[position:4px_4px] bg-[image:var(--icon)] brightness-[2]"
+                      >
+                        <strong className="font-bold text-md">
+                          Subscription-based Model :{" "}
                         </strong>{" "}
                         The subscription cost is 2% of the freight value plus
                         Fuel surcharge on every courier done. Minimum Period for
@@ -480,8 +487,10 @@ const main = () => {
                       </li>
                       <li
                         style={{ "--icon": `url(${arrowdashboard})` }}
-                        className="mb-2 pl-[31px] bg-no-repeat bg-[position:4px_4px] bg-[image:var(--icon)] brightness-[2]">
-                        <strong className="font-bold text-md">Auto-Renewal with Opt-Out Option :{" "}
+                        className="mb-2 pl-[31px] bg-no-repeat bg-[position:4px_4px] bg-[image:var(--icon)] brightness-[2]"
+                      >
+                        <strong className="font-bold text-md">
+                          Auto-Renewal with Opt-Out Option :{" "}
                         </strong>{" "}
                         The program auto-renews every three months for
                         convenience, but customers can easily opt out at any
@@ -489,17 +498,19 @@ const main = () => {
                       </li>
                       <li
                         style={{ "--icon": `url(${arrowdashboard})` }}
-                        className="mb-2 pl-[31px] bg-no-repeat bg-[position:4px_4px] bg-[image:var(--icon)] brightness-[2]">
-                        <strong className="font-bold text-md"> Exclusion for Non-Subscribers :{" "}
+                        className="mb-2 pl-[31px] bg-no-repeat bg-[position:4px_4px] bg-[image:var(--icon)] brightness-[2]"
+                      >
+                        <strong className="font-bold text-md">
+                           Exclusion for Non-Subscribers :{" "}
                         </strong>{" "}
                         Customers who do not subscribe to KAVACH will be
                         invoiced for additional charges as and when incurred.
                       </li>
                       <li
                         style={{ "--icon": `url(${arrowdashboard})` }}
-                        className="mb-2 pl-[31px] bg-no-repeat bg-[position:4px_4px] bg-[image:var(--icon)] brightness-[2]">
-                        <strong className="font-bold text-md">Rights :{" "}
-                        </strong>{" "}
+                        className="mb-2 pl-[31px] bg-no-repeat bg-[position:4px_4px] bg-[image:var(--icon)] brightness-[2]"
+                      >
+                        <strong className="font-bold text-md">Rights : </strong>{" "}
                         sKart reserves the right to make amendments or changes
                         to the program at any point.
                       </li>

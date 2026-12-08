@@ -22,6 +22,9 @@ import Table from "../../../base-components/Table";
 import Tippy from "../../../base-components/Tippy";
 import ShipperDimensionModal from "../Modals/ShipperDimensionModal";
 import { useFranchisee } from "../../../ContextProvider/FranchiseeContext";
+import { Book, User } from "lucide-react";
+import AOS from "aos";
+import "aos/dist/aos.css";
 
 const main = () => {
   const [spinner2, setSpinner2] = useState(false);
@@ -63,7 +66,7 @@ const main = () => {
           response?.data?.message ||
             response?.response?.data?.message ||
             response?.message,
-          "error"
+          "error",
         );
       }
     } catch (error) {
@@ -87,9 +90,8 @@ const main = () => {
   };
 
   const getDimensionData = async () => {
-
     if (airwaybillno) {
-      setLoader(true)
+      setLoader(true);
       try {
         setInvoiceNo("");
         setDimensionData("");
@@ -109,7 +111,7 @@ const main = () => {
             response?.data?.message ||
               response?.response?.data?.message ||
               response?.message,
-            "error"
+            "error",
           );
         }
         if (res?.data?.status == 200) {
@@ -118,10 +120,10 @@ const main = () => {
       } catch (error) {
         showAlert("Something Went Wrong", "error");
         console.log(error);
-      }finally{
-        setLoader(false)
+      } finally {
+        setLoader(false);
       }
-    }else{
+    } else {
       showAlert("Please Enter Airwaybill Number", "warning");
     }
   };
@@ -167,7 +169,7 @@ const main = () => {
           response?.data?.message ||
             response?.response?.data?.message ||
             response?.message,
-          "error"
+          "error",
         );
       }
     } catch (error) {}
@@ -190,7 +192,7 @@ const main = () => {
           response?.data?.message ||
             response?.response?.data?.message ||
             response?.message,
-          "error"
+          "error",
         );
       }
     } catch (error) {
@@ -205,66 +207,102 @@ const main = () => {
     getCurrencyApi().then((res) => setCurrencyData(res?.data?.data));
   }, []);
 
+  useEffect(() => {
+    AOS.init({
+      duration: 1000,
+      once: true,
+      offset: 100,
+    });
+  }, []);
+
   return (
     <>
-      <div className="w-full max-w-8xl mx-auto mt-8  bg-white rounded-lg shadow-lg ">
-        <div className="py-2 px-4">
-          <h1 className="text-2xl font-bold ">Generate Invoice</h1>
-        </div>
-        <div className="flex justify-center w-full border-t border-slate-200 dark:border-darkmode-400"></div>
+      <div className="w-full mt-2 mb-4">
+        <div
+          className="mt-1 w-full bg-white rounded-[10px]  border border-white"
+          data-aos="fade-up"
+        >
+          <div className=" w-full py-2  px-3 border-b border-white commonGradientBooking  rounded-t-[10px]">
+            <div className="block lg:flex items-center justify-between w-full z-[4]  relative">
+              <div>
+                <div className="flex items-center gap-2 mb-2 lg:mb-0">
+                  <i className=" w-[25px] h-[25px]  rounded-lg flex items-center justify-center bg-mustard">
+                    <Book className="w-[17px]  text-[#fff] " />
+                  </i>
+                  <h4 className="text-[16px] font-medium text-white ">
+                    Generate Invoice
+                  </h4>
+                </div>
+              </div>
+            </div>
+          </div>
 
-        <div className="grid items-end grid-cols-1 md:grid-cols-3 w-full  p-4 gap-4">
-          <div className="w-full">
-            <FormLabel htmlFor="airwaybill" className="text-base">
-              AIRWAYBILL NO <span className="text-red-500">*</span>
-            </FormLabel>
-            <FormInput
-              id="airwaybill"
-              placeholder="Enter Airwaybill No."
-              required
-              value={awbNo}
-              onChange={(e) => setAwbNo(e.target.value)}
-            />
-          </div>
-          <div className="w-full block md:flex md:justify-end">
-            <Button
-              elevated
-              rounded
-              className="px-4 mr-1 w-full md:w-auto bg-mustard text-white whitespace-nowrap"
-              disabled={!awbNo || spinner}
-              onClick={handleCheck}
-            >
-              CHECK DIMENSION
-              {spinner && (
-                <LoadingIcon
-                  icon="puff"
-                  color="white"
-                  className="w-5 h-5 ml-2 stroke-2.5 text-white"
+          <div className="p-2  lg:p-6" data-aos="fade-up">
+            <div className="grid  grid-cols-12 gap-2 items-end">
+              <div className="col-span-12  lg:col-span-4">
+                <FormLabel htmlFor="airwaybill" className="text-[14px] mb-0">
+                  AIRWAYBILL NO <span className="text-red-500">*</span>
+                </FormLabel>
+                <FormInput
+                  id="airwaybill"
+                  placeholder="Enter Airwaybill No."
+                  required
+                  value={awbNo}
+                  onChange={(e) => setAwbNo(e.target.value)}
                 />
-              )}
-            </Button>
-          </div>
-          <div className="w-full ">
-            <Button
-              elevated
-              rounded
-              className="mr-1 w-full md:w-auto bg-mustard text-white whitespace-nowrap"
-              disabled={!awbNo || spinner2}
-              onClick={handleDownload}
-            >
-              <Lucide icon="Download" className="w-5 h-5 mr-2 stroke-2.5" />
-              DOWNLOAD INVOICE
-              {spinner2 && (
-                <LoadingIcon
-                  icon="puff"
-                  color="white"
-                  className="w-5 h-5 ml-2 stroke-2.5 text-white"
-                />
-              )}
-            </Button>
+              </div>
+
+              <div className="col-span-12  lg:col-span-4">
+                <div className="flex gap-2">
+                  <div className="">
+                    <Button
+                      elevated
+                      className="px-3 py-2  bg-mustard text-white whitespace-nowrap rounded-md border-none"
+                      disabled={!awbNo || spinner}
+                      onClick={handleCheck}
+                    >
+                      CHECK DIMENSION
+                      {spinner && (
+                        <LoadingIcon
+                          icon="puff"
+                          color="white"
+                          className="w-5 h-5 ml-2 stroke-2.5 text-white"
+                        />
+                      )}
+                    </Button>
+                  </div>
+                  <div className="w-full ">
+                    <Button
+                      elevated
+                      className="px-3 py-2  bg-blue-500 text-white whitespace-nowrap rounded-md border-none"
+                      disabled={!awbNo || spinner2}
+                      onClick={handleDownload}
+                    >
+                      <Lucide
+                        icon="Download"
+                        className="w-5 h-5 mr-2 stroke-2.5"
+                      />
+                      DOWNLOAD INVOICE
+                      {spinner2 && (
+                        <LoadingIcon
+                          icon="puff"
+                          color="white"
+                          className="w-5 h-5 ml-2 stroke-2.5 text-white"
+                        />
+                      )}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
+      </div>
 
+      <div
+        className="w-full max-w-8xl mx-auto mt-8  bg-white rounded-lg shadow-lg "
+        data-aos="fade-up"
+      >
         {productDimension?.length > 0 && (
           <div className="py-2">
             <h1 className="text-2xl ml-4 font-bold ">Product Dimension</h1>
@@ -294,7 +332,7 @@ const main = () => {
                         ? `(${
                             (
                               currencyData?.find(
-                                (item) => item?.id == currencyId
+                                (item) => item?.id == currencyId,
                               ) ?? currencyData?.find((item) => item?.id == 24)
                             )?.symbol || " "
                           })`
@@ -306,7 +344,7 @@ const main = () => {
                         ? `(${
                             (
                               currencyData?.find(
-                                (item) => item?.id == currencyId
+                                (item) => item?.id == currencyId,
                               ) ?? currencyData?.find((item) => item?.id == 24)
                             )?.symbol || " "
                           })`
@@ -349,266 +387,299 @@ const main = () => {
           </div>
         )}
       </div>
-      <div className="w-full max-w-8xl mx-auto my-8  bg-white rounded-lg shadow-lg ">
-        <div className="py-2 px-4">
-          <h1 className="text-2xl font-bold ">Add Invoice</h1>
-        </div>
-        <div className="flex justify-center w-full border-t border-slate-200 dark:border-darkmode-400"></div>
 
-        <div className="p-4 gap-8 grid grid-cols-1 md:grid-cols-3 ">
-          <div>
-            <FormLabel htmlFor="airwaybill" className="text-base">
-              Airwaybill No. : <span className="text-red-500">*</span>
-            </FormLabel>
-            <InputGroup>
-              <FormInput
-                type="text"
-                id="airwaybill"
-                placeholder="Enter Airwaybill No."
-                required
-                value={airwaybillno}
-                onChange={(e) => setAirwaybillno(e.target.value)}
-              />
-              <InputGroup.Text
-                id="input-group-price"
-                className="bg-blue-500 text-white  cursor-pointer border-blue-500 rounded-r-xl flex "
-                onClick={getDimensionData}
-              >
-                CHECK{" "}
-                {loader && (
-                  <LoadingIcon
-                    icon="puff"
-                    color="white"
-                    className="w-5 h-5 ml-2 stroke-2.5 text-white"
-                  />
-                )}
-              </InputGroup.Text>
-            </InputGroup>
-          </div>
-          <div>
-            <FormLabel htmlFor="invoice" className="text-base">
-              Invoice No. : <span className="text-red-500">*</span>
-            </FormLabel>
-            <FormInput
-              id="invoice"
-              placeholder="Enter Invoice No."
-              required
-              value={invoiceNo}
-              onChange={(e) => setInvoiceNo(e.target.value)}
-            />
-          </div>
-          <div>
-            <FormLabel htmlFor="no_of_carton" className="text-base">
-              No. of Carton(s) : <span className="text-red-500">*</span>
-            </FormLabel>
-            <FormInput
-              id="no_of_carton"
-              placeholder="Enter No. of Cartons"
-              type="text"
-              required
-              value={noOfCarton}
-              onChange={(e) =>
-                setNoOfCarton(
-                  e.target.value
-                    .replace(/[^0-9.]/g, "")
-                    .replace(/(\..*?)\./g, "$1")
-                )
-              }
-            />
-          </div>
-        </div>
-
-        <div>
-          {bookingDimension?.length > 0 && (
-            <div className="py-2">
-              <h1 className="text-2xl ml-4 font-bold ">Booking Dimension</h1>
-
-              <div className="p-4 gap-4 overflow-x-auto">
-                <Table className="table table-text-small mb-0 border">
-                  <Table.Thead
-                    variant="dark"
-                    className="thead-primary table-sorting bg-mustard"
-                  >
-                    <Table.Tr className="text-center ">
-                      <Table.Th className="whitespace-nowrap border">
-                        AIRWAYBILL
-                      </Table.Th>
-                      <Table.Th className="whitespace-nowrap border">
-                        DESCRIPTION OF GOODS
-                      </Table.Th>
-                      <Table.Th className="whitespace-nowrap border">
-                        HSN CODE
-                      </Table.Th>
-                      <Table.Th className="whitespace-nowrap border">
-                        QUANTITY (in Number)
-                      </Table.Th>
-                      <Table.Th className="whitespace-nowrap border">
-                        RATE{" "}
-                        {isOverseas && currencyId
-                          ? `(${
-                              (
-                                currencyData?.find(
-                                  (item) => item?.id == currencyId
-                                ) ??
-                                currencyData?.find((item) => item?.id == 24)
-                              )?.symbol || " "
-                            })`
-                          : "(₹)"}
-                      </Table.Th>
-                      <Table.Th className="whitespace-nowrap border">
-                        AMOUNT{" "}
-                        {isOverseas && currencyId
-                          ? `(${
-                              (
-                                currencyData?.find(
-                                  (item) => item?.id == currencyId
-                                ) ??
-                                currencyData?.find((item) => item?.id == 24)
-                              )?.symbol || " "
-                            })`
-                          : "(₹)"}
-                      </Table.Th>
-                    </Table.Tr>
-                  </Table.Thead>
-                  <Table.Tbody>
-                    {bookingDimension &&
-                      bookingDimension?.map((elem, index) => (
-                        <Table.Tr
-                          key={index}
-                          className={`text-left intro-x ${
-                            index % 2 === 1 ? "bg-yellow-50" : ""
-                          } hover:bg-yellow-100`}
-                        >
-                          <Table.Td className="border whitespace-nowrap  capitalize">
-                            {elem?.airwaybillno}
-                          </Table.Td>
-                          <Table.Td className="border whitespace-nowrap  capitalize">
-                            {elem?.description_of_goods}
-                          </Table.Td>
-                          <Table.Td className="border whitespace-nowrap  capitalize">
-                            {elem?.hsn_code}
-                          </Table.Td>
-                          <Table.Td className="border whitespace-nowrap text-right capitalize">
-                            {elem?.quantity}
-                          </Table.Td>
-                          <Table.Td className="border whitespace-nowrap text-right  capitalize">
-                            {indianFormat(elem?.rate)}
-                          </Table.Td>
-                          <Table.Td className="border whitespace-nowrap text-right  capitalize">
-                            {indianFormat(elem?.amount)}
-                          </Table.Td>
-                        </Table.Tr>
-                      ))}
-                  </Table.Tbody>
-                </Table>
-              </div>
-            </div>
-          )}
-        </div>
-
-        <div className="p-4">
-          {dimensionData.length > 0 ? (
-            <>
+      <div className="w-full mt-2 mb-4">
+        <div
+          className="mt-1 w-full bg-white rounded-[10px]  border border-white"
+          data-aos="fade-up"
+        >
+          <div className=" w-full py-2  px-3 border-b border-white commonGradientBooking  CGBgray rounded-t-[10px]">
+            <div className="block lg:flex items-center justify-between w-full z-[4]  relative">
               <div>
-                <FormLabel
-                  htmlFor="regular-form-1"
-                  className="text-base font-medium text-gray-900"
-                >
-                  {" "}
-                  Dimensions
-                </FormLabel>
-
-                <div className=" p-2 w-full box cursor-pointer  border border-gray-400 flex justify-between items-end">
-                  <div className=" flex flex-wrap gap-2 ">
-                    {dimensionData &&
-                      dimensionData?.map(
-                        (elem, index) =>
-                          elem?.description_of_goods && (
-                            <div
-                              key={index}
-                              className=" flex  px-2 py-1 gap-4 mr-2 bg-slate-300 items-center justify-between  rounded-lg"
-                            >
-                              <span
-                                className=" text-lg flex capitalize "
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  e.isPropagationStopped();
-                                  setOpen(true);
-                                  setIsEditDimension(true);
-                                  setEditDimensionData(elem);
-                                  setEditIndex(index);
-                                }}
-                              >
-                                {" "}
-                                {elem?.description_of_goods}
-                              </span>
-                              <Tippy
-                                content="Delete Dimension"
-                                options={{ placement: "top" }}
-                              >
-                                <Lucide
-                                  icon="XCircle"
-                                  className="    text-red-500 stroke-2.5 "
-                                  onClick={(e) => handleDelete(e, index)}
-                                />
-                              </Tippy>
-                            </div>
-                          )
-                      )}
-                  </div>
-
-                  <Tippy
-                    content="Add More Dimesions"
-                    options={{ placement: "top" }}
-                  >
-                    <Lucide
-                      icon="PlusCircle"
-                      className="w-6 h-6 mr-2 mb-1 stroke-2.5 text-mustard"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        e.isPropagationStopped();
-                        setIsEditDimension(false);
-                        setOpen(true);
-                      }}
-                    />
-                  </Tippy>
+                <div className="flex items-center gap-2 mb-2 lg:mb-0">
+                  <i className=" w-[25px] h-[25px]  rounded-lg flex items-center justify-center bg-[#666]">
+                    <Book className="w-[17px]  text-[#fff] " />
+                  </i>
+                  <h4 className="text-[16px] font-medium text-white ">
+                    Add Invoice
+                  </h4>
                 </div>
               </div>
-              <div className="mt-4 flex justify-end">
-                <Button className="bg-mustard text-white" onClick={submitData}>
-                  Submit
-                </Button>
-              </div>
-            </>
-          ) : (
-            <div>
-              <Button
-                className="bg-mustard text-white"
-                onClick={() => {
-                  if (airwaybillno) {
-                    setOpen(true);
-                    setIsEditDimension(false);
-                  } else {
-                    showAlert("Please Enter Airwaybill No.", "error");
-                  }
-                }}
-              >
-                Add Dimension
-              </Button>
             </div>
-          )}
-          <ShipperDimensionModal
-            open={open}
-            onClose={() => {
-              setOpen(false);
-              setIsEditDimension(false);
-            }}
-            dimensionData={dimensionData}
-            setDimensionData={setDimensionData}
-            isEditDimension={isEditDimension}
-            editDimensionData={isEditDimension ? editDimensionData : undefined}
-            editIndex={editIndex}
-          />
+          </div>
+
+          <div className="p-2 lg:p-3 bg-[#f1f1f1] " data-aos="fade-up">
+            <div className=" gap-2 grid grid-cols-12">
+              <div className="col-span-12 lg:col-span-3">
+                <FormLabel htmlFor="airwaybill" className="text-base mb-0">
+                  Airwaybill No. : <span className="text-red-500">*</span>
+                </FormLabel>
+                <InputGroup>
+                  <FormInput
+                    type="text"
+                    id="airwaybill"
+                    placeholder="Enter Airwaybill No."
+                    required
+                    value={airwaybillno}
+                    onChange={(e) => setAirwaybillno(e.target.value)}
+                  />
+                  <InputGroup.Text
+                    id="input-group-price"
+                    className="bg-blue-500 text-white  cursor-pointer border-blue-500 rounded-r-xl flex "
+                    onClick={getDimensionData}
+                  >
+                    CHECK{" "}
+                    {loader && (
+                      <LoadingIcon
+                        icon="puff"
+                        color="white"
+                        className="w-5 h-5 ml-2 stroke-2.5 text-white"
+                      />
+                    )}
+                  </InputGroup.Text>
+                </InputGroup>
+              </div>
+              <div className="col-span-12 lg:col-span-3">
+                <FormLabel htmlFor="invoice" className="text-base mb-0">
+                  Invoice No. : <span className="text-red-500">*</span>
+                </FormLabel>
+                <FormInput
+                  id="invoice"
+                  placeholder="Enter Invoice No."
+                  required
+                  value={invoiceNo}
+                  onChange={(e) => setInvoiceNo(e.target.value)}
+                />
+              </div>
+              <div className="col-span-12 lg:col-span-3">
+                <FormLabel htmlFor="no_of_carton" className="text-base mb-0">
+                  No. of Carton(s) : <span className="text-red-500">*</span>
+                </FormLabel>
+                <FormInput
+                  id="no_of_carton"
+                  placeholder="Enter No. of Cartons"
+                  type="text"
+                  required
+                  value={noOfCarton}
+                  onChange={(e) =>
+                    setNoOfCarton(
+                      e.target.value
+                        .replace(/[^0-9.]/g, "")
+                        .replace(/(\..*?)\./g, "$1"),
+                    )
+                  }
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="p-2  lg:p-6">
+            <div className="w-full  ">
+              <div>
+                {bookingDimension?.length > 0 && (
+                  <div className="py-2" data-aos="fade-up">
+                    <h1 className="text-2xl ml-4 font-bold ">
+                      Booking Dimension
+                    </h1>
+
+                    <div className="p-4 gap-4 overflow-x-auto">
+                      <Table className="table table-text-small mb-0 border">
+                        <Table.Thead
+                          variant="dark"
+                          className="thead-primary table-sorting bg-mustard"
+                        >
+                          <Table.Tr className="text-center ">
+                            <Table.Th className="whitespace-nowrap border">
+                              AIRWAYBILL
+                            </Table.Th>
+                            <Table.Th className="whitespace-nowrap border">
+                              DESCRIPTION OF GOODS
+                            </Table.Th>
+                            <Table.Th className="whitespace-nowrap border">
+                              HSN CODE
+                            </Table.Th>
+                            <Table.Th className="whitespace-nowrap border">
+                              QUANTITY (in Number)
+                            </Table.Th>
+                            <Table.Th className="whitespace-nowrap border">
+                              RATE{" "}
+                              {isOverseas && currencyId
+                                ? `(${
+                                    (
+                                      currencyData?.find(
+                                        (item) => item?.id == currencyId,
+                                      ) ??
+                                      currencyData?.find(
+                                        (item) => item?.id == 24,
+                                      )
+                                    )?.symbol || " "
+                                  })`
+                                : "(₹)"}
+                            </Table.Th>
+                            <Table.Th className="whitespace-nowrap border">
+                              AMOUNT{" "}
+                              {isOverseas && currencyId
+                                ? `(${
+                                    (
+                                      currencyData?.find(
+                                        (item) => item?.id == currencyId,
+                                      ) ??
+                                      currencyData?.find(
+                                        (item) => item?.id == 24,
+                                      )
+                                    )?.symbol || " "
+                                  })`
+                                : "(₹)"}
+                            </Table.Th>
+                          </Table.Tr>
+                        </Table.Thead>
+                        <Table.Tbody>
+                          {bookingDimension &&
+                            bookingDimension?.map((elem, index) => (
+                              <Table.Tr
+                                key={index}
+                                className={`text-left intro-x ${
+                                  index % 2 === 1 ? "bg-yellow-50" : ""
+                                } hover:bg-yellow-100`}
+                              >
+                                <Table.Td className="border whitespace-nowrap  capitalize">
+                                  {elem?.airwaybillno}
+                                </Table.Td>
+                                <Table.Td className="border whitespace-nowrap  capitalize">
+                                  {elem?.description_of_goods}
+                                </Table.Td>
+                                <Table.Td className="border whitespace-nowrap  capitalize">
+                                  {elem?.hsn_code}
+                                </Table.Td>
+                                <Table.Td className="border whitespace-nowrap text-right capitalize">
+                                  {elem?.quantity}
+                                </Table.Td>
+                                <Table.Td className="border whitespace-nowrap text-right  capitalize">
+                                  {indianFormat(elem?.rate)}
+                                </Table.Td>
+                                <Table.Td className="border whitespace-nowrap text-right  capitalize">
+                                  {indianFormat(elem?.amount)}
+                                </Table.Td>
+                              </Table.Tr>
+                            ))}
+                        </Table.Tbody>
+                      </Table>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="p-0">
+                {dimensionData.length > 0 ? (
+                  <>
+                    <div>
+                      <FormLabel
+                        htmlFor="regular-form-1"
+                        className="text-base font-medium text-gray-900"
+                      >
+                        {" "}
+                        Dimensions
+                      </FormLabel>
+
+                      <div className=" p-2 w-full box cursor-pointer  border border-gray-400 flex justify-between items-end">
+                        <div className=" flex flex-wrap gap-2 ">
+                          {dimensionData &&
+                            dimensionData?.map(
+                              (elem, index) =>
+                                elem?.description_of_goods && (
+                                  <div
+                                    key={index}
+                                    className=" flex  px-2 py-1 gap-4 mr-2 bg-slate-300 items-center justify-between  rounded-lg"
+                                  >
+                                    <span
+                                      className=" text-lg flex capitalize "
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        e.isPropagationStopped();
+                                        setOpen(true);
+                                        setIsEditDimension(true);
+                                        setEditDimensionData(elem);
+                                        setEditIndex(index);
+                                      }}
+                                    >
+                                      {" "}
+                                      {elem?.description_of_goods}
+                                    </span>
+                                    <Tippy
+                                      content="Delete Dimension"
+                                      options={{ placement: "top" }}
+                                    >
+                                      <Lucide
+                                        icon="XCircle"
+                                        className="    text-red-500 stroke-2.5 "
+                                        onClick={(e) => handleDelete(e, index)}
+                                      />
+                                    </Tippy>
+                                  </div>
+                                ),
+                            )}
+                        </div>
+
+                        <Tippy
+                          content="Add More Dimesions"
+                          options={{ placement: "top" }}
+                        >
+                          <Lucide
+                            icon="PlusCircle"
+                            className="w-6 h-6 mr-2 mb-1 stroke-2.5 text-mustard"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              e.isPropagationStopped();
+                              setIsEditDimension(false);
+                              setOpen(true);
+                            }}
+                          />
+                        </Tippy>
+                      </div>
+                    </div>
+                    <div className="mt-4 flex justify-end">
+                      <Button
+                        className="bg-mustard text-white"
+                        onClick={submitData}
+                      >
+                        Submit
+                      </Button>
+                    </div>
+                  </>
+                ) : (
+                  <div>
+                    <Button
+                      className="bg-mustard text-white border-none"
+                      onClick={() => {
+                        if (airwaybillno) {
+                          setOpen(true);
+                          setIsEditDimension(false);
+                        } else {
+                          showAlert("Please Enter Airwaybill No.", "error");
+                        }
+                      }}
+                    >
+                      Add Dimension
+                    </Button>
+                  </div>
+                )}
+                <ShipperDimensionModal
+                  open={open}
+                  onClose={() => {
+                    setOpen(false);
+                    setIsEditDimension(false);
+                  }}
+                  dimensionData={dimensionData}
+                  setDimensionData={setDimensionData}
+                  isEditDimension={isEditDimension}
+                  editDimensionData={
+                    isEditDimension ? editDimensionData : undefined
+                  }
+                  editIndex={editIndex}
+                />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </>

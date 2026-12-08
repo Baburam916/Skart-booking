@@ -23,6 +23,11 @@ import {
 } from "../../../utils";
 import { useFranchisee } from "../../../ContextProvider/FranchiseeContext";
 import IsLoading from "../../../components/isLoading/isLoading";
+import { ClipboardList, User } from "lucide-react";
+import { Scroll } from "lucide-react";
+
+import AOS from "aos";
+import "aos/dist/aos.css";
 
 const Index: React.FC = () => {
   const {
@@ -79,7 +84,7 @@ const Index: React.FC = () => {
         startDate,
         endDate,
         page - 1,
-        20
+        20,
       );
 
       if (response?.status == 200) {
@@ -104,7 +109,7 @@ const Index: React.FC = () => {
               pickedup_invoices: 0,
               heldup_bookings: 0,
               heldup_invoices: 0,
-            }
+            },
           );
 
           setTotalData(data);
@@ -119,9 +124,9 @@ const Index: React.FC = () => {
         setBookingData([]);
         showAlert(
           response?.data?.message ||
-          response?.response?.data?.message ||
-          response?.message,
-          "error"
+            response?.response?.data?.message ||
+            response?.message,
+          "error",
         );
       }
     } catch (error) {
@@ -150,30 +155,30 @@ const Index: React.FC = () => {
         "booking",
         franchiseeId,
         startDate,
-        endDate
+        endDate,
       );
       if (res?.status == 200) {
         if (res?.data?.data?.length > 0) {
           convertJSONtoCSV(
             formatData(res?.data?.data),
-            `Booking_summary_${getTodayDate()}.csv`
+            `Booking_summary_${getTodayDate()}.csv`,
           );
         } else {
           convertJSONtoCSV(
             formatData([]),
-            `Booking_summary_${getTodayDate()}.csv`
+            `Booking_summary_${getTodayDate()}.csv`,
           );
         }
       } else if (res?.status == 204) {
         convertJSONtoCSV(
           formatData([]),
-          `Booking_summary_${getTodayDate()}.csv`
+          `Booking_summary_${getTodayDate()}.csv`,
         );
         showAlert("No Data Found", "warning");
       } else {
         convertJSONtoCSV(
           formatData([]),
-          `Booking_summary_${getTodayDate()}.csv`
+          `Booking_summary_${getTodayDate()}.csv`,
         );
       }
     } catch (error) {
@@ -252,10 +257,9 @@ const Index: React.FC = () => {
       "Delivery State": data?.state || "-",
       "Country Name":
         countryData?.find(
-          (elem) => elem?.country_id == data?.delivery_country_id
+          (elem) => elem?.country_id == data?.delivery_country_id,
         )?.country_name || "-",
-      Status:
-        data?.remarks || "-",
+      Status: data?.remarks || "-",
       Reference: data?.order_referenceno || "",
     }));
   };
@@ -271,271 +275,331 @@ const Index: React.FC = () => {
     getData();
   }, [page]);
 
+  useEffect(() => {
+    AOS.init({
+      duration: 1000,
+      once: true,
+      offset: 100,
+    });
+  }, []);
+
   return (
-    <div className="w-full max-w-8xl mx-auto p-3 px-2 lg:p-6 lg:px-10 mt-2  lg:mt-8  bg-white rounded-lg shadow-lg z-[0] relative">
-      <div className="grid  sm:grid-cols-1 md:grid-cols-3 lg:grid-cols-4  xl:grid-cols-5  items-end gap-2 lg:gap-8 w-full">
-        <div className="w-full">
-          <h1 className="text-2xl font-bold ">Booking Summary </h1>
-        </div>
-        <div className="w-full">
-          <FormLabel htmlFor="modal-form-5">
-            START DATE <span className="text-red-500">*</span>
-          </FormLabel>
-          <FormInput
-            id="modal-form-5"
-            type="date"
-            value={fromDate}
-            max={toDate}
-            onChange={(e) => setFromDate(e.target.value)}
-          />
-        </div>{" "}
-        <div className="w-full">
-          <FormLabel htmlFor="modal-form-5">
-            END DATE <span className="text-red-500">*</span>
-          </FormLabel>
-          <FormInput
-            id="modal-form-5"
-            type="date"
-            value={toDate}
-            min={fromDate}
-            max={getCurrentDate()}
-            onChange={(e) => {
-              setToDate(e.target.value);
-            }}
-          />
-        </div>
-        <div className="flex w-full items-end">
-          <Button
-            className="w-full  bg-mustard text-white"
-            disabled={spinner || (!fromDate && !toDate)}
-            onClick={() => {
-              setSpinner(true);
-              getData();
-            }}
-          >
-            <Lucide
-              icon="Search"
-              className="w-4 h-4 mr-2 text-white stroke-2.5"
-            />
-            Search
-            {spinner && (
-              <LoadingIcon
-                icon="puff"
-                color="white"
-                className="w-5 h-5 ml-2 stroke-2.5 text-white"
-              />
-            )}
-          </Button>
-        </div>
-        <div className="w-full">
-          <Button
-            className="w-full bg-green-500 text-white"
-            disabled={exportSpinner || (!fromDate && !toDate)}
-            onClick={downloadData}
-          >
-            <Lucide
-              icon="Download"
-              className="w-4 h-4 mr-2 text-white stroke-2.5"
-            />{" "}
-            Export CSV
-            {exportSpinner && (
-              <LoadingIcon
-                icon="puff"
-                color="white"
-                className="w-5 h-5 ml-2 stroke-2.5 text-white"
-              />
-            )}
-          </Button>
+    <>
+      <div className="w-full mt-2 mb-4">
+        <div
+          className="mt-1 w-full bg-white rounded-[10px]  border border-white"
+          data-aos="fade-up"
+        >
+          <div className=" w-full py-2  px-3 border-b border-white commonGradientBooking  rounded-t-[10px]">
+            <div className="block lg:flex items-center justify-between w-full z-[4]  relative">
+              <div>
+                <div className="flex items-center gap-2 mb-2 lg:mb-0">
+                  <i className=" w-[25px] h-[25px]  rounded-lg flex items-center justify-center bg-mustard">
+                    <ClipboardList className="w-[17px]  text-[#fff] " />
+                  </i>
+                  <h4 className="text-[16px] font-medium text-white ">
+                    Booking Summary
+                  </h4>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-2 lg:p-3 bg-[#fff9ed] " data-aos="fade-up">
+            <div className="grid  grid-cols-12 gap-2  w-full items-end">
+              <div className="col-span-12 lg:col-span-3">
+                <FormLabel htmlFor="modal-form-5" className="mb-0">
+                  START DATE <span className="text-red-500">*</span>
+                </FormLabel>
+                <FormInput
+                  id="modal-form-5"
+                  type="date"
+                  value={fromDate}
+                  max={toDate}
+                  onChange={(e) => setFromDate(e.target.value)}
+                />
+              </div>{" "}
+              <div className="col-span-12 lg:col-span-3">
+                <FormLabel htmlFor="modal-form-5" className="mb-0">
+                  END DATE <span className="text-red-500">*</span>
+                </FormLabel>
+                <FormInput
+                  id="modal-form-5"
+                  type="date"
+                  value={toDate}
+                  min={fromDate}
+                  max={getCurrentDate()}
+                  onChange={(e) => {
+                    setToDate(e.target.value);
+                  }}
+                />
+              </div>
+              <div className="col-span-12 lg:col-span-3">
+                <div className="flex gap-2">
+                  <div className="">
+                    <Button
+                      className="w-full  bg-mustard text-white border-none"
+                      disabled={spinner || (!fromDate && !toDate)}
+                      onClick={() => {
+                        setSpinner(true);
+                        getData();
+                      }}
+                    >
+                      <Lucide
+                        icon="Search"
+                        className="w-4 h-4 mr-2 text-white stroke-2.5"
+                      />
+                      Search
+                      {spinner && (
+                        <LoadingIcon
+                          icon="puff"
+                          color="white"
+                          className="w-5 h-5 ml-2 stroke-2.5 text-white"
+                        />
+                      )}
+                    </Button>
+                  </div>
+                  <div className="">
+                    <Button
+                      className=" bg-green-500 text-white border-none"
+                      disabled={exportSpinner || (!fromDate && !toDate)}
+                      onClick={downloadData}
+                    >
+                      <Lucide
+                        icon="Download"
+                        className="w-4 h-4 mr-2 text-white stroke-2.5"
+                      />{" "}
+                      Export CSV
+                      {exportSpinner && (
+                        <LoadingIcon
+                          icon="puff"
+                          color="white"
+                          className="w-5 h-5 ml-2 stroke-2.5 text-white"
+                        />
+                      )}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-2  lg:p-6">
+            <div className="w-full  relative" data-aos="fade-up">
+              {bookingData?.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <Table className="table table-text-small mb-0 border">
+                    <Table.Thead className="thead-primary table-sorting bg-mustard">
+                      <Table.Tr className="text-center text-white">
+                        <Table.Th
+                          className="whitespace-wrap border"
+                          rowSpan={2}
+                        >
+                          SERVICE PROVIDER
+                        </Table.Th>
+                        <Table.Th
+                          className="whitespace-wrap border"
+                          colSpan={2}
+                        >
+                          PICKUP TO BE SCHEDULED
+                        </Table.Th>
+                        <Table.Th
+                          className="whitespace-wrap border"
+                          colSpan={2}
+                        >
+                          {" "}
+                          PICKED UP
+                        </Table.Th>
+                        <Table.Th
+                          className="whitespace-wrap border"
+                          colSpan={2}
+                        >
+                          HELDUP
+                        </Table.Th>
+                        <Table.Th
+                          className="whitespace-wrap border"
+                          colSpan={2}
+                        >
+                          TOTAL
+                        </Table.Th>
+                      </Table.Tr>
+                      <Table.Tr className="text-center text-white">
+                        <Table.Th className="whitespace-wrap border">
+                          BOOKINGS(NO.)
+                        </Table.Th>
+                        <Table.Th className="whitespace-wrap border">
+                          INVOICE VALUE{" "}
+                          {isOverseas && currencyId
+                            ? `(${
+                                (
+                                  currencyData?.find(
+                                    (item) => item?.id == currencyId,
+                                  ) ??
+                                  currencyData?.find((item) => item?.id == 24)
+                                )?.symbol || " "
+                              })`
+                            : "(₹)"}
+                        </Table.Th>
+                        <Table.Th className="whitespace-wrap border">
+                          BOOKINGS(NO.)
+                        </Table.Th>
+                        <Table.Th className="whitespace-wrap border">
+                          INVOICE VALUE{" "}
+                          {isOverseas && currencyId
+                            ? `(${
+                                (
+                                  currencyData?.find(
+                                    (item) => item?.id == currencyId,
+                                  ) ??
+                                  currencyData?.find((item) => item?.id == 24)
+                                )?.symbol || " "
+                              })`
+                            : "(₹)"}
+                        </Table.Th>
+                        <Table.Th className="whitespace-wrap border">
+                          BOOKINGS(NO.)
+                        </Table.Th>
+                        <Table.Th className="whitespace-wrap border">
+                          INVOICE VALUE{" "}
+                          {isOverseas && currencyId
+                            ? `(${
+                                (
+                                  currencyData?.find(
+                                    (item) => item?.id == currencyId,
+                                  ) ??
+                                  currencyData?.find((item) => item?.id == 24)
+                                )?.symbol || " "
+                              })`
+                            : "(₹)"}
+                        </Table.Th>
+                        <Table.Th className="whitespace-wrap border">
+                          BOOKINGS(NO.)
+                        </Table.Th>
+                        <Table.Th className="whitespace-wrap border">
+                          INVOICE VALUE{" "}
+                          {isOverseas && currencyId
+                            ? `(${
+                                (
+                                  currencyData?.find(
+                                    (item) => item?.id == currencyId,
+                                  ) ??
+                                  currencyData?.find((item) => item?.id == 24)
+                                )?.symbol || " "
+                              })`
+                            : "(₹)"}
+                        </Table.Th>
+                      </Table.Tr>
+                    </Table.Thead>
+                    <Table.Tbody>
+                      {bookingData?.map((data, index) => (
+                        <Table.Tr
+                          key={index}
+                          className={`text-right intro-x capitalize `}
+                        >
+                          <Table.Td className="border text-left">
+                            {productTypes.find(
+                              (item) => item.product_id == data?.courier_id,
+                            )?.product_name || "-"}
+                          </Table.Td>
+                          <Table.Td className="border">{data?.booked}</Table.Td>
+                          <Table.Td className="border text-right">
+                            {indianFormat(data?.booked_value)}
+                          </Table.Td>
+                          <Table.Td className="border">
+                            {data?.picked_up}
+                          </Table.Td>
+
+                          <Table.Td className="border text-right">
+                            {indianFormat(data?.picked_up_value)}
+                          </Table.Td>
+                          <Table.Td className="border">{data?.held}</Table.Td>
+
+                          <Table.Td className="border text-right">
+                            {indianFormat(data?.held_value)}
+                          </Table.Td>
+                          <Table.Td className="border">
+                            {Number(
+                              Number(
+                                Number(data?.booked || 0) +
+                                  Number(data?.picked_up || 0) +
+                                  Number(data?.held || 0),
+                              ).toFixed(2),
+                            )}
+                          </Table.Td>
+                          <Table.Td className="border text-right">
+                            {indianFormat(
+                              Number(
+                                Number(data?.booked_value || 0) +
+                                  Number(data?.picked_up_value || 0) +
+                                  Number(data?.held_value || 0),
+                              ),
+                            )}
+                          </Table.Td>
+                        </Table.Tr>
+                      ))}
+                      <Table.Tr
+                        className={`text-right intro-x capitalize font-bold text-base`}
+                      >
+                        <Table.Td className="border text-left">Total</Table.Td>
+                        <Table.Td className="border">
+                          {Number(totalData?.pickup_bookings)}
+                        </Table.Td>
+                        <Table.Td className="border text-right">
+                          {indianFormat(totalData?.pickup_invoices)}
+                        </Table.Td>
+                        <Table.Td className="border">
+                          {Number(totalData?.pickedup_bookings)}
+                        </Table.Td>
+                        <Table.Td className="border text-right">
+                          {indianFormat(totalData?.pickedup_invoices)}
+                        </Table.Td>
+                        <Table.Td className="border">
+                          {Number(totalData?.heldup_bookings)}
+                        </Table.Td>
+                        <Table.Td className="border text-right">
+                          {indianFormat(totalData?.heldup_invoices)}
+                        </Table.Td>
+                        <Table.Td className="border">
+                          {Number(
+                            Number(totalData?.pickup_bookings) +
+                              Number(totalData?.pickedup_bookings) +
+                              Number(totalData?.heldup_bookings),
+                          )}
+                        </Table.Td>
+                        <Table.Td className="border text-right">
+                          {indianFormat(
+                            Number(
+                              Number(totalData?.pickup_invoices) +
+                                Number(totalData?.pickedup_invoices) +
+                                Number(totalData?.heldup_invoices),
+                            ),
+                          )}
+                        </Table.Td>
+                      </Table.Tr>
+                    </Table.Tbody>
+                  </Table>
+                </div>
+              ) : isLoading ? (
+                <IsLoading />
+              ) : (
+                <p className="text-gray-400 text-center">No Data Found!</p>
+              )}
+
+              {/* BEGIN: Pagination */}
+
+              {bookingData?.length > 0 && (
+                <CommonPagination
+                  totalpages={totalpages}
+                  onPageChange={handlePagechange}
+                  page={page}
+                />
+              )}
+              {/* END: Pagination */}
+            </div>
+          </div>
         </div>
       </div>
-
-      <div className="flex justify-center w-full my-4 border-t border-slate-200 dark:border-darkmode-400"></div>
-
-      {bookingData?.length > 0 ? (
-        <div className="overflow-x-auto">
-          <Table className="table table-text-small mb-0 border">
-            <Table.Thead className="thead-primary table-sorting bg-mustard">
-              <Table.Tr className="text-center text-white">
-                <Table.Th className="whitespace-wrap border" rowSpan={2}>
-                  SERVICE PROVIDER
-                </Table.Th>
-                <Table.Th className="whitespace-wrap border" colSpan={2}>
-                  PICKUP TO BE SCHEDULED
-                </Table.Th>
-                <Table.Th className="whitespace-wrap border" colSpan={2}>
-                  {" "}
-                  PICKED UP
-                </Table.Th>
-                <Table.Th className="whitespace-wrap border" colSpan={2}>
-                  HELDUP
-                </Table.Th>
-                <Table.Th className="whitespace-wrap border" colSpan={2}>
-                  TOTAL
-                </Table.Th>
-              </Table.Tr>
-              <Table.Tr className="text-center text-white">
-                <Table.Th className="whitespace-wrap border">
-                  BOOKINGS(NO.)
-                </Table.Th>
-                <Table.Th className="whitespace-wrap border">
-                  INVOICE VALUE{" "}
-                  {isOverseas && currencyId
-                    ? `(${(
-                      currencyData?.find(
-                        (item) => item?.id == currencyId
-                      ) ?? currencyData?.find((item) => item?.id == 24)
-                    )?.symbol || " "
-                    })`
-                    : "(₹)"}
-                </Table.Th>
-                <Table.Th className="whitespace-wrap border">
-                  BOOKINGS(NO.)
-                </Table.Th>
-                <Table.Th className="whitespace-wrap border">
-                  INVOICE VALUE{" "}
-                  {isOverseas && currencyId
-                    ? `(${(
-                      currencyData?.find(
-                        (item) => item?.id == currencyId
-                      ) ?? currencyData?.find((item) => item?.id == 24)
-                    )?.symbol || " "
-                    })`
-                    : "(₹)"}
-                </Table.Th>
-                <Table.Th className="whitespace-wrap border">
-                  BOOKINGS(NO.)
-                </Table.Th>
-                <Table.Th className="whitespace-wrap border">
-                  INVOICE VALUE{" "}
-                  {isOverseas && currencyId
-                    ? `(${(
-                      currencyData?.find(
-                        (item) => item?.id == currencyId
-                      ) ?? currencyData?.find((item) => item?.id == 24)
-                    )?.symbol || " "
-                    })`
-                    : "(₹)"}
-                </Table.Th>
-                <Table.Th className="whitespace-wrap border">
-                  BOOKINGS(NO.)
-                </Table.Th>
-                <Table.Th className="whitespace-wrap border">
-                  INVOICE VALUE{" "}
-                  {isOverseas && currencyId
-                    ? `(${(
-                      currencyData?.find(
-                        (item) => item?.id == currencyId
-                      ) ?? currencyData?.find((item) => item?.id == 24)
-                    )?.symbol || " "
-                    })`
-                    : "(₹)"}
-                </Table.Th>
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {bookingData?.map((data, index) => (
-                <Table.Tr
-                  key={index}
-                  className={`text-right intro-x capitalize `}
-                >
-                  <Table.Td className="border text-left">
-                    {productTypes.find(
-                      (item) => item.product_id == data?.courier_id
-                    )?.product_name || "-"}
-                  </Table.Td>
-                  <Table.Td className="border">{data?.booked}</Table.Td>
-                  <Table.Td className="border text-right">
-                    {indianFormat(data?.booked_value)}
-                  </Table.Td>
-                  <Table.Td className="border">{data?.picked_up}</Table.Td>
-
-                  <Table.Td className="border text-right">
-                    {indianFormat(data?.picked_up_value)}
-                  </Table.Td>
-                  <Table.Td className="border">{data?.held}</Table.Td>
-
-                  <Table.Td className="border text-right">
-                    {indianFormat(data?.held_value)}
-                  </Table.Td>
-                  <Table.Td className="border">
-                    {Number(
-                      Number(
-                        Number(data?.booked || 0) +
-                        Number(data?.picked_up || 0) +
-                        Number(data?.held || 0)
-                      ).toFixed(2)
-                    )}
-                  </Table.Td>
-                  <Table.Td className="border text-right">
-                    {indianFormat(
-                      Number(
-                        Number(data?.booked_value || 0) +
-                        Number(data?.picked_up_value || 0) +
-                        Number(data?.held_value || 0)
-                      )
-                    )}
-                  </Table.Td>
-                </Table.Tr>
-              ))}
-              <Table.Tr
-                className={`text-right intro-x capitalize font-bold text-base`}
-              >
-                <Table.Td className="border text-left">Total</Table.Td>
-                <Table.Td className="border">
-                  {Number(totalData?.pickup_bookings)}
-                </Table.Td>
-                <Table.Td className="border text-right">
-                  {indianFormat(totalData?.pickup_invoices)}
-                </Table.Td>
-                <Table.Td className="border">
-                  {Number(totalData?.pickedup_bookings)}
-                </Table.Td>
-                <Table.Td className="border text-right">
-                  {indianFormat(totalData?.pickedup_invoices)}
-                </Table.Td>
-                <Table.Td className="border">
-                  {Number(totalData?.heldup_bookings)}
-                </Table.Td>
-                <Table.Td className="border text-right">
-                  {indianFormat(totalData?.heldup_invoices)}
-                </Table.Td>
-                <Table.Td className="border">
-                  {Number(
-                    Number(totalData?.pickup_bookings) +
-                    Number(totalData?.pickedup_bookings) +
-                    Number(totalData?.heldup_bookings)
-                  )}
-                </Table.Td>
-                <Table.Td className="border text-right">
-                  {indianFormat(
-                    Number(
-                      Number(totalData?.pickup_invoices) +
-                      Number(totalData?.pickedup_invoices) +
-                      Number(totalData?.heldup_invoices)
-                    )
-                  )}
-                </Table.Td>
-              </Table.Tr>
-            </Table.Tbody>
-          </Table>
-        </div>
-      ) : isLoading ? (
-        <IsLoading />
-      ) : (
-        <p className="text-gray-400 text-center">No Data Found!</p>
-      )}
-
-      {/* BEGIN: Pagination */}
-
-      {bookingData?.length > 0 && (
-        <CommonPagination
-          totalpages={totalpages}
-          onPageChange={handlePagechange}
-          page={page}
-        />
-      )}
-      {/* END: Pagination */}
-    </div>
+    </>
   );
 };
 

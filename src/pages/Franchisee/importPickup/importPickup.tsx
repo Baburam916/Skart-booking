@@ -21,6 +21,10 @@ import { update } from "lodash";
 import { formatDate, getCurrentDate } from "../../../utils";
 import { Eye } from "lucide-react";
 import IsLoading from "../../../components/isLoading/isLoading";
+import { User } from "lucide-react";
+
+import AOS from "aos";
+import "aos/dist/aos.css";
 const intdatatoget = {
   from_date: "",
 
@@ -139,42 +143,40 @@ export default function UpdatePickup() {
       courier_code: item?.courier_code || "",
     };
   };
-  const handleUpdate = async (value: any,type?:any) => {
+  const handleUpdate = async (value: any, type?: any) => {
     let data: any;
     if (value == 1) {
-        if (type == "aramex") {
-          data = {
-            consigner_country_code: pickupdata?.extra_data?.origin_country_code,
-            consigner_pincode: pickupdata?.extra_data?.origin_pincode,
-            airwaybilno: pickupdata?.airwaybilno,
-            consigner_address_1: pickupdata?.gst_registered_address || "",
-            consigner_address_2: pickupdata?.street_address || "",
-            consigner_first_name: pickupdata?.shipper_name || "",
-            consigner_company_name: pickupdata?.company_name || "",
-            consigner_mobile_number: pickupdata?.mobile_no || "",
-            consigner_email_id: pickupdata?.email_id || "",
-            consigner_city: pickupdata?.extra_data?.origin_city,
-            actual_weight: pickupdata?.actual_weight,
-            courier_code: "aramex",
-            PickupDate: pickupdata?.PickupDate,
-            ReadyTime: pickupdata?.ReadyTime,
-            LastPickupTime: pickupdata?.LastPickupTime,
-            ClosingTime: pickupdata?.ClosingTime,
-          };
-        }else{
-
-    
-      data = extractdata(pickupdata);
-      if (
-        (!data?.consigner_close_time && value == 1) ||
-        !data?.consigner_date_timestamp ||
-        !data?.consigner_close_time2
-      ) {
-    
-        showAlert("Please provide Required Details", "warning");
-        return;
+      if (type == "aramex") {
+        data = {
+          consigner_country_code: pickupdata?.extra_data?.origin_country_code,
+          consigner_pincode: pickupdata?.extra_data?.origin_pincode,
+          airwaybilno: pickupdata?.airwaybilno,
+          consigner_address_1: pickupdata?.gst_registered_address || "",
+          consigner_address_2: pickupdata?.street_address || "",
+          consigner_first_name: pickupdata?.shipper_name || "",
+          consigner_company_name: pickupdata?.company_name || "",
+          consigner_mobile_number: pickupdata?.mobile_no || "",
+          consigner_email_id: pickupdata?.email_id || "",
+          consigner_city: pickupdata?.extra_data?.origin_city,
+          actual_weight: pickupdata?.actual_weight,
+          courier_code: "aramex",
+          PickupDate: pickupdata?.PickupDate,
+          ReadyTime: pickupdata?.ReadyTime,
+          LastPickupTime: pickupdata?.LastPickupTime,
+          ClosingTime: pickupdata?.ClosingTime,
+        };
+      } else {
+        data = extractdata(pickupdata);
+        if (
+          (!data?.consigner_close_time && value == 1) ||
+          !data?.consigner_date_timestamp ||
+          !data?.consigner_close_time2
+        ) {
+          showAlert("Please provide Required Details", "warning");
+          return;
+        }
       }
-    }}
+    }
     if (value == 1) {
       delete data["consigner_close_time2"];
     }
@@ -306,209 +308,209 @@ export default function UpdatePickup() {
     }
   };
 
-   const modaldescription = (
-     <div>
-       {" "}
-       {forwhat == 1 && pickupdata?.courier_code?.toLowerCase() == "fedex" ? (
-         <span className={`text-red-500  `}> NOTE*: </span>
-       ) : (
-         ""
-       )}
-       {forwhat == 1 && pickupdata?.courier_code?.toLowerCase() == "fedex" ? (
-         <span className={`text-red-500   `}>
-           Please ensure the pickup is ready at least three hours before the
-           scheduled pickup time.
-         </span>
-       ) : (
-         ""
-       )}
-       {pickupdata?.courier_code?.toLowerCase() == "fedex" ? (
-         <div className="grid lg:grid-cols-3 gap-4 mt-2">
-           <div>
-             <FormLabel>
-               PICKUP DATE <span className="text-red-400">*</span>
-             </FormLabel>
-             {forwhat == 2 ? (
-               <FormInput
-                 value={formatDate(pickupdata?.pickup_transaction_date)}
-                 disabled
-               />
-             ) : (
-               <FormSelect
-                 value={pickupdata?.pickupDate}
-                 onChange={(e: any) =>
-                   setPickupdata((pre: any) => ({
-                     ...pre,
-                     pickupDate: e.target.value,
-                   }))
-                 }
-               >
-                 <option value={""}>Select</option>
-                 {updateModaldata?.pickupDate?.map((item: any) => (
-                   <option value={item}>{item}</option>
-                 ))}
-               </FormSelect>
-             )}
-           </div>
-           <div>
-             <FormLabel>
-               PICKUP READY SLOT (24-HOUR){" "}
-               <span className="text-red-400">*</span>
-             </FormLabel>
-             {forwhat == 2 ? (
-               <FormInput
-                 value={pickupdata?.pickup_transaction_ready_slot}
-                 disabled
-               />
-             ) : (
-               <FormSelect
-                 value={pincodedata?.consigner_close_time2}
-                 onChange={(e: any) => {
-                   setPickupdata((pre: any) => ({
-                     ...pre,
-                     consigner_close_time2: e.target.value,
-                   }));
-                 }}
-               >
-                 <option value="">Select</option>
-                 {updateModaldata?.readyTimeOptions?.map(
-                   (obj: any, i: number) => {
-                     const key = Object.keys(obj)[0]; // "20:00:00"
-                     const value = obj[key]; // "20:00:00"
+  const modaldescription = (
+    <div>
+      {" "}
+      {forwhat == 1 && pickupdata?.courier_code?.toLowerCase() == "fedex" ? (
+        <span className={`text-red-500  `}> NOTE*: </span>
+      ) : (
+        ""
+      )}
+      {forwhat == 1 && pickupdata?.courier_code?.toLowerCase() == "fedex" ? (
+        <span className={`text-red-500   `}>
+          Please ensure the pickup is ready at least three hours before the
+          scheduled pickup time.
+        </span>
+      ) : (
+        ""
+      )}
+      {pickupdata?.courier_code?.toLowerCase() == "fedex" ? (
+        <div className="grid lg:grid-cols-3 gap-4 mt-2">
+          <div>
+            <FormLabel>
+              PICKUP DATE <span className="text-red-400">*</span>
+            </FormLabel>
+            {forwhat == 2 ? (
+              <FormInput
+                value={formatDate(pickupdata?.pickup_transaction_date)}
+                disabled
+              />
+            ) : (
+              <FormSelect
+                value={pickupdata?.pickupDate}
+                onChange={(e: any) =>
+                  setPickupdata((pre: any) => ({
+                    ...pre,
+                    pickupDate: e.target.value,
+                  }))
+                }
+              >
+                <option value={""}>Select</option>
+                {updateModaldata?.pickupDate?.map((item: any) => (
+                  <option value={item}>{item}</option>
+                ))}
+              </FormSelect>
+            )}
+          </div>
+          <div>
+            <FormLabel>
+              PICKUP READY SLOT (24-HOUR){" "}
+              <span className="text-red-400">*</span>
+            </FormLabel>
+            {forwhat == 2 ? (
+              <FormInput
+                value={pickupdata?.pickup_transaction_ready_slot}
+                disabled
+              />
+            ) : (
+              <FormSelect
+                value={pincodedata?.consigner_close_time2}
+                onChange={(e: any) => {
+                  setPickupdata((pre: any) => ({
+                    ...pre,
+                    consigner_close_time2: e.target.value,
+                  }));
+                }}
+              >
+                <option value="">Select</option>
+                {updateModaldata?.readyTimeOptions?.map(
+                  (obj: any, i: number) => {
+                    const key = Object.keys(obj)[0]; // "20:00:00"
+                    const value = obj[key]; // "20:00:00"
 
-                     return (
-                       <option key={i} value={value}>
-                         {value}
-                       </option>
-                     );
-                   },
-                 )}
-               </FormSelect>
-             )}
-           </div>
+                    return (
+                      <option key={i} value={value}>
+                        {value}
+                      </option>
+                    );
+                  },
+                )}
+              </FormSelect>
+            )}
+          </div>
 
-           <div>
-             <FormLabel>
-               Last Avail. Pickup Slot (24-HOUR){" "}
-               <span className="text-red-400">*</span>
-             </FormLabel>
-             {forwhat == 2 ? (
-               <FormInput
-                 value={pickupdata?.pickup_transaction_close_slot}
-                 disabled
-               />
-             ) : (
-               <FormSelect
-                 value={pincodedata?.consigner_close_time}
-                 onChange={(e: any) => {
-                   setPickupdata((pre: any) => ({
-                     ...pre,
-                     consigner_close_time: e.target.value,
-                   }));
-                 }}
-               >
-                 <option value="">Select</option>
-                 {updateModaldata?.latestTimeOptions?.map(
-                   (obj: any, i: number) => {
-                     const key = Object.keys(obj)[0]; // "20:00:00"
-                     const value = obj[key]; // "20:00:00"
+          <div>
+            <FormLabel>
+              Last Avail. Pickup Slot (24-HOUR){" "}
+              <span className="text-red-400">*</span>
+            </FormLabel>
+            {forwhat == 2 ? (
+              <FormInput
+                value={pickupdata?.pickup_transaction_close_slot}
+                disabled
+              />
+            ) : (
+              <FormSelect
+                value={pincodedata?.consigner_close_time}
+                onChange={(e: any) => {
+                  setPickupdata((pre: any) => ({
+                    ...pre,
+                    consigner_close_time: e.target.value,
+                  }));
+                }}
+              >
+                <option value="">Select</option>
+                {updateModaldata?.latestTimeOptions?.map(
+                  (obj: any, i: number) => {
+                    const key = Object.keys(obj)[0]; // "20:00:00"
+                    const value = obj[key]; // "20:00:00"
 
-                     return (
-                       <option key={i} value={value}>
-                         {value}
-                       </option>
-                     );
-                   },
-                 )}
-               </FormSelect>
-             )}
-           </div>
-         </div>
-       ) : (
-         ""
-       )}
-       {pickupdata?.courier_code?.toLowerCase() == "aramex" ? (
-         <div className="col-span-6 gap-2">
-           <div className="grid lg:grid-cols-4 gap-4 mt-2">
-             <div>
-               <FormLabel>
-                 PICKUP DATE <span className="text-red-400">*</span>
-               </FormLabel>
+                    return (
+                      <option key={i} value={value}>
+                        {value}
+                      </option>
+                    );
+                  },
+                )}
+              </FormSelect>
+            )}
+          </div>
+        </div>
+      ) : (
+        ""
+      )}
+      {pickupdata?.courier_code?.toLowerCase() == "aramex" ? (
+        <div className="col-span-6 gap-2">
+          <div className="grid lg:grid-cols-4 gap-4 mt-2">
+            <div>
+              <FormLabel>
+                PICKUP DATE <span className="text-red-400">*</span>
+              </FormLabel>
 
-               <FormInput
-                 type="date"
-                 value={pickupdata?.pickupDate}
-                 max={pickupdata?.LastPickupTime}
-                 onChange={(e: any) => {
-                   setPickupdata((pre: any) => ({
-                     ...pre,
-                     PickupDate: e.target.value,
-                   }));
-                 }}
-               />
-             </div>
-             <div>
-               <FormLabel>
-                 READY DATE
-                 <span className="text-red-400">*</span>
-               </FormLabel>
+              <FormInput
+                type="date"
+                value={pickupdata?.pickupDate}
+                max={pickupdata?.LastPickupTime}
+                onChange={(e: any) => {
+                  setPickupdata((pre: any) => ({
+                    ...pre,
+                    PickupDate: e.target.value,
+                  }));
+                }}
+              />
+            </div>
+            <div>
+              <FormLabel>
+                READY DATE
+                <span className="text-red-400">*</span>
+              </FormLabel>
 
-               <FormInput
-                 type="date"
-                 max={pickupdata?.ClosingTime}
-                 value={pickupdata?.ReadyTime}
-                 onChange={(e: any) => {
-                   setPickupdata((pre: any) => ({
-                     ...pre,
-                     ReadyTime: e.target.value,
-                   }));
-                 }}
-               />
-             </div>
+              <FormInput
+                type="date"
+                max={pickupdata?.ClosingTime}
+                value={pickupdata?.ReadyTime}
+                onChange={(e: any) => {
+                  setPickupdata((pre: any) => ({
+                    ...pre,
+                    ReadyTime: e.target.value,
+                  }));
+                }}
+              />
+            </div>
 
-             <div>
-               <FormLabel>
-                 LAST PICKUP DATE
-                 <span className="text-red-400">*</span>
-               </FormLabel>
+            <div>
+              <FormLabel>
+                LAST PICKUP DATE
+                <span className="text-red-400">*</span>
+              </FormLabel>
 
-               <FormInput
-                 type="date"
-                 value={pickupdata?.LastPickupTime}
-                 min={pickupdata?.pickupDate}
-                 onChange={(e: any) => {
-                   setPickupdata((pre: any) => ({
-                     ...pre,
-                     LastPickupTime: e.target.value,
-                   }));
-                 }}
-               />
-             </div>
-             <div>
-               <FormLabel>
-                 CLOSING DATE
-                 <span className="text-red-400">*</span>
-               </FormLabel>
+              <FormInput
+                type="date"
+                value={pickupdata?.LastPickupTime}
+                min={pickupdata?.pickupDate}
+                onChange={(e: any) => {
+                  setPickupdata((pre: any) => ({
+                    ...pre,
+                    LastPickupTime: e.target.value,
+                  }));
+                }}
+              />
+            </div>
+            <div>
+              <FormLabel>
+                CLOSING DATE
+                <span className="text-red-400">*</span>
+              </FormLabel>
 
-               <FormInput
-                 type="date"
-                 value={pickupdata?.ClosingTime}
-               min={pickupdata?.ReadyTime}
-                 onChange={(e: any) => {
-                   setPickupdata((pre: any) => ({
-                     ...pre,
-                     ClosingTime: e.target.value,
-                   }));
-                 }}
-               />
-             </div>
-           </div>
-         </div>
-       ) : (
-         ""
-       )}
-     </div>
-   );
+              <FormInput
+                type="date"
+                value={pickupdata?.ClosingTime}
+                min={pickupdata?.ReadyTime}
+                onChange={(e: any) => {
+                  setPickupdata((pre: any) => ({
+                    ...pre,
+                    ClosingTime: e.target.value,
+                  }));
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      ) : (
+        ""
+      )}
+    </div>
+  );
   const description2 = (
     <div className="text-center">
       {updateModaldata?.location && updateModaldata?.pickupconfirmationcode
@@ -580,325 +582,369 @@ export default function UpdatePickup() {
       </Button>
     </>
   );
+
+  useEffect(() => {
+    AOS.init({
+      duration: 1000,
+      once: true,
+      offset: 100,
+    });
+  }, []);
   return (
     <>
-      <div className="w-full max-w-8xl p-6 px-10 bg-white rounded-lg shadow-lg  mt-8 mb-2 z-[0] relative">
-        <div className="w-full">
-          <div className="w-full">
-            <h1 className="text-2xl font-bold text-left whitespace-nowrap">
-              Schedule Pickup (Import Booking)
-            </h1>
+      <div className="w-full mt-2 mb-4">
+        <div
+          className="mt-1 w-full bg-white rounded-[10px]  border border-white"
+          data-aos="fade-up"
+        >
+          <div className=" w-full py-2  px-3 border-b border-white commonGradientBooking  rounded-t-[10px]">
+            <div className="block lg:flex items-center justify-between w-full z-[4]  relative">
+              <div>
+                <div className="flex items-center gap-2 mb-2 lg:mb-0">
+                  <i className=" w-[25px] h-[25px]  rounded-lg flex items-center justify-center bg-mustard">
+                    <Settings className="w-[17px]  text-[#fff] " />
+                  </i>
+                  <h4 className="text-[16px] font-medium text-white ">
+                    Schedule Pickup (Import Booking)
+                  </h4>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
+          <div className="p-2 lg:p-3 bg-[#fff9ed] " data-aos="fade-up">
+            <div className="grid  grid-cols-12  gap-2 items-end">
+              <div className="col-span-6 lg:col-span-3">
+                <FormLabel className="mb-0">
+                  FROM DATE <span className="text-red-500">*</span>
+                </FormLabel>
+                <FormInput
+                  type="date"
+                  value={datatoget?.from_date}
+                  max={datatoget?.to_date}
+                  name="from_date"
+                  onChange={handlechange}
+                />
+              </div>
+              <div className="col-span-6 lg:col-span-3">
+                <FormLabel className="mb-0">
+                  TO DATE <span className="text-red-500">*</span>
+                </FormLabel>
+                <FormInput
+                  type="date"
+                  name="to_date"
+                  value={datatoget?.to_date}
+                  min={datatoget?.from_date}
+                  onChange={handlechange}
+                />
+              </div>
+              <div className="col-span-12 lg:col-span-3">
+                <FormLabel className="mb-0">AIRWAYBILL NO.</FormLabel>
+                <FormInput
+                  name="airwaybill_no"
+                  placeholder={"Enter AWB No."}
+                  value={datatoget?.airwaybill_no}
+                  onChange={handlechange}
+                />
+              </div>
 
-        <div className="flex justify-center w-full my-4 border-t border-slate-200 dark:border-darkmode-400"></div>
-        <div className="grid  sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4  xl:grid-cols-4  items-end gap-8">
-          <div className="">
-            <FormLabel>
-              FROM DATE <span className="text-red-500">*</span>
-            </FormLabel>
-            <FormInput
-              type="date"
-              value={datatoget?.from_date}
-              max={datatoget?.to_date}
-              name="from_date"
-              onChange={handlechange}
-            />
+              <div className="col-span-12 lg:col-span-3">
+                <div className="flex gap-2 ">
+                  <Button
+                    className=" bg-success text-white border-none  rounded-md hover:bg-success/90"
+                    disabled={
+                      !datatoget?.from_date ||
+                      !datatoget?.to_date ||
+                      !datatoget?.franchisee_id ||
+                      isLoading
+                    }
+                    onClick={() => {
+                      getData();
+                    }}
+                  >
+                    SEARCH
+                  </Button>
+                  <Button
+                    className=" rounded-lg bg-red-500 hover:bg-red-600 text-white border-none  rounded-md "
+                    onClick={() => {
+                      handlereset();
+                    }}
+                  >
+                    RESET
+                  </Button>
+                </div>
+              </div>
+            </div>
           </div>
-          <div className="">
-            <FormLabel>
-              TO DATE <span className="text-red-500">*</span>
-            </FormLabel>
-            <FormInput
-              type="date"
-              name="to_date"
-              value={datatoget?.to_date}
-              min={datatoget?.from_date}
-              onChange={handlechange}
-            />
-          </div>
-          <div className="">
-            <FormLabel>AIRWAYBILL NO.</FormLabel>
-            <FormInput
-              name="airwaybill_no"
-              placeholder={"Enter AWB No."}
-              value={datatoget?.airwaybill_no}
-              onChange={handlechange}
-            />
-          </div>
-          <div className="flex ">
-            <Button
-              className=" bg-success text-white ml-4"
-              disabled={
-                !datatoget?.from_date ||
-                !datatoget?.to_date ||
-                !datatoget?.franchisee_id ||
-                isLoading
-              }
-              onClick={() => {
-                getData();
-              }}
-            >
-              SEARCH
-            </Button>
-            <Button
-              className=" rounded-lg bg-red-500 hover:bg-red-600 text-white ml-4"
-              onClick={() => {
-                handlereset();
-              }}
-            >
-              RESET
-            </Button>
-          </div>
-        </div>
-      </div>
-      <div className=" rounded-lg shadow-lg bg-white ">
-        {alldata?.length > 0 && !isLoading ? (
-          <div className="overflow-x-auto h-[100vh]">
-            <Table className="table table-text-small mb-0 border">
-              <Table.Thead
-                variant="dark"
-                className="thead-primary table-sorting bg-mustard"
-              >
-                <Table.Tr className="text-center ">
-                  <Table.Th className="whitespace-nowrap border">
-                    SR.NO.
-                  </Table.Th>
-                  <Table.Th className="whitespace-nowrap border">
-                    ACTION
-                  </Table.Th>
-                  <Table.Th className="whitespace-nowrap border text-left">
-                    STATUS
-                  </Table.Th>
-                  <Table.Th className="whitespace-nowrap border">
-                    PICKUP DETAILS
-                  </Table.Th>
-                  <Table.Th className="whitespace-nowrap border text-left">
-                    AIRWAYBILL NO.
-                  </Table.Th>
-                  <Table.Th className="whitespace-nowrap border text-left">
-                    PICKUP NO.
-                  </Table.Th>
 
-                  <Table.Th className="whitespace-nowrap border text-left">
-                    ORIGIN COUNTRY
-                  </Table.Th>
+          <div className="p-2  lg:p-6">
+            <div className=" w-full " data-aos="fade-up">
+              {alldata?.length > 0 && !isLoading ? (
+                <div className="overflow-x-auto h-[100vh]">
+                  <Table className="table table-text-small mb-0 border">
+                    <Table.Thead
+                      variant="dark"
+                      className="thead-primary table-sorting bg-mustard"
+                    >
+                      <Table.Tr className="text-center ">
+                        <Table.Th className="whitespace-nowrap border">
+                          SR.NO.
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          ACTION
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border text-left">
+                          STATUS
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border">
+                          PICKUP DETAILS
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border text-left">
+                          AIRWAYBILL NO.
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border text-left">
+                          PICKUP NO.
+                        </Table.Th>
 
-                  <Table.Th className="whitespace-nowrap border text-left">
-                    DESTINATION PINCODE
-                  </Table.Th>
-                  <Table.Th className="whitespace-nowrap border text-left">
-                    SHIPPER NAME
-                  </Table.Th>
-                  <Table.Th className="whitespace-nowrap border text-left">
-                    CHARGEABLE WEIGHT
-                  </Table.Th>
-                  <Table.Th className="whitespace-nowrap border text-left">
-                    NO. OF PIECES
-                  </Table.Th>
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {alldata?.map((data: any, index: number) => (
-                  <Table.Tr key={index}>
-                    <Table.Td className="border whitespace-nowrap text-right">
-                      {(page - 1) * 20 + (index + 1)}.
-                    </Table.Td>
-                    <Table.Td className="border whitespace-nowrap text-center ">
-                      <div
-                        className={`flex text-center ${
-                          data?.pickup_transaction_id
-                            ? "justify-between"
-                            : "justify-center"
-                        }  items-between`}
-                      >
-                        {Number(data?.pickup_transaction_flag) &&
-                        !Number(data?.cancel_transaction_flag) &&
-                        data?.courier_code?.toLowerCase() != "aramex" ? (
-                          <div>
-                            <Button
-                              className="p-2 bg-red-400 text-white"
-                              onClick={() => {
-                                setPickupdata(data);
-                                getpickupdetails(data, 2);
-                                setPincodedata(data);
-                              }}
+                        <Table.Th className="whitespace-nowrap border text-left">
+                          ORIGIN COUNTRY
+                        </Table.Th>
+
+                        <Table.Th className="whitespace-nowrap border text-left">
+                          DESTINATION PINCODE
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border text-left">
+                          SHIPPER NAME
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border text-left">
+                          CHARGEABLE WEIGHT
+                        </Table.Th>
+                        <Table.Th className="whitespace-nowrap border text-left">
+                          NO. OF PIECES
+                        </Table.Th>
+                      </Table.Tr>
+                    </Table.Thead>
+                    <Table.Tbody>
+                      {alldata?.map((data: any, index: number) => (
+                        <Table.Tr key={index}>
+                          <Table.Td className="border whitespace-nowrap text-right">
+                            {(page - 1) * 20 + (index + 1)}.
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap text-center ">
+                            <div
+                              className={`flex text-center ${
+                                data?.pickup_transaction_id
+                                  ? "justify-between"
+                                  : "justify-center"
+                              }  items-between`}
                             >
-                              {cancelloading &&
-                              pickupdata?.pickup_id == data?.pickup_id
-                                ? " Loading..."
-                                : " Cancel Pickup"}
-                            </Button>
-                          </div>
-                        ) : (!Number(data?.pickup_transaction_flag) &&
-                            !Number(data?.cancel_transaction_flag)) ||
-                          (Number(data?.pickup_transaction_flag) &&
-                            Number(data?.cancel_transaction_flag)) ? (
-                          <Button
-                            className="p-2 bg-success text-white w-[100px]"
-                            onClick={() => {
-                              const { courier_code } = data;
-                              if (courier_code?.toLowerCase() == "fedex") {
-                                setPickupdata(data);
-                                getpickupdetails(data, 1);
-                                setPincodedata(data);
-                              } else {
-                                setPickupdata(data);
-                                setOpenModal(true);
-                                //  setOpenModal2(true)
-                              }
-                            }}
-                          >
-                            {updateloading &&
-                            pickupdata?.pickup_id == data?.pickup_id
-                              ? " Loading..."
-                              : "Schedule"}
-                          </Button>
-                        ) : (
-                         <p className="text-center">No-Action</p> 
-                        )}
-                        <div></div>
-                      </div>
-                    </Table.Td>
-                    <Table.Td className="border whitespace-nowrap text-left uppercase ">
-                      <p
-                        className={`${
-                          Number(data?.pickup_transaction_flag) &&
-                          !Number(data?.cancel_transaction_flag)
-                            ? "text-success"
-                            : Number(data?.cancel_transaction_flag)
-                              ? "text-red-500"
-                              : (!Number(data?.pickup_transaction_flag) &&
-                                    !Number(data?.cancel_transaction_flag)) ||
-                                  (Number(data?.pickup_transaction_flag) &&
-                                    Number(data?.cancel_transaction_flag))
-                                ? "text-mustard"
-                                : "N.A"
-                        }`}
-                      >
-                        {" "}
-                        {Number(data?.pickup_transaction_flag) &&
-                        !Number(data?.cancel_transaction_flag)
-                          ? "Pickup Scheduled"
-                          : Number(data?.cancel_transaction_flag)
-                            ? "Cancelled"
-                            : (!Number(data?.pickup_transaction_flag) &&
+                              {Number(data?.pickup_transaction_flag) &&
+                              !Number(data?.cancel_transaction_flag) &&
+                              data?.courier_code?.toLowerCase() != "aramex" ? (
+                                <div>
+                                  <Button
+                                    className="p-2 bg-red-400 text-white"
+                                    onClick={() => {
+                                      setPickupdata(data);
+                                      getpickupdetails(data, 2);
+                                      setPincodedata(data);
+                                    }}
+                                  >
+                                    {cancelloading &&
+                                    pickupdata?.pickup_id == data?.pickup_id
+                                      ? " Loading..."
+                                      : " Cancel Pickup"}
+                                  </Button>
+                                </div>
+                              ) : (!Number(data?.pickup_transaction_flag) &&
                                   !Number(data?.cancel_transaction_flag)) ||
                                 (Number(data?.pickup_transaction_flag) &&
-                                  Number(data?.cancel_transaction_flag))
-                              ? "Not Scheduled"
-                              : "N.A"}
-                      </p>
-                    </Table.Td>
-                    <Table.Td className="border whitespace-nowrap">
-                      <div
-                        className={`flex text-center justify-center  items-between`}
-                      >
-                        {data?.pickup_transaction_date ? (
-                          <Eye
-                            className="text-mustard"
-                            onClick={() => {
-                              setOpenModal(true);
-                              setForwhat(2);
-                              setPickupdata(data);
-                                if (
-                                  data?.courier_code?.toLowerCase() == "aramex"
-                                ) {
-                                  setPickupdata((pre: any) => ({
-                                    ...pre,
-                                    pickupDate:
-                                      data?.pickup_transaction_date || "",
-                                    ReadyTime:
-                                      data?.pickup_transaction_ready_slot || "",
-
-                                    ClosingTime:
-                                      data?.pickup_transaction_close_slot || "",
-                                    LastPickupTime:
-                                      data?.pickup_transaction_close_time||"",
-                                  }));
-                                }
-                            }}
-                          />
-                        ) : (
-                          "N.A"
-                        )}
-                      </div>
-                    </Table.Td>
-                    <Table.Td className="border whitespace-nowrap">
-                      {data?.airwaybilno || "-"}
-                    </Table.Td>
-                    <Table.Td className="border whitespace-nowrap">
-                      {data?.pickup_transaction_id || "N.A"}
-                    </Table.Td>
-                    <Table.Td className="border whitespace-nowrap text-left">
-                      {data?.extra_data?.origin_country || "-"}
-                    </Table.Td>
-
-                    <Table.Td className="border whitespace-nowrap text-left">
-                      <div className=" relative ">
-                        <div>
-                          <strong
-                            onMouseLeave={() => {
-                              setPincodedata(intpincodedata);
-                              setTippyState(false);
-                            }}
-                            onMouseEnter={async () => {
-                              await getpincodedata(data);
-                              setTippyState(true);
-                            }}
-                            className="text-success cursor-pointer"
-                          >
-                            {" "}
-                            {data?.extra_data["destination_pincode"]}
-                            {/* <div className="border border-gray-400"></div> */}
-                          </strong>
-
-                          {pincodedata?.pickup_id == data?.pickup_id &&
-                          tippystate ? (
-                            <div className="absolute p-2 border rounded-lg shadow-lg bg-gray-400 bottom-6  ">
-                              <p>
-                                City: <strong>{pincodedata?.city}</strong>
-                              </p>
-                              <p>
-                                State: <strong>{pincodedata?.state}</strong>
-                              </p>
+                                  Number(data?.cancel_transaction_flag)) ? (
+                                <Button
+                                  className="p-2 bg-success text-white w-[100px]"
+                                  onClick={() => {
+                                    const { courier_code } = data;
+                                    if (
+                                      courier_code?.toLowerCase() == "fedex"
+                                    ) {
+                                      setPickupdata(data);
+                                      getpickupdetails(data, 1);
+                                      setPincodedata(data);
+                                    } else {
+                                      setPickupdata(data);
+                                      setOpenModal(true);
+                                      //  setOpenModal2(true)
+                                    }
+                                  }}
+                                >
+                                  {updateloading &&
+                                  pickupdata?.pickup_id == data?.pickup_id
+                                    ? " Loading..."
+                                    : "Schedule"}
+                                </Button>
+                              ) : (
+                                <p className="text-center">No-Action</p>
+                              )}
+                              <div></div>
                             </div>
-                          ) : (
-                            ""
-                          )}
-                        </div>
-                      </div>
-                    </Table.Td>
-                    <Table.Td className={`border whitespace-nowrap text-left `}>
-                      {data?.shipper_name || "-"}
-                    </Table.Td>
-                    <Table.Td className={`border whitespace-nowrap text-left `}>
-                      {data?.chargeable_weight} {data["weight_unit"]}
-                    </Table.Td>
-                    <Table.Td
-                      className={`border whitespace-nowrap text-right `}
-                    >
-                      {data["number_of_pieces"] || "-"}
-                    </Table.Td>
-                  </Table.Tr>
-                ))}
-              </Table.Tbody>
-            </Table>
-          </div>
-        ) : isLoading ? (
-          <IsLoading />
-        ) : (
-          <Nodatafound />
-        )}
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap text-left uppercase ">
+                            <p
+                              className={`${
+                                Number(data?.pickup_transaction_flag) &&
+                                !Number(data?.cancel_transaction_flag)
+                                  ? "text-success"
+                                  : Number(data?.cancel_transaction_flag)
+                                    ? "text-red-500"
+                                    : (!Number(data?.pickup_transaction_flag) &&
+                                          !Number(
+                                            data?.cancel_transaction_flag,
+                                          )) ||
+                                        (Number(
+                                          data?.pickup_transaction_flag,
+                                        ) &&
+                                          Number(data?.cancel_transaction_flag))
+                                      ? "text-mustard"
+                                      : "N.A"
+                              }`}
+                            >
+                              {" "}
+                              {Number(data?.pickup_transaction_flag) &&
+                              !Number(data?.cancel_transaction_flag)
+                                ? "Pickup Scheduled"
+                                : Number(data?.cancel_transaction_flag)
+                                  ? "Cancelled"
+                                  : (!Number(data?.pickup_transaction_flag) &&
+                                        !Number(
+                                          data?.cancel_transaction_flag,
+                                        )) ||
+                                      (Number(data?.pickup_transaction_flag) &&
+                                        Number(data?.cancel_transaction_flag))
+                                    ? "Not Scheduled"
+                                    : "N.A"}
+                            </p>
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap">
+                            <div
+                              className={`flex text-center justify-center  items-between`}
+                            >
+                              {data?.pickup_transaction_date ? (
+                                <Eye
+                                  className="text-mustard"
+                                  onClick={() => {
+                                    setOpenModal(true);
+                                    setForwhat(2);
+                                    setPickupdata(data);
+                                    if (
+                                      data?.courier_code?.toLowerCase() ==
+                                      "aramex"
+                                    ) {
+                                      setPickupdata((pre: any) => ({
+                                        ...pre,
+                                        pickupDate:
+                                          data?.pickup_transaction_date || "",
+                                        ReadyTime:
+                                          data?.pickup_transaction_ready_slot ||
+                                          "",
 
-        {alldata?.length > 0 && totalpages > 1 && (
-          <CommonPagination
-            totalpages={totalpages}
-            onPageChange={handlePagechange}
-            page={page}
-          />
-        )}
+                                        ClosingTime:
+                                          data?.pickup_transaction_close_slot ||
+                                          "",
+                                        LastPickupTime:
+                                          data?.pickup_transaction_close_time ||
+                                          "",
+                                      }));
+                                    }
+                                  }}
+                                />
+                              ) : (
+                                "N.A"
+                              )}
+                            </div>
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap">
+                            {data?.airwaybilno || "-"}
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap">
+                            {data?.pickup_transaction_id || "N.A"}
+                          </Table.Td>
+                          <Table.Td className="border whitespace-nowrap text-left">
+                            {data?.extra_data?.origin_country || "-"}
+                          </Table.Td>
+
+                          <Table.Td className="border whitespace-nowrap text-left">
+                            <div className=" relative ">
+                              <div>
+                                <strong
+                                  onMouseLeave={() => {
+                                    setPincodedata(intpincodedata);
+                                    setTippyState(false);
+                                  }}
+                                  onMouseEnter={async () => {
+                                    await getpincodedata(data);
+                                    setTippyState(true);
+                                  }}
+                                  className="text-success cursor-pointer"
+                                >
+                                  {" "}
+                                  {data?.extra_data["destination_pincode"]}
+                                  {/* <div className="border border-gray-400"></div> */}
+                                </strong>
+
+                                {pincodedata?.pickup_id == data?.pickup_id &&
+                                tippystate ? (
+                                  <div className="absolute p-2 border rounded-lg shadow-lg bg-gray-400 bottom-6  ">
+                                    <p>
+                                      City: <strong>{pincodedata?.city}</strong>
+                                    </p>
+                                    <p>
+                                      State:{" "}
+                                      <strong>{pincodedata?.state}</strong>
+                                    </p>
+                                  </div>
+                                ) : (
+                                  ""
+                                )}
+                              </div>
+                            </div>
+                          </Table.Td>
+                          <Table.Td
+                            className={`border whitespace-nowrap text-left `}
+                          >
+                            {data?.shipper_name || "-"}
+                          </Table.Td>
+                          <Table.Td
+                            className={`border whitespace-nowrap text-left `}
+                          >
+                            {data?.chargeable_weight} {data["weight_unit"]}
+                          </Table.Td>
+                          <Table.Td
+                            className={`border whitespace-nowrap text-right `}
+                          >
+                            {data["number_of_pieces"] || "-"}
+                          </Table.Td>
+                        </Table.Tr>
+                      ))}
+                    </Table.Tbody>
+                  </Table>
+                </div>
+              ) : isLoading ? (
+                <IsLoading />
+              ) : (
+                <Nodatafound />
+              )}
+
+              {alldata?.length > 0 && totalpages > 1 && (
+                <CommonPagination
+                  totalpages={totalpages}
+                  onPageChange={handlePagechange}
+                  page={page}
+                />
+              )}
+            </div>
+          </div>
+        </div>
       </div>
+
       {openModal && (
         <CommonModal
           open={openModal}
@@ -907,9 +953,7 @@ export default function UpdatePickup() {
           description={modaldescription}
           footer={ModalFooter}
           sticky={true}
-          size={
-            "xl"
-          }
+          size={"xl"}
           handlecancel={handleCancel}
         />
       )}
